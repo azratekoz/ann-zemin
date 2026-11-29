@@ -1,0 +1,73 @@
+# Veri Sözlüğü (TASLAK, Faz 0)
+
+> Durum: taslak. Gerçek veri henüz işlenmedi. Bu dosya Faz 1–2'de veri rolü tarafından güncellenir.
+> Kural: Eksik değerler `NaN`. Birimler: m, kPa, kN/m³, derece.
+
+## 1. Kaynaklar
+
+| Kaynak | İçerik | Durum | Kullanım |
+|---|---|---|---|
+| Taipei SPT/CPT/Vs | 13 saha, 31 sondaj, 580 SPT numunesi. Sütunlar: derinlik, N1/N2/N3, N, yeraltı suyu, birim hacim ağırlık, USCS, kum/silt/kil, PI, enerji oranı. **Taşıma gücü etiketi YOK.** | Elimizde | Eğitim/doğrulama |
+| Sığ temel deney tablosu (Sci. Rep. 2025) | 116 satır. B, D, L/B, γ, φ → qu. Sadece kumlu zemin. **SPT YOK.** | Elimizde | Eğitim/doğrulama |
+| Ankara 2 sondaj logu | 2 sondaj logu | Elimizde | **SADECE TEST** (`test_mi=1`), eğitime girmez |
+| Zenodo 6600964 | Kazık, 168 test | Henüz indirilmedi, erişim doğrulandı | Kapsam kararına bağlı (karar 6) |
+| Zenodo 11029735 | | Henüz indirilmedi, erişim doğrulandı | Düşük öncelik |
+
+### Kullanılmayacak kaynaklar
+
+| Kaynak | Neden |
+|---|---|
+| PMC6126194 | Sıvılaşma verisi, amaçla ilgisiz |
+| Mendeley fcnp96ssg6 | Simülasyon verisi |
+| CBR Türkiye | Ham veri açık değil |
+
+## 2. Ortak sütun sözleşmesi (taslak)
+
+Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN` kalır.
+
+| Sütun | Tip | Birim | Açıklama |
+|---|---|---|---|
+| kaynak | metin | n/a | Verinin geldiği kaynak (ör. taipei, sigtemel, ankara) |
+| saha | metin | n/a | Saha kimliği (Taipei için 13 saha) |
+| sondaj | metin | n/a | Sondaj kimliği |
+| derinlik | sayı | m | Numune derinliği |
+| spt_n | sayı | darbe/30 cm | Ham SPT N değeri |
+| n60 | sayı | darbe/30 cm | Enerji düzeltmeli N60. **Hesaplama yöntemi belirlenmedi** (bkz. Açık sorular) |
+| yasu_derinligi | sayı | m | Yeraltı suyu derinliği |
+| zemin_grubu | metin | n/a | USCS sınıfı |
+| iri_ince | | | **Tanım belirlenmedi** (bkz. Açık sorular) |
+| LL | sayı | % | Likit limit |
+| PL | sayı | % | Plastik limit |
+| PI | sayı | % | Plastisite indisi |
+| birim_hacim_agirlik | sayı | kN/m³ | Birim hacim ağırlık (γ) |
+| temel_genislik | sayı | m | Temel genişliği (B) |
+| temel_derinlik | sayı | m | Temel derinliği (D) |
+| phi | sayı | derece | İçsel sürtünme açısı (φ) |
+| qu | sayı | kPa | Taşıma gücü (hedef, bkz. karar 1) |
+| temel_tipi | kategorik | n/a | Temel tipi etiketi (kural: karar 3) |
+| test_mi | 0/1 | n/a | 1 ise yalnızca test setinde kullanılır (Ankara) |
+| sentetik | 0/1 | n/a | 1 ise sentetik üretilmiş satır (karar 4) |
+
+## 3. Açık sorular (taslak şemaya dair)
+
+- **L/B:** Sığ temel tablosunda L/B var, sözleşmede yok. Sütun eklenecek mi (ör. `temel_uzunluk` veya `L_B`)? KARAR BEKLİYOR
+- **iri_ince:** Taipei'de kum/silt/kil yüzdeleri var. Bu sütun ne olacak (iri/ince etiketi mi, ince yüzdesi mi, kum/silt/kil ayrı sütunlar mı)? KARAR BEKLİYOR
+- **n60:** Hangi enerji düzeltme formülü kullanılacak? Taipei'deki enerji oranı sütunu kullanılacak mı? KARAR BEKLİYOR
+- **Taipei N1/N2/N3:** `spt_n` bunların toplamı mı (son iki 15 cm), yoksa "N" sütunu mu? Kaynak dokümantasyonuna bakılmalı. DOĞRULANMADI
+
+## 4. Açık kararlar
+
+| # | Karar | Durum |
+|---|---|---|
+| 1 | Hedef `qu` mu `qa` mı | KARAR BEKLİYOR |
+| 2 | İki ana veri setini (SPT'li Taipei ve etiketli sığ temel tablosu) bağlama yöntemi: (a) SPT'den φ korelasyonu (sadece iri daneli), (b) SPT tabanlı yarı ampirik formülle zayıf etiket | KARAR BEKLİYOR |
+| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | KARAR BEKLİYOR |
+| 4 | Sentetik veri kullanılacak mı. Kullanılırsa: önce böl sonra üret, test setine asla girmesin, ablasyon yap, `sentetik=1` işaretle | KARAR BEKLİYOR |
+| 5 | Bölme stratejisi: Taipei'de saha bazlı çapraz doğrulama | KARAR BEKLİYOR |
+| 6 | Kapsam: kumlu zeminde sığ temel mi, kazık dahil mi | KARAR BEKLİYOR |
+
+## 5. Sabit kurallar
+
+- Ankara sondaj logları yalnızca test vakasıdır, eğitime girmez.
+- Faz 0'da gerçek veri indirilmez, işlenmez, temizlenmez. Veri işi Faz 1–2.
+- `veri/islenmis/ornek_veri.csv` **sahte**dir (`sentetik=1`), yalnızca kod yazmaya başlamak içindir.
