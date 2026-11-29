@@ -1,0 +1,19 @@
+# Sanal ortam
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Gerçek ham veri (iskelet için .gitkeep hariç)
+veri/ham/*
+!veri/ham/.gitkeep
+
+# Kişisel editör ayarları
+.vscode/
+
+# macOS
+.DS_Store
