@@ -47,3 +47,5 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 3. **Gandhi 2003 = 50/116 satır:** Faz 2'de kaynağa göre bölme yapılırken dikkate alınmalı.
 4. **ref 95 / ref 96:** Makale tablosunda ikisi de "Muhs and Weiß". Atıf listesine göre ayrıldı (ref 95 = Muhs 1971, ref 96 = Muhs ve Weiß 1973).
 5. **Yol haritası yazım hatası:** B aralığı 0,3-3,0 değil, 0,03-3,016 m.
+6. **Sütun adları sözlükten farklı:** Dosyada yol haritasındaki adlar var (`B, D, L_B, gama, phi, qu`). `veri_sozlugu.md` ortak şemasında karşılıkları `temel_genislik`, `temel_derinlik`, (L/B için sütun yok, karar bekliyor), `birim_hacim_agirlik`. Birleştirme (Faz 2) sırasında eşleme: B → temel_genislik, D → temel_derinlik, gama → birim_hacim_agirlik. Birimler zaten uyumlu (m, kN/m³, derece, kPa).
+7. **kaynak sütunu = yayın bazlı grup anahtarı.** Sözlükteki `kaynak` örnekleri veri seti düzeyinde kısa kodlar (`sigtemel`, `ankara`). Bu dosyada yayın bazlı etiket kullanıldı, çünkü Faz 2'de kaynağa göre bölme yapılacak. Veri seti kodu da gerekirse ayrı bir `veri_seti` sütunu olarak türetilebilir (hepsi `sigtemel`).
