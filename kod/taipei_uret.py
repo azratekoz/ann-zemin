@@ -20,12 +20,21 @@ KOK = Path(__file__).resolve().parents[1]
 HAM = KOK / "veri" / "ham" / "taipei"
 CIKTI = KOK / "veri" / "islenmis" / "taipei_spt.csv"
 
-SUTUNLAR = [
-    "kaynak", "saha", "sondaj", "derinlik", "derinlik_bitis",
-    "darbe_1", "darbe_2", "darbe_3", "spt_n", "PI", "birim_hacim_agirlik",
-    "zemin_grubu", "cakil", "kum", "silt", "kil", "ince_yuzde",
-    "enerji_orani", "yasu_derinligi", "iri_ince", "test_mi", "sentetik",
+# ankara_test.csv basligindaki sira (veri_sozlugu.md'nin 20 sutunu dahil).
+# Ankara'ya ozgu w, cu_uu, phi_uu, lab_numune Taipei'de yok, alinmadi.
+ORTAK_SUTUNLAR = [
+    "kaynak", "saha", "sondaj", "derinlik", "spt_n",
+    "darbe_1", "darbe_2", "darbe_3", "n60", "yasu_derinligi", "zemin_grubu",
+    "iri_ince", "LL", "PL", "PI", "birim_hacim_agirlik", "temel_genislik",
+    "temel_derinlik", "phi", "qu", "temel_tipi", "test_mi", "sentetik",
+    "ince_yuzde",
 ]
+TAIPEI_SUTUNLARI = [
+    "derinlik_bitis", "darbe_ham", "cakil", "kum", "silt", "kil",
+    "enerji_orani",
+]
+# satirlarda doldurulmayanlar (n60, LL, PL, qu vb.) bos yazilir
+SUTUNLAR = ORTAK_SUTUNLAR + TAIPEI_SUTUNLARI
 ANAHTAR = ["saha", "sondaj", "derinlik"]
 IRI_INCE = {"G": "iri", "S": "iri", "M": "ince", "C": "ince"}
 BEKLENEN_BOS = {
@@ -51,6 +60,12 @@ def ham_sayi(deger, yer):
     if deger is None or isinstance(deger, (int, float)):
         return deger
     raise ValueError(f"{yer}: sayi bekleniyordu: {deger!r}")
+
+
+def darbe_metni(n1, n2, n3):
+    """Ham N1|N2|N3. Bos hucre bos parca olur; ucu de bossa None."""
+    parcalar = ["" if d is None else str(d) for d in (n1, n2, n3)]
+    return "|".join(parcalar) if any(parcalar) else None
 
 
 def satirlari_oku():
@@ -83,6 +98,7 @@ def satirlari_oku():
                 "darbe_1": sayi(h["n1"]),
                 "darbe_2": sayi(h["n2"]),
                 "darbe_3": sayi(h["n3"]),
+                "darbe_ham": darbe_metni(h["n1"], h["n2"], h["n3"]),
                 "spt_n": sayi(h["n"]),
                 "PI": pi,
                 "birim_hacim_agirlik": al("birim_hacim_agirlik"),
