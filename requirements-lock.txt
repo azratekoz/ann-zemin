@@ -18,6 +18,7 @@ contourpy==1.4.0
 cycler==0.12.1
 debugpy==1.8.22
 defusedxml==0.7.1
+et_xmlfile==2.0.0
 executing==2.3.0
 fastjsonschema==2.22.3
 filelock==4.3.2
@@ -69,6 +70,7 @@ networkx==3.7
 notebook==7.6.5
 notebook_shim==0.2.4
 numpy==2.5.5
+openpyxl==3.1.5
 packaging==26.4
 pandas==3.1.1
 pandocfilters==1.5.1
