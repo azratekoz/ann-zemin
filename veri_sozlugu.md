@@ -10,8 +10,9 @@
 | Taipei SPT/CPT/Vs | 13 saha, 31 sondaj, 580 SPT numunesi. Sütunlar: derinlik, N1/N2/N3, N, yeraltı suyu, birim hacim ağırlık, USCS, kum/silt/kil, PI, enerji oranı. **Taşıma gücü etiketi YOK.** | Elimizde | Eğitim/doğrulama |
 | Sığ temel deney tablosu (Sci. Rep. 2025) | 116 satır. B, D, L/B, γ, φ → qu. Sadece kumlu zemin. **SPT YOK.** | Elimizde | Eğitim/doğrulama |
 | Ankara 2 sondaj logu | 2 sondaj logu | Elimizde | **SADECE TEST** (`test_mi=1`), eğitime girmez |
-| Zenodo 6600964 | Kazık, 168 test | Henüz indirilmedi, erişim doğrulandı | Kapsam kararına bağlı (karar 6) |
+| Zenodo 6600964 (Gomes 2022, CC BY 4.0) | 168 kazık yük testi (Brezilya). Qu (NBR 6122 yük testi), kazık boyu L ve çapı D, kazık boyunca ve uçta SPT, zemin tipi (Portekizce). Dq, Mey, Av, Tx sütunları dört yarı ampirik yöntemin tahminidir, modele girdi verilmez (sızıntı). Qu, L, D birimleri kaynakta belirtilmemiş. | İndirildi, `veri/islenmis/zenodo_kazik.csv` (168 satır, 27 sütun) | Kapsam kararına bağlı (karar 6). Kapasite kazığa ait, sığ temel qu'suna karıştırılmaz. Ayrıntı: `kontrol_zenodo.md` |
 | Zenodo 11029735 | | Henüz indirilmedi, erişim doğrulandı | Düşük öncelik |
+| Kore SPT verisi (국토교통부, data.go.kr 15148686) | 199.999 satır, 591 proje, 16.910 sondaj. Sütunlar: proje kodu, test derinliği (m), sondaj kodu, penetrasyon derinliği (cm), darbe sayısı. Zemin sınıfı, yeraltı suyu ve laboratuvar sütunu YOK. Dosya muhtemelen kesilmiş (200.000 satır). | İndirildi, `veri/ham/kore/` (git'e girmiyor) | KARAR BEKLİYOR. Zemin/tabaka tablosuna bağlanamazsa kullanılamaz. Darbe sayısı 50'de takılı satırlar için N dönüşümü gerekli. Ayrıntı: `kore_db_inceleme.md` |
 
 ### Kullanılmayacak kaynaklar
 
