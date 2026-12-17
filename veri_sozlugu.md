@@ -31,7 +31,7 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 | kaynak | metin | n/a | Verinin geldiği kaynak (ör. taipei, sigtemel, ankara) |
 | saha | metin | n/a | Saha kimliği (Taipei için 13 saha) |
 | sondaj | metin | n/a | Sondaj kimliği |
-| derinlik | sayı | m | Numune derinliği |
+| derinlik | sayı | m | **SPT aralığının başlangıç derinliği** (Taipei ve Ankara'da aynı tanım; aralık bitişi `derinlik_bitis`) |
 | spt_n | sayı | darbe/30 cm | Ham SPT N değeri |
 | n60 | sayı | darbe/30 cm | Enerji düzeltmeli N60. **Hesaplama yöntemi belirlenmedi** (bkz. Açık sorular) |
 | yasu_derinligi | sayı | m | Yeraltı suyu derinliği |
@@ -48,6 +48,15 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 | temel_tipi | kategorik | n/a | Temel tipi etiketi (kural: karar 3) |
 | test_mi | 0/1 | n/a | 1 ise yalnızca test setinde kullanılır (Ankara) |
 | sentetik | 0/1 | n/a | 1 ise sentetik üretilmiş satır (karar 4) |
+| derinlik_bitis | sayı | m | SPT aralığının bitiş derinliği (Taipei'de var, çoğunlukla derinlik + 0,45) |
+| darbe_1, darbe_2, darbe_3 | sayı | darbe/15 cm | Ham SPT darbeleri (1., 2., 3. 15 cm) |
+| darbe_ham | metin | n/a | Taipei'de N1\|N2\|N3 ham değerleri birleşik (1/2, refü gibi sayıya çevrilemeyenler dahil) |
+| cakil, kum, silt, kil | sayı | % | Dane boyu yüzdeleri (Taipei) |
+| ince_yuzde | sayı | % | No.200 elekten geçen yüzde (Taipei, Ankara) |
+| enerji_orani | sayı | % | SPT enerji oranı (Taipei, kısmen boş) |
+| w | sayı | % | Doğal su içeriği (Ankara) |
+| cu_uu, phi_uu | sayı | kPa, derece | UU deneyi c ve φ, drenajsız (Ankara). `phi` ile karıştırılmamalı |
+| lab_numune | metin | n/a | Satıra bağlanan laboratuvar numunesi (Ankara) |
 
 ## 3. Açık sorular (taslak şemaya dair)
 

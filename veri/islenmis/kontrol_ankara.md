@@ -41,10 +41,10 @@ Ankara, Yenimahalle, 63049 Ada 1-3 Parsel. Özel Jeoteknik sondaja dayalı ön z
 - Laboratuvar değerleri satırların yalnızca 12'sinde dolu. Diğer 20 satırda sadece SPT ve USCS var.
 - Kişisel veri: rapordaki T.C. kimlik numarası bu dosyalara yazılmadı.
 
-## Açık konu (ekiple netleşecek)
-- **`derinlik` tanımı Taipei ile aynı mı?** Taipei dosyasında `derinlik` SPT aralığının başlangıcı mı, ortası mı, numune derinliği mi, henüz kontrol edilmedi. Ankara'da başlangıç kullanıldı. Taipei farklıysa tek tanıma geçilir (Ankara için dönüşüm: +0,225 m ortası, +0,30 m N'nin ölçüldüğü aralığın ortası). Karar, Faz 2 şema dondurma kapısından önce verilmeli ve `veri_sozlugu.md`'ye yazılmalı.
+## Kapanan konu
+- **`derinlik` tanımı Taipei ile aynı.** `kontrol_taipei.md`'ye göre Taipei'de de `derinlik` SPT aralığının başlangıcı (`derinlik_bitis` ayrı sütun), aralıklar çoğunlukla 0,45 m. Dönüşüm gerekmiyor. Tanım `veri_sozlugu.md`'ye yazıldı.
 
 ## Ortak şemaya uyum notları (Faz 2 / `veri_sozlugu.md` güncellemesi için)
-- **Sözlükte olmayan ek sütunlar** (sözlüğe eklenmeli): `darbe_1`, `darbe_2`, `darbe_3` (ham SPT darbeleri, darbe/15 cm), `w` (doğal su içeriği, %), `ince_yuzde` (No.200 elekten geçen, %), `cu_uu` (UU deneyi c, kPa), `phi_uu` (UU deneyi φ, derece), `lab_numune` (satıra bağlanan laboratuvar numunesi). Taipei'de de N1/N2/N3 ve ince madde yüzdeleri var, ortak adlandırma Faz 2'de belirlenmeli.
+- **Sözlükte olmayan ek sütunlar** (`veri_sozlugu.md`'ye eklendi): `darbe_1`, `darbe_2`, `darbe_3` (ham SPT darbeleri, darbe/15 cm), `w` (doğal su içeriği, %), `ince_yuzde` (No.200 elekten geçen, %), `cu_uu` (UU deneyi c, kPa), `phi_uu` (UU deneyi φ, derece), `lab_numune` (satıra bağlanan laboratuvar numunesi). Taipei'de de N1/N2/N3 ve ince madde yüzdeleri var, ortak adlandırma Faz 2'de belirlenmeli.
 - **kaynak sütunu:** Bu dosyada `Ankara 63049`. Sözlükteki örnek `ankara` kısa kodudur. Veri seti kodu gerekirse ayrı bir `veri_seti` sütunuyla çözülür.
 - **Diğer sütun adları** sözlükle aynı (`derinlik`, `spt_n`, `n60`, `yasu_derinligi`, `zemin_grubu`, `LL`, `PL`, `PI`, `birim_hacim_agirlik`, `phi`, `qu`, `temel_*`, `test_mi`, `sentetik`).
