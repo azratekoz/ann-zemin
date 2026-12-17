@@ -78,6 +78,7 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 | 4 | Sentetik veri kullanılacak mı. Kullanılırsa: önce böl sonra üret, test setine asla girmesin, ablasyon yap, `sentetik=1` işaretle | KARAR BEKLİYOR |
 | 5 | Bölme stratejisi: Taipei'de saha bazlı çapraz doğrulama | KARAR BEKLİYOR |
 | 6 | Kapsam: kumlu zeminde sığ temel mi, kazık dahil mi | KARAR BEKLİYOR |
+| 7 | qu etiketi için formül (116 deneyde Terzaghi, Meyerhof ve Vesić karşılaştırması) | **KARAR VERİLDİ (Faz 2, kural gereği): Terzaghi.** Ortanca mutlak yüzde hata: Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83 (ortanca oran 0,98 / 0,91 / 1,10). Fark 2 puan eşiğinin üstünde. Şekil/derinlik faktörü yok (makale Tablo 3); şekil faktörlü sürümde de aynı (%16,85). Kaynak: Sci. Rep. 15:40402 Tablo 3, Terzaghi 1943, Meyerhof 1963, Vesić 1973. Kod: `kod/formuller.py`, `kod/formul_hata.py`. Sonuçlar: `sonuclar/formul_hata_116.csv`. Ayrıntı ve rapora notlar: `veri/islenmis/kontrol_sig_temel.md`. Ekipten itiraz gelirse yeniden çalıştırılır. |
 
 ## 5. Sabit kurallar
 
