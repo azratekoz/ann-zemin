@@ -1,5 +1,6 @@
 # kontrol_ankara.md
 
+> **Not (Faz 2):** Bu dosyanın ilk bölümleri ayrıntılı (37 sütunlu) Ankara dosyasını anlatır. O dosya artık `ankara_ayrintili.csv`. `ankara_test.csv` Faz 2'de Tablo A'nın 21 sütununa indirildi, ayrıntı en alttaki "Faz 2: Tablo A şemasına uyum" bölümünde.
 Çıktı: `veri/islenmis/ankara_test.csv`  |  Hazırlayan: Ceren (faz1-ceren)
 
 ## Kaynak

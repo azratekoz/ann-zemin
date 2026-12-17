@@ -47,13 +47,13 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 3. **Gandhi 2003 = 50/116 satır:** Faz 2'de kaynağa göre bölme yapılırken dikkate alınmalı.
 4. **ref 95 / ref 96:** Makale tablosunda ikisi de "Muhs and Weiß". Atıf listesine göre ayrıldı (ref 95 = Muhs 1971, ref 96 = Muhs ve Weiß 1973).
 5. **Yol haritası yazım hatası:** B aralığı 0,3-3,0 değil, 0,03-3,016 m.
-6. **Sütun adları sözlükten farklı:** Dosyada yol haritasındaki adlar var (`B, D, L_B, gama, phi, qu`). `veri_sozlugu.md` ortak şemasında karşılıkları `temel_genislik`, `temel_derinlik`, (L/B için sütun yok, karar bekliyor), `birim_hacim_agirlik`. Birleştirme (Faz 2) sırasında eşleme: B → temel_genislik, D → temel_derinlik, gama → birim_hacim_agirlik. Birimler zaten uyumlu (m, kN/m³, derece, kPa).
+6. **Sütun adları (Faz 1 notu, güncellendi):** Faz 1 dosyasında yol haritasındaki kısa adlar vardı (`B, D, L_B, gama, phi, qu`). Faz 2'de `asama2_sig_temel.csv` yol haritası Tablo B adlarına getirildi: B → `B_m`, D → `D_m`, gama → `gama_kNm3`, phi → `phi_deg`, qu → `qu_kPa`, kaynak → `kaynak_yayin`, `L_B` aynı kaldı. Birimler uyumlu (m, kN/m³, derece, kPa).
 7. **kaynak sütunu = yayın bazlı grup anahtarı.** Sözlükteki `kaynak` örnekleri veri seti düzeyinde kısa kodlar (`sigtemel`, `ankara`). Bu dosyada yayın bazlı etiket kullanıldı, çünkü Faz 2'de kaynağa göre bölme yapılacak. Veri seti kodu da gerekirse ayrı bir `veri_seti` sütunu olarak türetilebilir (hepsi `sigtemel`).
 
 ## Faz 2: şema ve fold ataması
 Çıktı: `veri/islenmis/asama2_sig_temel.csv` (116 satır)  |  Betik: `veri/sig_temel_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
 
-- **Şema (Tablo B):** `id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold` (yol haritası Tablo B ile birebir aynı ad ve sıra). Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti (`B → temel_genislik`, `D → temel_derinlik`, `gama → birim_hacim_agirlik`), `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar `veri_sozlugu.md` ile uyumlu, Beren'le teyit bekleniyor.
+- **Şema (Tablo B):** `id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold` (yol haritası Tablo B ile birebir aynı ad ve sıra). Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti, `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar yol haritası Tablo B ile birebir aynı ve `veri_sozlugu.md`'nin "Faz 2 ortak şema (güncel)" bölümünde yazılı. Beren'in `dogrula.py` doğrulaması bekleniyor.
 - **Fold:** `kaynak_yayin` bazlı scikit-learn `GroupKFold`, 5 kat, karıştırmasız, rastgelelik yok. Atama `bolme_sig_temel.csv` dosyasında. Betik tekrar çalıştırılınca aynı çıktıyı veriyor.
 
 | Kat | Satır | Yayın | Ortalama qu (kPa) | Ortalama B (m) |

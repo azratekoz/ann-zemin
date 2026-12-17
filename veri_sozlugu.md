@@ -51,7 +51,7 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 | test_mi | 0/1 | n/a | 1 ise yalnızca test setinde kullanılır (Ankara) |
 | sentetik | 0/1 | n/a | 1 ise sentetik üretilmiş satır (karar 4) |
 | fold | tam sayı | n/a | Çapraz doğrulama katı (0–4). 116 deneyde yayına göre `GroupKFold` (bkz. `veri/islenmis/bolme_sig_temel.csv`), Taipei'de saha bazlı, Ankara'da boş |
-| derinlik_bitis | sayı | m | SPT aralığının bitiş derinliği (Taipei'de var, çoğunlukla derinlik + 0,45) |
+| derinlik_bitis | sayı | m | SPT aralığının bitiş derinliği (Taipei'de `taipei_spt.csv`'de, Ankara'da `ankara_ayrintili.csv`'de, çoğunlukla derinlik + 0,45; Tablo A dosyalarında yok) |
 | darbe_1, darbe_2, darbe_3 | sayı | darbe/15 cm | Ham SPT darbeleri (1., 2., 3. 15 cm) |
 | darbe_ham | metin | n/a | Taipei'de N1\|N2\|N3 ham değerleri birleşik (1/2, refü gibi sayıya çevrilemeyenler dahil) |
 | cakil, kum, silt, kil | sayı | % | Dane boyu yüzdeleri (Taipei) |
