@@ -28,7 +28,8 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 
 | Sütun | Tip | Birim | Açıklama |
 |---|---|---|---|
-| kaynak | metin | n/a | Verinin geldiği kaynak (ör. taipei, sigtemel, ankara) |
+| id | metin | n/a | Satır kimliği, tabloda benzersiz (116 deney tablosunda `sigtemel_001`–`sigtemel_116`; diğer tablolar için sondaj kodu + örnek sırası) |
+| kaynak | metin | n/a | Verinin geldiği kaynak (ör. taipei, ankara). 116 deney tablosunda yayın etiketi (ör. `Gandhi 2003`), `fold` bu sütuna göre atanır |
 | saha | metin | n/a | Saha kimliği (Taipei için 13 saha) |
 | sondaj | metin | n/a | Sondaj kimliği |
 | derinlik | sayı | m | **SPT aralığının başlangıç derinliği** (Taipei ve Ankara'da aynı tanım; aralık bitişi `derinlik_bitis`) |
@@ -43,11 +44,13 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 | birim_hacim_agirlik | sayı | kN/m³ | Birim hacim ağırlık (γ) |
 | temel_genislik | sayı | m | Temel genişliği (B) |
 | temel_derinlik | sayı | m | Temel derinliği (D) |
+| L_B | sayı | oran | Temel uzunluğu / genişliği (L/B), 1–6 (116 deney tablosu) |
 | phi | sayı | derece | İçsel sürtünme açısı (φ) |
 | qu | sayı | kPa | Taşıma gücü (hedef, bkz. karar 1) |
 | temel_tipi | kategorik | n/a | Temel tipi etiketi (kural: karar 3) |
 | test_mi | 0/1 | n/a | 1 ise yalnızca test setinde kullanılır (Ankara) |
 | sentetik | 0/1 | n/a | 1 ise sentetik üretilmiş satır (karar 4) |
+| fold | tam sayı | n/a | Çapraz doğrulama katı (0–4). 116 deneyde yayına göre `GroupKFold` (bkz. `veri/islenmis/bolme_sig_temel.csv`), Taipei'de saha bazlı, Ankara'da boş |
 | derinlik_bitis | sayı | m | SPT aralığının bitiş derinliği (Taipei'de var, çoğunlukla derinlik + 0,45) |
 | darbe_1, darbe_2, darbe_3 | sayı | darbe/15 cm | Ham SPT darbeleri (1., 2., 3. 15 cm) |
 | darbe_ham | metin | n/a | Taipei'de N1\|N2\|N3 ham değerleri birleşik (1/2, refü gibi sayıya çevrilemeyenler dahil) |
@@ -60,7 +63,7 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 
 ## 3. Açık sorular (taslak şemaya dair)
 
-- **L/B:** Sığ temel tablosunda L/B var, sözleşmede yok. Sütun eklenecek mi (ör. `temel_uzunluk` veya `L_B`)? KARAR BEKLİYOR
+- **L/B:** `L_B` sütunu olarak eklendi (Faz 2, 116 deney tablosu). Beren'in onayı bekleniyor.
 - **iri_ince:** Taipei'de kum/silt/kil yüzdeleri var. Bu sütun ne olacak (iri/ince etiketi mi, ince yüzdesi mi, kum/silt/kil ayrı sütunlar mı)? KARAR BEKLİYOR
 - **n60:** Hangi enerji düzeltme formülü kullanılacak? Taipei'deki enerji oranı sütunu kullanılacak mı? KARAR BEKLİYOR
 - **Taipei N1/N2/N3:** `spt_n` bunların toplamı mı (son iki 15 cm), yoksa "N" sütunu mu? Kaynak dokümantasyonuna bakılmalı. DOĞRULANMADI

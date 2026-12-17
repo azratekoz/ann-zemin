@@ -49,3 +49,19 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 5. **Yol haritası yazım hatası:** B aralığı 0,3-3,0 değil, 0,03-3,016 m.
 6. **Sütun adları sözlükten farklı:** Dosyada yol haritasındaki adlar var (`B, D, L_B, gama, phi, qu`). `veri_sozlugu.md` ortak şemasında karşılıkları `temel_genislik`, `temel_derinlik`, (L/B için sütun yok, karar bekliyor), `birim_hacim_agirlik`. Birleştirme (Faz 2) sırasında eşleme: B → temel_genislik, D → temel_derinlik, gama → birim_hacim_agirlik. Birimler zaten uyumlu (m, kN/m³, derece, kPa).
 7. **kaynak sütunu = yayın bazlı grup anahtarı.** Sözlükteki `kaynak` örnekleri veri seti düzeyinde kısa kodlar (`sigtemel`, `ankara`). Bu dosyada yayın bazlı etiket kullanıldı, çünkü Faz 2'de kaynağa göre bölme yapılacak. Veri seti kodu da gerekirse ayrı bir `veri_seti` sütunu olarak türetilebilir (hepsi `sigtemel`).
+
+## Faz 2: şema ve fold ataması
+Çıktı: `veri/islenmis/asama2_sig_temel.csv` (116 satır)  |  Betik: `veri/sig_temel_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
+
+- **Şema (Tablo B):** `id, kaynak, temel_genislik, temel_derinlik, L_B, birim_hacim_agirlik, phi, qu, sentetik, test_mi, fold`. Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti (`B → temel_genislik`, `D → temel_derinlik`, `gama → birim_hacim_agirlik`), `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar `veri_sozlugu.md` ile uyumlu, Beren'le teyit bekleniyor.
+- **Fold:** `kaynak` (yayın) bazlı scikit-learn `GroupKFold`, 5 kat, karıştırmasız, rastgelelik yok. Atama `bolme_sig_temel.csv` dosyasında. Betik tekrar çalıştırılınca aynı çıktıyı veriyor.
+
+| Kat | Satır | Yayın | Ortalama qu (kPa) | Ortalama B (m) |
+|---|---|---|---|---|
+| 0 | 50 | Gandhi 2003 | 190 | 0,1 |
+| 1 | 24 | Muhs 1971 | 743 | 0,5 |
+| 2 | 15 | 3 yayın | 347 | 0,5 |
+| 3 | 14 | 3 yayın | 586 | 0,9 |
+| 4 | 13 | 3 yayın | 812 | 1,1 |
+
+- **Rapora not (sınırlılık):** Gandhi 2003 satırların %43'ünü oluşturuyor ve bölünemediği için tek başına kat 0 oldu. Bu katın temelleri küçük laboratuvar temelleri (ortalama B 0,1 m, ortalama qu 190 kPa), diğer katlardan belirgin farklı. Kat 0 test edilirken model küçük temelleri eğitimde hiç görmemiş olacak, bu katın hatasının yüksek çıkması veri yapısından kaynaklanır, model hatası olarak yorumlanmamalı. Sonuçlar kat bazında da raporlanmalı, yalnızca ortalamaya bakılmamalı.
