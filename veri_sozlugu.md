@@ -64,7 +64,7 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 ## 3. Açık sorular (taslak şemaya dair)
 
 - **L/B:** `L_B` sütunu olarak eklendi (Faz 2, 116 deney tablosu). Beren'in onayı bekleniyor.
-- **iri_ince:** Taipei'de kum/silt/kil yüzdeleri var. Bu sütun ne olacak (iri/ince etiketi mi, ince yüzdesi mi, kum/silt/kil ayrı sütunlar mı)? KARAR BEKLİYOR
+- **iri_ince:** Taipei'de kum/silt/kil yüzdeleri var. Bu sütun ne olacak (iri/ince etiketi mi, ince yüzdesi mi, kum/silt/kil ayrı sütunlar mı)? KARAR BEKLİYOR Not: Faz 2'de Taipei ve Ankara dosyalarında pratikte USCS'in ilk harfi kullanıldı (G veya S: iri, M veya C: ince); ekip onayı bekleniyor.
 - **n60:** Hangi enerji düzeltme formülü kullanılacak? Taipei'deki enerji oranı sütunu kullanılacak mı? KARAR BEKLİYOR
 - **Taipei N1/N2/N3:** `spt_n` bunların toplamı mı (son iki 15 cm), yoksa "N" sütunu mu? Kaynak dokümantasyonuna bakılmalı. DOĞRULANMADI
 
