@@ -65,3 +65,22 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 | 4 | 13 | 3 yayın | 812 | 1,1 |
 
 - **Rapora not (sınırlılık):** Gandhi 2003 satırların %43'ünü oluşturuyor ve bölünemediği için tek başına kat 0 oldu. Bu katın temelleri küçük laboratuvar temelleri (ortalama B 0,1 m, ortalama qu 190 kPa), diğer katlardan belirgin farklı. Kat 0 test edilirken model küçük temelleri eğitimde hiç görmemiş olacak, bu katın hatasının yüksek çıkması veri yapısından kaynaklanır, model hatası olarak yorumlanmamalı. Sonuçlar kat bazında da raporlanmalı, yalnızca ortalamaya bakılmamalı.
+
+## Faz 2: formül hataları, rapora notlar
+Çıktılar: `sonuclar/formul_hata_116.csv`, `sonuclar/formul_hata_ozet.csv`  |  Kod: `kod/formuller.py`, `kod/formul_hata.py`  |  Hazırlayan: Ceren (faz2-ceren)
+
+| Formül | Ortanca mutlak yüzde hata | Ortanca oran | RMSE (kPa) | R² |
+|---|---|---|---|---|
+| Terzaghi | %16,39 | 0,98 | 247,2 | 0,776 |
+| Vesić | %22,25 | 0,91 | 232,9 | 0,801 |
+| Meyerhof | %23,83 | 1,10 | 221,6 | 0,820 |
+
+Karar kuralına göre ana etiket **Terzaghi** (en düşük ortanca hata, ikinciyle fark 5,9 puan).
+
+- **Kaynak:** Formüller Sci. Rep. 15:40402 (2025) Tablo 3 ve orijinal atıflardan (Terzaghi 1943, Meyerhof 1963, Vesić 1973) alındı. Yol haritasındaki "ders kitabı" yerine bu kaynak kullanıldı, çünkü elimizde geoteknik kitabı yok.
+- **Terzaghi, şekil/derinlik faktörü yok** (makalenin Tablo 3'ü gibi). Duyarlılık kontrolü: şekil faktörlü sürümde (sγ = 1 − 0,2·B/L) ortanca hata %16,85, yani seçim bu tercihe bağlı değil.
+- **Terzaghi Nγ:** Kapalı formül değil. NPTEL Tablo 2.5 değerlerinden Kpγ geri hesaplanıp ara değerlendi (tablo noktalarında birebir, aralarda yaklaşık, örn. φ = 34° için 36,9 yerine orijinal 36,0). Makalenin tablosundaki Rankine Kp ile hesaplamak hatayı %59'a çıkarıyor, makalenin raporladığı aralığın dışında, bu yüzden kullanılmadı. Terzaghi Nq için makalede "a cos²" basılmış, doğrusu 2cos².
+- **Makaleyle uyum:** Meyerhof RMSE 221,6 ve R² 0,820, makalenin altı formül için raporladığı aralığın uç değerleriyle (221,65 ve 0,82) birebir tutuyor.
+- **Hiçbir formül her yerde en iyisi değil:** Kat 0 ve 3'te Terzaghi, kat 2 ve 4'te Meyerhof, kat 1'de Vesić daha iyi. Gandhi 2003 (kat 0) hariç tutulunca da Terzaghi önde (%21,0, Meyerhof %24,7, Vesić %26,3) ama fark küçülüyor.
+- **En kötü tahminler:** Terzaghi'de Muhs 1971 (`sigtemel_033` %83, `sigtemel_029` %63) ve Briaud and Gibbens 1999 (`sigtemel_060` %70) satırlarında. Ortanca aykırı değerlere dayanıklı olduğu için seçimi değiştirmez.
+- **Sınırlılık:** 116 deney kumlu zeminde, çoğu laboratuvar ölçeğinde. Formül Taipei'nin ince daneli satırlarına geçerli değil, o satırlar için ayrı kural gerekir. Taipei qu etiketi gerçek ölçüm değil, formülden gelen zayıf etikettir.
