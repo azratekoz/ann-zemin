@@ -17,20 +17,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from formuller import FORMULLER  # noqa: E402
 
 df = pd.read_csv(KOK / "veri" / "islenmis" / "asama2_sig_temel.csv")
-cikti = df[["id", "kaynak", "fold", "temel_genislik", "temel_derinlik", "L_B",
-            "birim_hacim_agirlik", "phi"]].copy()
-cikti["qu_gercek"] = df["qu"]
+cikti = df[["id", "kaynak_yayin", "fold", "B_m", "D_m", "L_B",
+            "gama_kNm3", "phi_deg"]].copy()
+cikti["qu_gercek"] = df["qu_kPa"]
 
 ozet = []
 for ad, f in FORMULLER.items():
-    tahmin = f(df.temel_genislik.values, df.temel_derinlik.values, df.L_B.values,
-               df.birim_hacim_agirlik.values, df.phi.values)
-    oran = tahmin / df["qu"].values
-    ape = np.abs(tahmin - df["qu"].values) / df["qu"].values * 100
+    tahmin = f(df.B_m.values, df.D_m.values, df.L_B.values,
+               df.gama_kNm3.values, df.phi_deg.values)
+    oran = tahmin / df["qu_kPa"].values
+    ape = np.abs(tahmin - df["qu_kPa"].values) / df["qu_kPa"].values * 100
     cikti[f"qu_{ad}"] = tahmin.round(2)
     cikti[f"oran_{ad}"] = oran.round(4)
     cikti[f"ape_{ad}"] = ape.round(2)
-    hata = tahmin - df["qu"].values
+    hata = tahmin - df["qu_kPa"].values
     ozet.append({
         "formul": ad,
         "mdape_yuzde": np.median(ape),
@@ -38,7 +38,7 @@ for ad, f in FORMULLER.items():
         "mape_yuzde": ape.mean(),
         "rmse_kPa": np.sqrt((hata ** 2).mean()),
         "mae_kPa": np.abs(hata).mean(),
-        "r2": 1 - (hata ** 2).sum() / ((df["qu"] - df["qu"].mean()) ** 2).sum(),
+        "r2": 1 - (hata ** 2).sum() / ((df["qu_kPa"] - df["qu_kPa"].mean()) ** 2).sum(),
         "fazla_tahmin_orani": (oran > 1).mean(),
     })
 

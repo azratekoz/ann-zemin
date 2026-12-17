@@ -50,11 +50,17 @@ Ankara, Yenimahalle, 63049 Ada 1-3 Parsel. Özel Jeoteknik sondaja dayalı ön z
 - **Diğer sütun adları** sözlükle aynı (`derinlik`, `spt_n`, `n60`, `yasu_derinligi`, `zemin_grubu`, `LL`, `PL`, `PI`, `birim_hacim_agirlik`, `phi`, `qu`, `temel_*`, `test_mi`, `sentetik`).
 
 ## Faz 2: Tablo A şemasına uyum
-Betik: `veri/ankara_sema.py` (`ankara_test.csv` yerinde güncellenir, tekrar çalıştırılabilir; eski sürüm git geçmişinde)  |  Hazırlayan: Ceren (faz2-ceren)
+Betik: `veri/ankara_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
 
-- **kaynak:** `Ankara 63049` yerine `ankara` (veri seti kodu, Taipei'deki `taipei` gibi). Saha bilgisi `saha` sütununda `Ankara 63049` olarak kalır.
-- **id:** `ankara_<sondaj>_<sıra>` (örn. `ankara_SK-1_01`), sıra sondaj içinde derinliğe göre. 32 satırda benzersiz.
-- **Taipei ile ortak sütunlar eklendi:** `derinlik_bitis` (= `derinlik` + 0,45, 32 SPT aralığının hepsi 45 cm), `darbe_ham` (`darbe_1|darbe_2|darbe_3`, Taipei ile aynı biçim), `iri_ince` (USCS'in ilk harfi G veya S ise iri, M veya C ise ince, Taipei ile aynı kural: 16 iri, 16 ince). Bu üçü Faz 1 notunda boş bırakılmıştı; artık türetilebildiği için dolduruldu.
-- **Boş bırakılanlar** (Ankara'da veri yok): `cakil`, `kum`, `silt`, `kil` (yalnızca `ince_yuzde` var), `enerji_orani`, `fold` (Ankara test seti, kata girmez). `n60` hâlâ boş (yöntem belirlenmedi).
-- **Değişmeyenler:** Diğer tüm değerler Faz 1 dosyasıyla birebir aynı (karşılaştırıldı). 32 satır, `test_mi` = 1 (32/32), `sentetik` = 0 (32/32), `spt_n` boş 3 satır (RF), laboratuvar eşleşen 12 satır.
+**Dosyalar (17 Aralık, geç saat, güncel düzen):**
+- `ankara_test.csv`: yol haritası Tablo A, Taipei'nin `asama1_taipei.csv`'si ile aynı 21 sütun ve aynı sıra (betik bunu kontrol eder). 32 satır.
+- `ankara_ayrintili.csv`: Tablo A'da olmayan bilgilerin tamamı (darbeler, `n60`, LL/PL/PI, `w`, `cu_uu`, `phi_uu`, `lab_numune`, `ince_yuzde`, `derinlik_bitis`, `darbe_ham` ...). Betiğin girdisi bu dosya.
+
+- **Ad eşlemesi:** `derinlik` → `derinlik_m`, `yasu_derinligi` → `yasu_derinligi_m`, `zemin_grubu` → `uscs`, `PI` → `pi`. Diğerleri aynı.
+- **kaynak:** `ankara` (veri seti kodu). Saha bilgisi `saha` sütununda `Ankara 63049`.
+- **id:** `ankara_<sondaj>_<sıra>` (örn. `ankara_SK-1_01`), 32 satırda benzersiz.
+- **Boş bırakılanlar** (Ankara'da veri yok): `kum_pct`, `silt_pct`, `kil_pct`, `enerji_orani_pct`, `fold` (Ankara test seti, kata girmez).
+- **Eksiklik bayrakları** (Taipei ile aynı tanım, hücre boşsa 1): `pi_eksik` = 20, `e_eksik` = 32, `gama_eksik` = 28.
+- **spt_n:** 3 refü (RF) satırında boş bırakıldı, doldurulmadı. Taipei'de aynı tür 6 satır `spt_n` = 50 olarak duruyor (Azra'nın notlarında refü olarak işaretli). İki veri setinde refü farklı işleniyor, Faz 3'te birlikte karar verilmeli.
+- **Sabitler:** 32 satır, `test_mi` = 1, `sentetik` = 0.
 - **Doğrulama:** Beren'in `dogrula.py`'sinden geçirilecek (henüz hazır değil).

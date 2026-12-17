@@ -1,4 +1,4 @@
-id,kaynak,temel_genislik,temel_derinlik,L_B,birim_hacim_agirlik,phi,qu,sentetik,test_mi,fold
+id,kaynak_yayin,B_m,D_m,L_B,gama_kNm3,phi_deg,qu_kPa,sentetik,test_mi,fold
 sigtemel_001,Golder et al. 1941,0.08,0.0,1.0,17.2,42.8,133.0,0,0,3
 sigtemel_002,Golder et al. 1941,0.15,0.0,1.0,17.2,42.8,246.0,0,0,3
 sigtemel_003,Eastwood 1951,0.05,0.0,1.0,17.2,42.8,109.0,0,0,3

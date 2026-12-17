@@ -1,4 +1,4 @@
-id,kaynak,fold,temel_genislik,temel_derinlik,L_B,birim_hacim_agirlik,phi,qu_gercek,qu_terzaghi,oran_terzaghi,ape_terzaghi,qu_meyerhof,oran_meyerhof,ape_meyerhof,qu_vesic,oran_vesic,ape_vesic
+id,kaynak_yayin,fold,B_m,D_m,L_B,gama_kNm3,phi_deg,qu_gercek,qu_terzaghi,oran_terzaghi,ape_terzaghi,qu_meyerhof,oran_meyerhof,ape_meyerhof,qu_vesic,oran_vesic,ape_vesic
 sigtemel_001,Golder et al. 1941,3,0.08,0.0,1.0,17.2,42.8,133.0,135.14,1.0161,1.61,172.13,1.2942,29.42,74.23,0.5581,44.19
 sigtemel_002,Golder et al. 1941,3,0.15,0.0,1.0,17.2,42.8,246.0,253.38,1.03,3.0,322.74,1.3119,31.19,139.18,0.5658,43.42
 sigtemel_003,Eastwood 1951,3,0.05,0.0,1.0,17.2,42.8,109.0,84.46,0.7749,22.51,107.58,0.987,1.3,46.39,0.4256,57.44

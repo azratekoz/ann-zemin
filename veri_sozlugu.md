@@ -63,7 +63,7 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 
 ## 3. Açık sorular (taslak şemaya dair)
 
-- **L/B:** `L_B` sütunu olarak eklendi (Faz 2, 116 deney tablosu). Beren'in onayı bekleniyor.
+- **L/B:** `L_B` sütunu olarak eklendi (Faz 2, yol haritası Tablo B'de de `L_B`). KARAR VERİLDİ.
 - **iri_ince:** Taipei'de kum/silt/kil yüzdeleri var. Bu sütun ne olacak (iri/ince etiketi mi, ince yüzdesi mi, kum/silt/kil ayrı sütunlar mı)? KARAR BEKLİYOR Not: Faz 2'de Taipei ve Ankara dosyalarında pratikte USCS'in ilk harfi kullanıldı (G veya S: iri, M veya C: ince); ekip onayı bekleniyor.
 - **n60:** Hangi enerji düzeltme formülü kullanılacak? Taipei'deki enerji oranı sütunu kullanılacak mı? KARAR BEKLİYOR
 - **Taipei N1/N2/N3:** `spt_n` bunların toplamı mı (son iki 15 cm), yoksa "N" sütunu mu? Kaynak dokümantasyonuna bakılmalı. DOĞRULANMADI
@@ -85,3 +85,16 @@ Tüm kaynaklar bu şemaya dönüştürülecek. Bir kaynakta olmayan sütun `NaN`
 - Ankara sondaj logları yalnızca test vakasıdır, eğitime girmez.
 - Faz 0'da gerçek veri indirilmez, işlenmez, temizlenmez. Veri işi Faz 1–2.
 - `veri/islenmis/ornek_veri.csv` **sahte**dir (`sentetik=1`), yalnızca kod yazmaya başlamak içindir.
+
+
+## Faz 2 ortak şema (güncel, yol haritasıyla aynı)
+Yukarıdaki sütun tablosu Faz 1 sözleşmesidir. Faz 2 çıktıları yol haritasındaki iki tabloya göre adlandırılır. Çelişki olursa bu bölüm geçerlidir.
+
+**Tablo A** (`asama1_taipei.csv` ve `ankara_test.csv`, aynı 21 sütun, bu sırada):
+`id, kaynak, saha, sondaj, derinlik_m, spt_n, yasu_derinligi_m, birim_hacim_agirlik, pi, kum_pct, silt_pct, kil_pct, enerji_orani_pct, uscs, iri_ince, pi_eksik, e_eksik, gama_eksik, sentetik, test_mi, fold`
+- `derinlik_m` = SPT aralığının başı. `pi` "NP" = 0. `*_eksik` = ilgili hücre boş (0/1). Faz 2'de `sentetik` hep 0, `test_mi` yalnız Ankara'da 1. `fold` Taipei'de saha bazlı 0–4, Ankara'da boş.
+- Tablo A'da olmayan ayrıntı sütunları (`derinlik_bitis`, `darbe_*`, `darbe_ham`, `cakil`, `ince_yuzde`, `enerji_orani`, `w`, `cu_uu`, `phi_uu`, `lab_numune`, `n60`, `LL`, `PL`...) ara dosyalarda kalır: Taipei için `taipei_spt.csv`, Ankara için `ankara_ayrintili.csv`. Yukarıdaki tabloda "Taipei'de var" denen bu sütunlar `asama1_taipei.csv`'de yoktur.
+
+**Tablo B** (`asama2_sig_temel.csv`, 11 sütun):
+`id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold`
+- `kaynak_yayin` = deneyin geldiği yayın (fold bu sütuna göre, `GroupKFold`). `qu_kPa` = ölçülmüş taşıma gücü. `id` = `sigtemel_001`–`sigtemel_116`.

@@ -1,38 +1,55 @@
-"""Ankara loglarini (ankara_test.csv) Faz 2 Tablo A semasina getirir.
+"""Ankara loglarini Faz 2 Tablo A semasina getirir (Taipei ile ayni 21 sutun).
 
-Girdi/Cikti: veri/islenmis/ankara_test.csv (yerinde, tekrar calistirilabilir)
-Eski surum git gecmisinde (Faz 1 commit'leri).
+Girdi : veri/islenmis/ankara_ayrintili.csv (tum ayrinti: darbeler, LL/PL, lab sonuclari...)
+Cikti : veri/islenmis/ankara_test.csv      (Tablo A, asama1_taipei.csv ile ayni sutun adi ve sirasi)
 
-Degisiklikler:
-- kaynak: "Ankara 63049" -> "ankara" (veri seti kodu; saha sutunu aynen kalir)
-- id: ankara_<sondaj>_<sira>, sira = sondaj icinde derinlige gore 01, 02, ...
-- derinlik_bitis = derinlik + 0.45 (loglardaki 32 SPT araliginin hepsi 45 cm)
-- darbe_ham = darbe_1|darbe_2|darbe_3 (Taipei ile ayni bicim)
-- iri_ince: USCS'in ilk harfi G veya S ise iri, M veya C ise ince (Taipei ile ayni kural)
-- cakil, kum, silt, kil, enerji_orani, fold: Ankara'da yok, bos birakildi
-Diger tum degerler degismez.
+Sutun esleme, kaynak sutun -> Tablo A sutunu:
+  derinlik -> derinlik_m, yasu_derinligi -> yasu_derinligi_m, PI -> pi,
+  zemin_grubu -> uscs. Digerleri adi ayni.
+Ankara'da olmayan degerler (kum_pct, silt_pct, kil_pct, enerji_orani_pct, fold) bos
+birakilir. Eksiklik bayragi = ilgili hucre bos (Taipei ile ayni tanim).
+spt_n bos olan 3 refu satiri bos kalir, hicbir deger doldurulmaz.
+Tablo A'da olmayan sutunlar (LL, PL, w, cu_uu, phi_uu, darbe_*, n60, ince_yuzde,
+temel_*, phi, qu ...) ankara_ayrintili.csv'de kalir, kayip yok.
 """
 from pathlib import Path
 
 import pandas as pd
 
 KOK = Path(__file__).resolve().parent.parent
-YOL = KOK / "veri" / "islenmis" / "ankara_test.csv"
+GIRDI = KOK / "veri" / "islenmis" / "ankara_ayrintili.csv"
+CIKTI = KOK / "veri" / "islenmis" / "ankara_test.csv"
 
-df = pd.read_csv(YOL)
-df = df.drop(columns=["id"], errors="ignore")
+SUTUNLAR = [
+    "id", "kaynak", "saha", "sondaj", "derinlik_m", "spt_n",
+    "yasu_derinligi_m", "birim_hacim_agirlik", "pi", "kum_pct", "silt_pct",
+    "kil_pct", "enerji_orani_pct", "uscs", "iri_ince", "pi_eksik", "e_eksik",
+    "gama_eksik", "sentetik", "test_mi", "fold",
+]
 
-df["kaynak"] = "ankara"
-df["derinlik_bitis"] = (df["derinlik"] + 0.45).round(2)
-df["darbe_ham"] = (df["darbe_1"].astype(int).astype(str) + "|"
-                   + df["darbe_2"].astype(int).astype(str) + "|"
-                   + df["darbe_3"].astype(int).astype(str))
-df["iri_ince"] = df["zemin_grubu"].str[0].map({"G": "iri", "S": "iri", "M": "ince", "C": "ince"})
-for sutun in ["cakil", "kum", "silt", "kil", "enerji_orani", "fold"]:
-    df[sutun] = pd.NA
+a = pd.read_csv(GIRDI)
+df = pd.DataFrame({
+    "id": a["id"], "kaynak": a["kaynak"], "saha": a["saha"], "sondaj": a["sondaj"],
+    "derinlik_m": a["derinlik"], "spt_n": a["spt_n"],
+    "yasu_derinligi_m": a["yasu_derinligi"],
+    "birim_hacim_agirlik": a["birim_hacim_agirlik"], "pi": a["PI"],
+    "uscs": a["zemin_grubu"], "iri_ince": a["iri_ince"],
+})
+for s in ["kum_pct", "silt_pct", "kil_pct", "enerji_orani_pct"]:
+    df[s] = pd.NA
+df["pi_eksik"] = df["pi"].isna().astype(int)
+df["e_eksik"] = df["enerji_orani_pct"].isna().astype(int)
+df["gama_eksik"] = df["birim_hacim_agirlik"].isna().astype(int)
+df["sentetik"] = 0
+df["test_mi"] = 1
+df["fold"] = pd.NA
+df = df[SUTUNLAR]
 
-sira = df.sort_values(["sondaj", "derinlik"]).groupby("sondaj").cumcount() + 1
-df.insert(0, "id", "ankara_" + df["sondaj"] + "_" + sira.reindex(df.index).astype(str).str.zfill(2))
-
-df.to_csv(YOL, index=False)
-print("yazildi:", YOL.relative_to(KOK), df.shape)
+assert len(df) == 32 and df["id"].is_unique
+assert list(df.columns) == SUTUNLAR
+tpe = pd.read_csv(KOK / "veri" / "islenmis" / "asama1_taipei.csv", nrows=0)
+assert list(tpe.columns) == SUTUNLAR, "Taipei ile sutun adi/sirasi ayni degil"
+df.to_csv(CIKTI, index=False, lineterminator="\n")
+print("yazildi:", CIKTI.relative_to(KOK), df.shape)
+print("pi_eksik", int(df.pi_eksik.sum()), "| e_eksik", int(df.e_eksik.sum()),
+      "| gama_eksik", int(df.gama_eksik.sum()), "| spt_n bos", int(df.spt_n.isna().sum()))

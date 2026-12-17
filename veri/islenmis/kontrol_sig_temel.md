@@ -53,8 +53,8 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 ## Faz 2: şema ve fold ataması
 Çıktı: `veri/islenmis/asama2_sig_temel.csv` (116 satır)  |  Betik: `veri/sig_temel_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
 
-- **Şema (Tablo B):** `id, kaynak, temel_genislik, temel_derinlik, L_B, birim_hacim_agirlik, phi, qu, sentetik, test_mi, fold`. Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti (`B → temel_genislik`, `D → temel_derinlik`, `gama → birim_hacim_agirlik`), `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar `veri_sozlugu.md` ile uyumlu, Beren'le teyit bekleniyor.
-- **Fold:** `kaynak` (yayın) bazlı scikit-learn `GroupKFold`, 5 kat, karıştırmasız, rastgelelik yok. Atama `bolme_sig_temel.csv` dosyasında. Betik tekrar çalıştırılınca aynı çıktıyı veriyor.
+- **Şema (Tablo B):** `id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold` (yol haritası Tablo B ile birebir aynı ad ve sıra). Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti (`B → temel_genislik`, `D → temel_derinlik`, `gama → birim_hacim_agirlik`), `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar `veri_sozlugu.md` ile uyumlu, Beren'le teyit bekleniyor.
+- **Fold:** `kaynak_yayin` bazlı scikit-learn `GroupKFold`, 5 kat, karıştırmasız, rastgelelik yok. Atama `bolme_sig_temel.csv` dosyasında. Betik tekrar çalıştırılınca aynı çıktıyı veriyor.
 
 | Kat | Satır | Yayın | Ortalama qu (kPa) | Ortalama B (m) |
 |---|---|---|---|---|
@@ -84,3 +84,5 @@ Karar kuralına göre ana etiket **Terzaghi** (en düşük ortanca hata, ikinciy
 - **Hiçbir formül her yerde en iyisi değil:** Kat 0 ve 3'te Terzaghi, kat 2 ve 4'te Meyerhof, kat 1'de Vesić daha iyi. Gandhi 2003 (kat 0) hariç tutulunca da Terzaghi önde (%21,0, Meyerhof %24,7, Vesić %26,3) ama fark küçülüyor.
 - **En kötü tahminler:** Terzaghi'de Muhs 1971 (`sigtemel_033` %83, `sigtemel_029` %63) ve Briaud and Gibbens 1999 (`sigtemel_060` %70) satırlarında. Ortanca aykırı değerlere dayanıklı olduğu için seçimi değiştirmez.
 - **Sınırlılık:** 116 deney kumlu zeminde, çoğu laboratuvar ölçeğinde. Formül Taipei'nin ince daneli satırlarına geçerli değil, o satırlar için ayrı kural gerekir. Taipei qu etiketi gerçek ölçüm değil, formülden gelen zayıf etikettir.
+
+- **Ad değişikliği (17 Aralık, geç saat):** Önce depodaki sözlük adları kullanılmıştı (`temel_genislik`, `birim_hacim_agirlik`, `phi`, `qu`, `kaynak`). Azra'nın Taipei dosyası yol haritası Tablo A adlarıyla yazıldığı için bu dosya da yol haritası Tablo B adlarına çevrildi. Değerler, fold'lar ve üç formülün hataları yeniden çalıştırılıp karşılaştırıldı: birebir aynı. Notlardaki "B, D, gama, phi, qu" ifadeleri bu değişiklikten önceki Faz 1 adlarıdır.
