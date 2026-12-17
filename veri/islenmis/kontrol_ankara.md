@@ -1,5 +1,6 @@
 # kontrol_ankara.md
 
+> **Not (Faz 2):** Bu dosyanın ilk bölümleri ayrıntılı (37 sütunlu) Ankara dosyasını anlatır. O dosya artık `ankara_ayrintili.csv`. `ankara_test.csv` Faz 2'de Tablo A'nın 21 sütununa indirildi, ayrıntı en alttaki "Faz 2: Tablo A şemasına uyum" bölümünde.
 Çıktı: `veri/islenmis/ankara_test.csv`  |  Hazırlayan: Ceren (faz1-ceren)
 
 ## Kaynak
@@ -23,7 +24,7 @@ Ankara, Yenimahalle, 63049 Ada 1-3 Parsel. Özel Jeoteknik sondaja dayalı ön z
 - **cu_uu, phi_uu:** UU deneyinden. c: kg/cm² × 98,0665 → kPa (64,7; 69,6; 43,1; 39,2). φ_uu: 5, 6, 8, 9 derece. UU φ drenajsız parametredir, ortak şemadaki `phi` (etkin sürtünme açısı) sütunu bilerek boş bırakıldı.
 - **lab_numune:** Hangi laboratuvar numunesinin hangi satıra bağlandığı.
 - **UD numuneleri:** SPT aralığıyla çakışmıyor, hemen üstündeki UD, 0,5 m aşağıdaki SPT satırına yazıldı (SK-1 3,00-3,50 UD → 3,50 SPT; SK-1 6,00-6,50 → 6,50; SK-2 5,00-5,50 → 5,50; SK-2 10,00-10,50 → 10,50).
-- **Boş bırakılanlar:** n60 (yöntem belirlenmedi), iri_ince, temel_genislik, temel_derinlik, phi, qu, temel_tipi. Rapordaki qem değerleri ölçüm değil, Terzaghi formülüyle hesaplanmış ve B = 20-30 m gibi bizim aralığımızın çok dışında girdilerle. Bu yüzden `qu` olarak kullanılmadı.
+- **Boş bırakılanlar:** n60 (yöntem belirlenmedi), temel_genislik, temel_derinlik, phi, qu, temel_tipi. Rapordaki qem değerleri ölçüm değil, Terzaghi formülüyle hesaplanmış ve B = 20-30 m gibi bizim aralığımızın çok dışında girdilerle. Bu yüzden `qu` olarak kullanılmadı.
 
 ## Doğrulama
 - Rapor tablosu (32 SPT) ile SK-1 ve SK-2 logları karşılaştırıldı, darbe sayıları aynı.
@@ -48,3 +49,19 @@ Ankara, Yenimahalle, 63049 Ada 1-3 Parsel. Özel Jeoteknik sondaja dayalı ön z
 - **Sözlükte olmayan ek sütunlar** (`veri_sozlugu.md`'ye eklendi): `darbe_1`, `darbe_2`, `darbe_3` (ham SPT darbeleri, darbe/15 cm), `w` (doğal su içeriği, %), `ince_yuzde` (No.200 elekten geçen, %), `cu_uu` (UU deneyi c, kPa), `phi_uu` (UU deneyi φ, derece), `lab_numune` (satıra bağlanan laboratuvar numunesi). Taipei'de de N1/N2/N3 ve ince madde yüzdeleri var, ortak adlandırma Faz 2'de belirlenmeli.
 - **kaynak sütunu:** Bu dosyada `Ankara 63049`. Sözlükteki örnek `ankara` kısa kodudur. Veri seti kodu gerekirse ayrı bir `veri_seti` sütunuyla çözülür.
 - **Diğer sütun adları** sözlükle aynı (`derinlik`, `spt_n`, `n60`, `yasu_derinligi`, `zemin_grubu`, `LL`, `PL`, `PI`, `birim_hacim_agirlik`, `phi`, `qu`, `temel_*`, `test_mi`, `sentetik`).
+
+## Faz 2: Tablo A şemasına uyum
+Betik: `veri/ankara_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
+
+**Dosyalar (17 Aralık, geç saat, güncel düzen):**
+- `ankara_test.csv`: yol haritası Tablo A, Taipei'nin `asama1_taipei.csv`'si ile aynı 21 sütun ve aynı sıra (betik bunu kontrol eder). 32 satır.
+- `ankara_ayrintili.csv`: Tablo A'da olmayan bilgilerin tamamı (darbeler, `n60`, LL/PL/PI, `w`, `cu_uu`, `phi_uu`, `lab_numune`, `ince_yuzde`, `derinlik_bitis`, `darbe_ham` ...). Betiğin girdisi bu dosya.
+
+- **Ad eşlemesi:** `derinlik` → `derinlik_m`, `yasu_derinligi` → `yasu_derinligi_m`, `zemin_grubu` → `uscs`, `PI` → `pi`. Diğerleri aynı.
+- **kaynak:** `ankara` (veri seti kodu). Saha bilgisi `saha` sütununda `Ankara 63049`.
+- **id:** `ankara_<sondaj>_<sıra>` (örn. `ankara_SK-1_01`), 32 satırda benzersiz.
+- **Boş bırakılanlar** (Ankara'da veri yok): `kum_pct`, `silt_pct`, `kil_pct`, `enerji_orani_pct`, `fold` (Ankara test seti, kata girmez).
+- **Eksiklik bayrakları** (Taipei ile aynı tanım, hücre boşsa 1): `pi_eksik` = 20, `e_eksik` = 32, `gama_eksik` = 28.
+- **spt_n:** 3 refü (RF) satırında boş bırakıldı, doldurulmadı. Taipei'de aynı tür 6 satır `spt_n` = 50 olarak duruyor (Azra'nın notlarında refü olarak işaretli). İki veri setinde refü farklı işleniyor, Faz 3'te birlikte karar verilmeli.
+- **Sabitler:** 32 satır, `test_mi` = 1, `sentetik` = 0.
+- **Doğrulama:** Beren'in `dogrula.py`'sinden geçirilecek (henüz hazır değil).
