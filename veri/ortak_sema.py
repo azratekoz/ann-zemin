@@ -62,13 +62,13 @@ TABLO_B = OrderedDict([
 # Araliklar (L_m, D_m, Qu) Zenodo verisi semaya cevrildikten sonra doldurulacak.
 TABLO_KAZIK = OrderedDict([
     ("id", sutun("str")),
-    ("spt_l", sutun("float", "darbe")),
-    ("spt_p", sutun("float", "darbe")),
+    ("spt_l", sutun("float", "darbe", 0, 100)),
+    ("spt_p", sutun("float", "darbe", 0, 100)),
     ("zemin_l", sutun("str", izinli=["iri", "ince"], bos_max=1.0)),
     ("zemin_p", sutun("str", izinli=["iri", "ince"], bos_max=1.0)),
-    ("L_m", sutun("float", "m")),
-    ("D_m", sutun("float", "m")),
-    ("Qu", sutun("float", "birim dogrulanmadi (muhtemelen kN)")),
+    ("L_m", sutun("float", "m", 1, 60)),
+    ("D_m", sutun("float", "m", 0.05, 2, aciklama="Zenodo'da cm, /100 ile cevrildi")),
+    ("Qu", sutun("float", "birim dogrulanmadi (muhtemelen kN)", 1, 50000)),
     ("kaynak", sutun("str", izinli=["zenodo_6600964"])),
     ("sentetik", sutun("int", "0/1", 0, 0, izinli=[0])),
 ])
