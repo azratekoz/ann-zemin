@@ -1,0 +1,153 @@
+"""Bir CSV'yi veri/ortak_sema.py'ye karsi denetler.
+
+Kullanim:
+  python veri/dogrula.py DOSYA.csv [--tablo A|B|KAZIK] [--sentetik-izinli]
+
+Denetler: sutun adlari ve sirasi, tipler, aralik, izinli degerler, bos orani,
+id benzersizligi, sentetik = 0, ayni saha / yayinin tek katta olmasi,
+test_mi ile fold uyumu, *_eksik bayraklarinin bos hucrelerle uyumu.
+HATA varsa cikis kodu 1, yalniz UYARI varsa 0.
+"""
+
+import argparse
+import sys
+
+import pandas as pd
+
+from ortak_sema import BENZERSIZ, GRUP_SUTUNU, TABLOLAR
+
+
+def tablo_tahmin(kolonlar):
+    kolonlar = list(kolonlar)
+    for ad, sema in TABLOLAR.items():
+        if list(sema) == kolonlar:
+            return ad
+    return max(TABLOLAR, key=lambda a: len(set(TABLOLAR[a]) & set(kolonlar)))
+
+
+def satirlar(idx):
+    """DataFrame indeksini CSV satir numarasina cevirir (baslik = 1. satir)."""
+    ilk = [str(i + 2) for i in list(idx)[:5]]
+    return ", ".join(ilk) + (" ..." if len(idx) > 5 else "")
+
+
+def denetle(df, tablo, sentetik_izinli=False):
+    sema = TABLOLAR[tablo]
+    hatalar, uyarilar = [], []
+    n = len(df)
+
+    # 1. sutun adlari ve sirasi
+    eksik = [c for c in sema if c not in df.columns]
+    fazla = [c for c in df.columns if c not in sema]
+    if eksik:
+        hatalar.append(f"eksik sutun: {eksik}")
+    if fazla:
+        hatalar.append(f"semada olmayan sutun: {fazla}")
+    if not eksik and not fazla and list(df.columns) != list(sema):
+        uyarilar.append("sutun sirasi semadakinden farkli")
+
+    # 2. sutun sutun: bos orani, tip, aralik, izinli degerler
+    for ad, k in sema.items():
+        if ad not in df.columns:
+            continue
+        s = df[ad]
+        bos = int(s.isna().sum())
+        oran = bos / n if n else 0.0
+        if oran > k["bos_max"] + 1e-12:
+            hatalar.append(f"{ad}: bos orani {oran:.1%} (izin {k['bos_max']:.0%}), {bos}/{n} satir")
+        dolu = s.dropna()
+
+        if k["tip"] in ("float", "int"):
+            sayi = pd.to_numeric(dolu, errors="coerce")
+            sayi_degil = dolu[sayi.isna()]
+            if len(sayi_degil):
+                hatalar.append(f"{ad}: sayi olmayan deger {list(sayi_degil.unique()[:3])} (satir {satirlar(sayi_degil.index)})")
+            sayi = sayi.dropna()
+            if k["tip"] == "int" and ((sayi % 1) != 0).any():
+                hatalar.append(f"{ad}: tam sayi olmayan deger var")
+            if k["min"] is not None:
+                alt = sayi[sayi < k["min"]]
+                if len(alt):
+                    hatalar.append(f"{ad}: {len(alt)} deger < {k['min']} (en kucuk {alt.min()}, satir {satirlar(alt.index)})")
+            if k["max"] is not None:
+                ust = sayi[sayi > k["max"]]
+                if len(ust):
+                    hatalar.append(f"{ad}: {len(ust)} deger > {k['max']} (en buyuk {ust.max()}, satir {satirlar(ust.index)})")
+            if k["izinli"] is not None:
+                kotu = sayi[~sayi.isin(k["izinli"])]
+                if len(kotu):
+                    hatalar.append(f"{ad}: izinli olmayan deger {list(kotu.unique()[:3])} (izinli {k['izinli']})")
+        else:
+            if k["izinli"] is not None:
+                kotu = dolu[~dolu.isin(k["izinli"])]
+                if len(kotu):
+                    sayim = kotu.value_counts().to_dict()
+                    hatalar.append(f"{ad}: izinli olmayan deger {sayim} (satir {satirlar(kotu.index)})")
+
+    # 3. id benzersizligi
+    for c in BENZERSIZ.get(tablo, []):
+        if c in df.columns:
+            tekrar = int(df[c].dropna().duplicated().sum())
+            if tekrar:
+                hatalar.append(f"{c}: {tekrar} tekrarlanan deger")
+
+    # 4. sentetik = 0
+    if "sentetik" in df.columns and not sentetik_izinli:
+        sayi = pd.to_numeric(df["sentetik"], errors="coerce")
+        if (sayi != 0).any():
+            hatalar.append(f"sentetik: {int((sayi != 0).sum())} satir 0 degil (Faz 2'de hep 0 olmali)")
+
+    # 5. ayni saha / yayin tek katta
+    g = GRUP_SUTUNU.get(tablo)
+    if g and g in df.columns and "fold" in df.columns:
+        kat = df.dropna(subset=["fold"]).groupby(g)["fold"].nunique()
+        bolunen = kat[kat > 1]
+        if len(bolunen):
+            hatalar.append(f"{g}: birden cok kata dagilan grup {list(bolunen.index)}")
+
+    # 6. Tablo A: test_mi ile fold uyumu, *_eksik bayraklari
+    if tablo == "A" and {"test_mi", "fold"} <= set(df.columns):
+        test = pd.to_numeric(df["test_mi"], errors="coerce") == 1
+        a = int(df.loc[test, "fold"].notna().sum())
+        b = int(df.loc[~test, "fold"].isna().sum())
+        if a:
+            hatalar.append(f"fold: test_mi=1 olan {a} satirda fold dolu (bos olmali)")
+        if b:
+            hatalar.append(f"fold: test_mi=0 olan {b} satirda fold bos (dolu olmali)")
+        if "kaynak" in df.columns:
+            uyumsuz = int(((df["kaynak"] == "ankara") != test).sum())
+            if uyumsuz:
+                uyarilar.append(f"kaynak=ankara ile test_mi=1 uyusmuyor ({uyumsuz} satir)")
+        for bayrak, sut in [("pi_eksik", "pi"), ("e_eksik", "enerji_orani_pct"),
+                            ("gama_eksik", "birim_hacim_agirlik")]:
+            if bayrak in df.columns and sut in df.columns:
+                uyumsuz = int(((df[bayrak] == 1) != df[sut].isna()).sum())
+                if uyumsuz:
+                    uyarilar.append(f"{bayrak} ile {sut} bos hucreleri {uyumsuz} satirda uyusmuyor")
+
+    return hatalar, uyarilar
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dosya")
+    ap.add_argument("--tablo", choices=list(TABLOLAR))
+    ap.add_argument("--sentetik-izinli", action="store_true",
+                    help="sentetik=1 satirlara izin ver (Faz 3 ciktilari icin)")
+    a = ap.parse_args()
+
+    df = pd.read_csv(a.dosya)
+    tablo = a.tablo or tablo_tahmin(df.columns)
+    hatalar, uyarilar = denetle(df, tablo, a.sentetik_izinli)
+
+    print(f"== {a.dosya} | Tablo {tablo} | {len(df)} satir, {df.shape[1]} sutun")
+    for h in hatalar:
+        print("  HATA  :", h)
+    for u in uyarilar:
+        print("  UYARI :", u)
+    print(f"  SONUC : {'GECTI' if not hatalar else 'KALDI'} ({len(hatalar)} hata, {len(uyarilar)} uyari)")
+    sys.exit(1 if hatalar else 0)
+
+
+if __name__ == "__main__":
+    main()
