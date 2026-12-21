@@ -12,7 +12,7 @@ print("sklearn", sklearn.__version__)
 print("matplotlib", matplotlib.__version__)
 print("torch", torch.__version__)
 
-csv_yolu = Path(__file__).parent / "veri" / "islenmis" / "ornek_veri.csv"
+csv_yolu = Path(__file__).parent / "veri" / "ornek" / "ornek_veri.csv"
 df = pandas.read_csv(csv_yolu)
 
 print("\nornek_veri.csv okundu")

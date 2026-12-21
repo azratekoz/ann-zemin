@@ -84,7 +84,7 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 - Ankara sondaj logları yalnızca test vakasıdır, eğitime girmez.
 - Faz 0'da gerçek veri indirilmez, işlenmez, temizlenmez. Veri işi Faz 1–2.
-- `veri/islenmis/ornek_veri.csv` **sahte**dir (`sentetik=1`), yalnızca kod yazmaya başlamak içindir.
+- `veri/ornek/ornek_veri.csv` **sahte**dir (`sentetik=1`), yalnızca kod yazmaya başlamak içindir.
 
 
 ## Faz 2 ortak şema (güncel, yol haritasıyla aynı)
