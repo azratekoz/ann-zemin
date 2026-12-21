@@ -24,7 +24,10 @@ Adim 7:
       Referans gerilme 98 kPa: Hatanaka-Uchida (1996) N1'i 98 kPa (1 kgf/cm2) icin Liao-Whitman
       denklemiyle normalize eder (yol haritasindaki 100 kPa onerisi buna gore duzeltildi, fark ~%1).
       1,7 tavani ve ER/70 yol haritasi onerisidir; Hatanaka-Uchida ozetinde yer almaz.
-Sonraki adim (cikti dosyasi) ayni betige eklenecek.
+Adim 8:
+  Cikti: veri/islenmis/asama1_hazir.csv (580 satir; Tablo A'nin 21 sutunu birebir + 5 yeni sutun:
+  enerji_orani_kullanilan, gama_kullanilan, n60, sigma_v_kpa, n1_70). Yeni sutunlar 6 ondalik
+  basamaga yuvarlanir (dosya platformdan bagimsiz ayni cikar). Betik iki kez calisinca ayni dosyayi verir.
 """
 
 from pathlib import Path
@@ -40,6 +43,9 @@ ER_REF = 70.0    # enerji orani referansi, yuzde (yol haritasi onerisi)
 
 KOK = Path(__file__).resolve().parents[1]
 GIRDI = KOK / "veri" / "islenmis" / "asama1_taipei.csv"
+CIKTI = KOK / "veri" / "islenmis" / "asama1_hazir.csv"
+YENI_SUTUNLAR = ["enerji_orani_kullanilan", "gama_kullanilan", "n60", "sigma_v_kpa", "n1_70"]
+ONDALIK = 6
 
 
 def oku(yol=GIRDI):
@@ -118,6 +124,16 @@ def hazirla(df):
     return cikti, e_bos, gama_kural
 
 
+def yaz(df, cikti, yol=CIKTI):
+    """Orijinal 21 sutun + 5 yeni sutun. Satir sirasi ve orijinal sutunlar degismez."""
+    assert len(cikti) == len(df) == 580, f"satir sayisi beklenen 580 degil: {len(cikti)}"
+    assert list(cikti.columns) == list(df.columns) + YENI_SUTUNLAR, "sutun sirasi beklenenden farkli"
+    son = cikti.copy()
+    son[YENI_SUTUNLAR] = son[YENI_SUTUNLAR].round(ONDALIK)
+    son.to_csv(yol, index=False, lineterminator="\n")
+    return son
+
+
 def rapor(df, cikti, e_bos, gama_kural):
     print(f"satir: {len(cikti)} (girdi {len(df)})")
     print(f"enerji orani: olculmus {int((~e_bos).sum())}, doldurulan {int(e_bos.sum())} "
@@ -142,3 +158,5 @@ if __name__ == "__main__":
     df = oku()
     cikti, e_bos, gama_kural = hazirla(df)
     rapor(df, cikti, e_bos, gama_kural)
+    yaz(df, cikti)
+    print(f"yazildi: {CIKTI.relative_to(KOK)} ({len(cikti)} satir, {len(cikti.columns)} sutun)")
