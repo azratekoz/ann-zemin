@@ -1,6 +1,6 @@
-# Veri Sözlüğü (Faz 2)
+# Veri Sözlüğü (Faz 3 ön hazırlığı)
 
-> Durum: Faz 2. Veri işlendi ve `veri/dogrula.py` ile şemaya karşı denetlendi (bkz. `veri/islenmis/kontrol_sema.md`). Bu dosyada çelişki olursa "Faz 2 ortak şema" bölümü geçerlidir.
+> Durum: Faz 2. Veri işlendi ve `veri/dogrula.py` ile şemaya karşı denetlendi (bkz. `veri/islenmis/kontrol_sema.md`). Faz 3'te eklenen tablolar, sütunlar ve kararlar en alttaki "Faz 3 ortak şema ekleri" bölümündedir. Bu dosyada çelişki olursa "Faz 2 ortak şema" ve "Faz 3 ortak şema ekleri" bölümleri geçerlidir.
 > Kural: Eksik değerler `NaN`. Birimler: m, kPa, kN/m³, derece.
 
 ## 1. Kaynaklar
@@ -34,10 +34,10 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 | sondaj | metin | n/a | Sondaj kimliği |
 | derinlik | sayı | m | **SPT aralığının başlangıç derinliği** (Taipei ve Ankara'da aynı tanım; aralık bitişi `derinlik_bitis`) |
 | spt_n | sayı | darbe/30 cm | Ham SPT N değeri |
-| n60 | sayı | darbe/30 cm | Enerji düzeltmeli N60. **Hesaplama yöntemi belirlenmedi** (bkz. Açık sorular) |
+| n60 | sayı | darbe/30 cm | Enerji düzeltmeli N60. Faz 3 kararı: N60 = min(N, 50) · ER / 60, ER = enerji oranı (%); bkz. "Faz 3 ortak şema ekleri" |
 | yasu_derinligi | sayı | m | Yeraltı suyu derinliği |
 | zemin_grubu | metin | n/a | USCS sınıfı |
-| iri_ince | | | **Tanım belirlenmedi** (bkz. Açık sorular) |
+| iri_ince | metin | n/a | USCS ilk harfi G veya S ise `iri`, M veya C ise `ince`, USCS boşsa boş (bkz. Açık sorular) |
 | LL | sayı | % | Likit limit |
 | PL | sayı | % | Plastik limit |
 | PI | sayı | % | Plastisite indisi |
@@ -65,7 +65,7 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 - **L/B:** `L_B` sütunu olarak eklendi (Faz 2, yol haritası Tablo B'de de `L_B`). KARAR VERİLDİ.
 - **iri_ince:** Faz 2'de uygulanan kural: USCS'in ilk harfi G veya S ise `iri`, M veya C ise `ince`, USCS boşsa boş. Taipei ve Ankara'daki 612 satırda sayımlar bu kuralla birebir uyuşuyor (iri 169, ince 433, boş 10). Kazık tablosunda `zemin_l` / `zemin_p` ise Portekizce etiketin ana bileşenine göre (`Argila`, `Silte` → ince, `Areia` → iri, bkz. `kontrol_sema.md`). Ekipten itiraz gelmezse kural bu hâliyle kalır.
-- **n60:** Hangi enerji düzeltme formülü kullanılacak? Taipei'deki enerji oranı sütunu kullanılacak mı? KARAR BEKLİYOR
+- **n60:** KARAR VERİLDİ (Faz 3 yol haritası): N en çok 50 alınır, N60 = N · ER / 60 (ER = Taipei'deki enerji oranı, %; boşsa aynı sahanın medyanı). Kişi 1'in `kontrol_taipei.md` notuyla eşleştirilecek.
 - **Taipei N1/N2/N3:** `spt_n` bunların toplamı mı (son iki 15 cm), yoksa "N" sütunu mu? Kaynak dokümantasyonuna bakılmalı. DOĞRULANMADI
 
 ## 4. Açık kararlar
@@ -105,3 +105,61 @@ Yukarıdaki sütun tablosu Faz 1 sözleşmesidir. Faz 2 çıktıları yol harita
 - `D_m` Zenodo'da `D` olarak 15–70 değerleriyle geliyor, cm kabul edilip 100'e bölündü (makaleden doğrulanmadı). `L_m` metre. `Qu` birimi doğrulanmadı (muhtemelen kN), olduğu gibi bırakıldı. `kaynak` = `zenodo_6600964`, `sentetik` = 0. Üretim: `veri/kazik_uret.py`.
 
 **Doğrulama:** Sütun adları, tipler, birimler ve izin verilen aralıklar `veri/ortak_sema.py`'de tanımlıdır. `python veri/dogrula.py DOSYA.csv` bir CSV'yi bu şemaya karşı denetler (ad, tip, aralık, boş oranı, `sentetik = 0`, id benzersizliği, aynı saha veya yayının tek katta olması, `test_mi` ile `fold` uyumu). Sonuçlar: `veri/islenmis/kontrol_sema.md`.
+
+
+## Faz 3 ortak şema ekleri
+Faz 2 tabloları (A, B, kazık) değişmedi; Faz 3 üç yeni tablo ve Tablo B'ye bir opsiyonel sütun ekler. Şema `veri/ortak_sema.py`'de, denetim `veri/dogrula.py`'de, testler `kod/test_dogrula.py`'dedir. Faz 3 işleri yalnız şemalı dosyaları okur (`asama1_taipei.csv`, `asama2_sig_temel.csv`, `ankara_test.csv`); ara dosyalar (`taipei_spt.csv`, `sig_temel_116.csv`, `zenodo_kazik.csv`) okunmaz. Faz 3'te sütun adı değişikliği yoktur.
+
+| Tablo adı | Dosya | Kim | İçerik |
+|---|---|---|---|
+| `A_HAZIR` | `asama1_hazir.csv` | Kişi 1 | Tablo A'nın 21 sütunu + 5 sütun (580 satır) |
+| `A_ETIKETLI` | `asama1_etiketli.csv` | Kişi 3 | `A_HAZIR` + 4 sütun (580 satır) |
+| `SENTETIK_TEMEL` | `sentetik_temel.csv` | Kişi 2 | S1 ve S4 sentetik satırlar, 19 sütun |
+| Tablo B | `asama2_sig_temel.csv` | Kişi 2 | `olcek_model` sütunu opsiyonel eklendi (CSV'ye Kişi 2 ekleyecek) |
+
+Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). Sentetik dosya için kaynakla birlikte: `python veri/dogrula.py veri/islenmis/sentetik_temel.csv --kaynak veri/islenmis/asama1_etiketli.csv`. Aralıklar öneridir; ilgili çıktılar üretilince gerçek min/max'a göre gevşetilir.
+
+**`*_eksik` bayrakları.** `pi_eksik` = 1 ⇔ `pi` boş; `e_eksik` = 1 ⇔ `enerji_orani_pct` boş; `gama_eksik` = 1 ⇔ `birim_hacim_agirlik` boş. Faz 3'te orijinal sütunlar ve bayraklar değişmez; doldurma yeni `*_kullanilan` sütunlarında yapılır, bayraklar hangi hücrenin doldurulduğunu gösterir. PI doldurulmaz (boş PI satırları zaten USCS'i boş 10 satırdır).
+
+**`iri_ince`.** USCS ilk harfi G veya S ise `iri`, M veya C ise `ince`, USCS boşsa boş. Taipei HJ0001'deki `CML` (satır 239) standart USCS kodu değildir; ilk harf C olduğu için ince sayılır. Kaynak verideki değer değişmedi, `CML` yalnız `USCS_IZINLI` listesine eklendi.
+
+### Yeni sütunlar
+| Sütun | Tablo | Anlam | Birim veya değer |
+|---|---|---|---|
+| `enerji_orani_kullanilan` | `A_HAZIR` | Ölçülmüşse kendisi, değilse aynı sahanın ölçülmüş satırlarının medyanı | % |
+| `gama_kullanilan` | `A_HAZIR` | Ölçülmüşse kendisi, değilse aynı USCS grubunun medyanı | kN/m³ |
+| `n60` | `A_HAZIR` | min(`spt_n`, 50) · `enerji_orani_kullanilan` / 60 | darbe |
+| `sigma_v_kpa` | `A_HAZIR` | Etkin düşey gerilme. Her sondajda derinliğe göre sıralı, γ katman katman toplanır (üstteki numunenin değeri), yeraltı suyunun altında 9,81 · (z − `yasu_derinligi_m`) çıkarılır | kPa |
+| `n1_70` | `A_HAZIR` | CN · min(`spt_n`, 50) · `enerji_orani_kullanilan` / 70, CN = min(√(100 / `sigma_v_kpa`), 1,7). CN formülü ve tavan değeri öneridir, Kişi 3'ün Hatanaka-Uchida kaynağındaki N1 tanımıyla doğrulanır | darbe |
+| `phi_deg` | `A_ETIKETLI`, `SENTETIK_TEMEL` | İçsel sürtünme açısı: Hatanaka-Uchida (S2), yalnız iri satırlar, küçük gürültüyle; kırpılmaz | derece |
+| `cu_kpa` | `A_ETIKETLI`, `SENTETIK_TEMEL` | Drenajsız kayma dayanımı: Stroud (S3), yalnız ince satırlar, küçük gürültüyle | kPa |
+| `etiket_yontemi` | `A_ETIKETLI` | φ veya cu etiketini üreten yöntem (S2 veya S3); satır gerçek, etiket sentetik. Dolu ⇔ `phi_deg` veya `cu_kpa` dolu | S2 veya S3 |
+| `phi_aralik_disi` | `A_ETIKETLI`, `SENTETIK_TEMEL` | 1 ⇔ iri satırda φ 32–44,8° dışında (2. ağın eğitim aralığı dışı; bu satırlar 2. ağın eğitiminden çıkar). İri olmayan satırlarda 0 | 0 veya 1 |
+| `kaynak_id` | `SENTETIK_TEMEL` | Türediği gerçek satırın `id`'si | metin |
+| `uretim_yontemi` | `SENTETIK_TEMEL` | Üretim yöntemi (öneri: `S1+S4`); gerçek satırda yok | metin |
+| `tohum` | `SENTETIK_TEMEL` | Üretimde kullanılan rastgelelik tohumu (42) | tam sayı |
+| `olcek_model` | Tablo B | 1 ⇔ `B_m` < 0,3 (küçük ölçekli model deneyi) | 0 veya 1 |
+
+### Sentetik satır kuralları (`dogrula.py` denetler)
+- `sentetik = 1` ise `test_mi = 0`; `uretim_yontemi`, `tohum` ve `kaynak_id` dolu.
+- `fold` kaynak satırın katına eşit; `kaynak_id` hiçbir `test_mi = 1` satırına (Ankara) işaret etmez.
+- Önce böl, sonra üret. Gerçek satırların hiçbir sütunu değişmez. Her üretim tohum 42 ile iki kez çalıştırılınca aynı dosyayı vermelidir.
+- Gerçek veri tablolarında (`A_HAZIR`, `A_ETIKETLI`) `sentetik` hep 0, `SENTETIK_TEMEL`'de hep 1.
+
+### Faz 3 kararları (yol haritası Kararlar tablosundan, Faz 3 ile ilgili özet)
+| # | Konu | Karar |
+|---|---|---|
+| 1 | Mimari | İki aşamalı: 1. ağ SPT ve zemin bilgisinden φ ve cu üretir; 2. ağ φ, γ, B, D, L/B ile qu tahmin eder ve yalnız 116 gerçek deneyle eğitilir |
+| 2 | Hedef | Model qu tahmin eder; qa = qu / güvenlik katsayısı sonradan hesaplanır (varsayılan 3) |
+| 3 | S1 aralıkları | B 0,3–3,0 m, D 0–0,9 m, L/B 1–6; φ etiketi kırpılmaz, 32–44,8° dışındaki iri satırlar işaretlenir. 0,9 m'den derin temeller demo kapsamı dışı. B < 0,3 m sayımı doğrulandı: 116 deneyin 63'ü (B tam 0,3 olan 1 satır; B ≥ 0,3 m alt kümesi 53 satır) |
+| 4 | qu formülü | Terzaghi ana etiket formülü (ortanca mutlak yüzde hata Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83). Gürültü ölçeği aynı hatadan kalibre edilir; ön hesap: ln(qu_gerçek / qu_terzaghi) standart sapması s ≈ 0,277 (Kişi 2 doğrulayacak) |
+| 5 | Kazık verisi | Zenodo 6600964 dahil; qu modeline karıştırılmaz |
+| 6 | Kore DB | Kapsam dışı (geçici) |
+| 7 | Ağ 1 korelasyonları | φ için Hatanaka-Uchida (yalnız iri), cu için Stroud (yalnız ince); katsayılar kaynaktan doğrulanır; etiketler zayıf etiket olarak raporlanır |
+| 8 | Eksik değer doldurma (S5) | Enerji oranı için saha medyanı, γ için USCS grubu medyanı; PI doldurulmaz; USCS boş 10 satır sentetik etiketten çıkar; orijinal sütunlar değişmez |
+| 9 | Küçük ölçek ve refü | `olcek_model` = 1 ⇔ B < 0,3 m; B ≥ 0,3 m alt kümesi ayrı raporlanır; N en çok 50 alınır |
+
+### Faz 3'te açık noktalar (ekip kararı veya doğrulama bekliyor)
+- **γ boş 6 satır:** `asama1_taipei.csv`'de γ'nın boş olduğu 6 satırın hepsinde USCS de boş; "USCS grubu medyanı" kuralı bu satırları dolduramaz. Boş mu kalacak, başka bir kural mı (örn. aynı sondajdaki komşu numune) seçilecek? Kişi 1 ile netleştirilecek.
+- **S4'e uygun numune sayısı:** Derinlik ≤ 6 m ve USCS bilinen 114 numune (35 iri, 79 ince). Numune başına tek geometri üretilirse gerçek etiket payı 116 / (116 + sentetik satır sayısı) ≈ %50 olur; rapordaki payın gerçek sayıdan hesaplanması gerekir.
+- **Formül farkı:** `kod/formuller.py`'deki Terzaghi şekil/derinlik faktörsüzdür; ince zemin için planlanan formülde şekil düzeltmesi (1 + 0,3·B/L) vardır. Fark raporda belirtilir.
