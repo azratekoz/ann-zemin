@@ -125,11 +125,18 @@ def hazirla(df):
 
 
 def yaz(df, cikti, yol=CIKTI):
-    """Orijinal 21 sutun + 5 yeni sutun. Satir sirasi ve orijinal sutunlar degismez."""
+    """Orijinal 21 sutun + 5 yeni sutun. Satir sirasi ve orijinal sutunlar degismez.
+
+    Orijinal sutunlar girdi dosyasindan METIN olarak alinip aynen yazilir (sayiya cevrilmez);
+    boylece pandas surumunun ondalik okuma/yazma farki orijinal hucreleri degistiremez.
+    Yeni sutunlar 6 ondalik basamaga yuvarlanip repr ile yazilir.
+    """
     assert len(cikti) == len(df) == 580, f"satir sayisi beklenen 580 degil: {len(cikti)}"
     assert list(cikti.columns) == list(df.columns) + YENI_SUTUNLAR, "sutun sirasi beklenenden farkli"
-    son = cikti.copy()
-    son[YENI_SUTUNLAR] = son[YENI_SUTUNLAR].round(ONDALIK)
+    son = pd.read_csv(GIRDI, dtype=str, keep_default_na=False)
+    assert list(son.columns) == list(df.columns) and len(son) == len(df)
+    for c in YENI_SUTUNLAR:
+        son[c] = cikti[c].round(ONDALIK).map(lambda x: repr(float(x)))
     son.to_csv(yol, index=False, lineterminator="\n")
     return son
 
