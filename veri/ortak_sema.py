@@ -15,8 +15,10 @@ def sutun(tip, birim="", min=None, max=None, bos_max=0.0, izinli=None, aciklama=
                 bos_max=bos_max, izinli=izinli, aciklama=aciklama)
 
 
+# CML: kaynakta (Taipei, HJ0001) standart olmayan kod; ilk harf C oldugu icin ince sayilir.
+# Kaynak verideki deger degistirilmedi.
 USCS_IZINLI = ["CL", "SM", "CL-ML", "CH", "ML", "SP-SM", "CI", "SW-SM",
-               "GC", "GM", "SC", "SC-SM", "GW-GM", "GP-GM"]
+               "GC", "GM", "SC", "SC-SM", "GW-GM", "GP-GM", "CML"]
 
 # Tablo A: asama1_taipei.csv, ankara_test.csv (ve kullanilirsa kore_spt.csv)
 TABLO_A = OrderedDict([
