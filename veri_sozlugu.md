@@ -130,7 +130,7 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 | `gama_kullanilan` | `A_HAZIR` | Ölçülmüşse kendisi, değilse aynı USCS grubunun medyanı | kN/m³ |
 | `n60` | `A_HAZIR` | min(`spt_n`, 50) · `enerji_orani_kullanilan` / 60 | darbe |
 | `sigma_v_kpa` | `A_HAZIR` | Etkin düşey gerilme. Her sondajda derinliğe göre sıralı, γ katman katman toplanır (üstteki numunenin değeri), yeraltı suyunun altında 9,81 · (z − `yasu_derinligi_m`) çıkarılır | kPa |
-| `n1_70` | `A_HAZIR` | CN · min(`spt_n`, 50) · `enerji_orani_kullanilan` / 70, CN = min(√(100 / `sigma_v_kpa`), 1,7). CN formülü ve tavan değeri öneridir, Kişi 3'ün Hatanaka-Uchida kaynağındaki N1 tanımıyla doğrulanır | darbe |
+| `n1_70` | `A_HAZIR` | CN · min(`spt_n`, 50) · `enerji_orani_kullanilan` / 70, CN = min(√(98 / `sigma_v_kpa`), 1,7). Referans gerilme 98 kPa (Hatanaka-Uchida 1996, Liao-Whitman normalizasyonu). 1,7 tavanı ve ER/70 yol haritası önerisidir | darbe |
 | `phi_deg` | `A_ETIKETLI`, `SENTETIK_TEMEL` | İçsel sürtünme açısı: Hatanaka-Uchida (S2), yalnız iri satırlar, küçük gürültüyle; kırpılmaz | derece |
 | `cu_kpa` | `A_ETIKETLI`, `SENTETIK_TEMEL` | Drenajsız kayma dayanımı: Stroud (S3), yalnız ince satırlar, küçük gürültüyle | kPa |
 | `etiket_yontemi` | `A_ETIKETLI` | φ veya cu etiketini üreten yöntem (S2 veya S3); satır gerçek, etiket sentetik. Dolu ⇔ `phi_deg` veya `cu_kpa` dolu | S2 veya S3 |
