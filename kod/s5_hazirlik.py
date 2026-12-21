@@ -19,7 +19,12 @@ Adim 5-6:
       numunenin gama_kullanilan degeri, sonraki her katman icin USTTEKI numunenin degeri
       kullanilir; toplam gerilme katman katman toplanir. Yeralti suyunun altinda
       9,81 * (z - yasu_derinligi_m) cikarilir (yasu sondaj basina tek deger, hic bos degil).
-Sonraki adimlar (n1_70, cikti dosyasi) ayni betige eklenecek.
+Adim 7:
+  n1_70 = CN * min(spt_n, 50) * enerji_orani_kullanilan / 70, CN = min(sqrt(98 / sigma_v_kpa), 1,7).
+      Referans gerilme 98 kPa: Hatanaka-Uchida (1996) N1'i 98 kPa (1 kgf/cm2) icin Liao-Whitman
+      denklemiyle normalize eder (yol haritasindaki 100 kPa onerisi buna gore duzeltildi, fark ~%1).
+      1,7 tavani ve ER/70 yol haritasi onerisidir; Hatanaka-Uchida ozetinde yer almaz.
+Sonraki adim (cikti dosyasi) ayni betige eklenecek.
 """
 
 from pathlib import Path
@@ -29,6 +34,9 @@ import pandas as pd
 
 GAMA_SU = 9.81   # kN/m3, suyun birim hacim agirligi
 N_UST = 50       # refu siniri
+P_REF = 98.0     # kPa (1 kgf/cm2): Hatanaka-Uchida 1996, N1 bu gerilmeye normalize edilir (Liao-Whitman 1986)
+CN_UST = 1.7     # CN tavani (NCEER/Youd vd. 2001 uygulamasi; Hatanaka-Uchida ozetinde yok)
+ER_REF = 70.0    # enerji orani referansi, yuzde (yol haritasi onerisi)
 
 KOK = Path(__file__).resolve().parents[1]
 GIRDI = KOK / "veri" / "islenmis" / "asama1_taipei.csv"
@@ -94,12 +102,19 @@ def sigma_v_hesapla(df, gama):
     return sonuc
 
 
+def n1_70_hesapla(df, enerji, sigma_v):
+    """n1_70 = CN * min(N,50) * ER / 70 ; CN = min(sqrt(P_REF / sigma_v), CN_UST)."""
+    cn = np.minimum(np.sqrt(P_REF / sigma_v), CN_UST)
+    return cn * np.minimum(df["spt_n"], N_UST) * enerji / ER_REF, cn
+
+
 def hazirla(df):
     cikti = df.copy()
     cikti["enerji_orani_kullanilan"], e_bos = enerji_doldur(df)
     cikti["gama_kullanilan"], gama_kural = gama_doldur(df)
     cikti["n60"] = n60_hesapla(cikti, cikti["enerji_orani_kullanilan"])
     cikti["sigma_v_kpa"] = sigma_v_hesapla(cikti, cikti["gama_kullanilan"])
+    cikti["n1_70"], _ = n1_70_hesapla(cikti, cikti["enerji_orani_kullanilan"], cikti["sigma_v_kpa"])
     return cikti, e_bos, gama_kural
 
 
@@ -116,6 +131,9 @@ def rapor(df, cikti, e_bos, gama_kural):
     print(f"sigma_v_kpa: min {sv.min():.2f}, medyan {sv.median():.2f}, maks {sv.max():.2f}, bos {int(sv.isna().sum())}, <=0: {int((sv <= 0).sum())}")
     artan = all(g.sort_values("derinlik_m")["sigma_v_kpa"].is_monotonic_increasing for _, g in cikti.groupby("sondaj"))
     print("her sondajda sigma_v derinlikle artiyor mu:", artan)
+    n1 = cikti["n1_70"]
+    _, cn = n1_70_hesapla(cikti, cikti["enerji_orani_kullanilan"], sv)
+    print(f"n1_70: min {n1.min():.2f}, medyan {n1.median():.2f}, maks {n1.max():.2f}, bos {int(n1.isna().sum())}; CN tavana takilan satir: {int((cn >= CN_UST).sum())}")
     print("olculen degerler degisti mi:",
           bool((cikti.loc[~e_bos, "enerji_orani_kullanilan"] != df.loc[~e_bos, "enerji_orani_pct"]).any()))
 
