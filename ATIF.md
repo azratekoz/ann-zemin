@@ -4,7 +4,7 @@
 - Kaynak: Lu vd., Data in Brief, 2024
 - Veri: Mendeley Data, v7frv3k2d3
 - Lisans: CC BY 4.0
-- İndirme tarihi: (Kişi 1 dolduracak)
+- İndirme tarihi: 2026-12-07 veya öncesi (ilk işleme commit'inin tarihi; kesin tarih Azra'dan teyit edilecek)
 
 ## Sığ temel deney tablosu (116 deney)
 - Kaynak: Scientific Reports 15:40402 (2025)

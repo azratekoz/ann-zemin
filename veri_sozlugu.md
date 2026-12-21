@@ -127,10 +127,10 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 | Sütun | Tablo | Anlam | Birim veya değer |
 |---|---|---|---|
 | `enerji_orani_kullanilan` | `A_HAZIR` | Ölçülmüşse kendisi, değilse aynı sahanın ölçülmüş satırlarının medyanı | % |
-| `gama_kullanilan` | `A_HAZIR` | Ölçülmüşse kendisi, değilse aynı USCS grubunun medyanı | kN/m³ |
+| `gama_kullanilan` | `A_HAZIR` | Ölçülmüşse kendisi; değilse aynı USCS grubunun ölçülmüş medyanı; USCS de boşsa aynı sahanın ölçülmüş medyanı (yalnız USCS boş 6 satır) | kN/m³ |
 | `n60` | `A_HAZIR` | min(`spt_n`, 50) · `enerji_orani_kullanilan` / 60 | darbe |
 | `sigma_v_kpa` | `A_HAZIR` | Etkin düşey gerilme. Her sondajda derinliğe göre sıralı, γ katman katman toplanır (üstteki numunenin değeri), yeraltı suyunun altında 9,81 · (z − `yasu_derinligi_m`) çıkarılır | kPa |
-| `n1_70` | `A_HAZIR` | CN · min(`spt_n`, 50) · `enerji_orani_kullanilan` / 70, CN = min(√(100 / `sigma_v_kpa`), 1,7). CN formülü ve tavan değeri öneridir, Kişi 3'ün Hatanaka-Uchida kaynağındaki N1 tanımıyla doğrulanır | darbe |
+| `n1_70` | `A_HAZIR` | CN · min(`spt_n`, 50) · `enerji_orani_kullanilan` / 70, CN = min(√(98 / `sigma_v_kpa`), 1,7). Referans gerilme 98 kPa (Hatanaka-Uchida 1996, Liao-Whitman normalizasyonu). 1,7 tavanı ve ER/70 yol haritası önerisidir | darbe |
 | `phi_deg` | `A_ETIKETLI`, `SENTETIK_TEMEL` | İçsel sürtünme açısı: Hatanaka-Uchida (S2), yalnız iri satırlar, küçük gürültüyle; kırpılmaz | derece |
 | `cu_kpa` | `A_ETIKETLI`, `SENTETIK_TEMEL` | Drenajsız kayma dayanımı: Stroud (S3), yalnız ince satırlar, küçük gürültüyle | kPa |
 | `etiket_yontemi` | `A_ETIKETLI` | φ veya cu etiketini üreten yöntem (S2 veya S3); satır gerçek, etiket sentetik. Dolu ⇔ `phi_deg` veya `cu_kpa` dolu | S2 veya S3 |
@@ -156,10 +156,10 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 | 5 | Kazık verisi | Zenodo 6600964 dahil; qu modeline karıştırılmaz |
 | 6 | Kore DB | Kapsam dışı (geçici) |
 | 7 | Ağ 1 korelasyonları | φ için Hatanaka-Uchida (yalnız iri), cu için Stroud (yalnız ince); katsayılar kaynaktan doğrulanır; etiketler zayıf etiket olarak raporlanır |
-| 8 | Eksik değer doldurma (S5) | Enerji oranı için saha medyanı, γ için USCS grubu medyanı; PI doldurulmaz; USCS boş 10 satır sentetik etiketten çıkar; orijinal sütunlar değişmez |
+| 8 | Eksik değer doldurma (S5) | Enerji oranı için saha medyanı, γ için USCS grubu medyanı (USCS de boşsa saha medyanı, yalnız 6 satır); PI doldurulmaz; USCS boş 10 satır sentetik etiketten çıkar; orijinal sütunlar değişmez |
 | 9 | Küçük ölçek ve refü | `olcek_model` = 1 ⇔ B < 0,3 m; B ≥ 0,3 m alt kümesi ayrı raporlanır; N en çok 50 alınır |
 
 ### Faz 3'te açık noktalar (ekip kararı veya doğrulama bekliyor)
-- **γ boş 6 satır:** `asama1_taipei.csv`'de γ'nın boş olduğu 6 satırın hepsinde USCS de boş; "USCS grubu medyanı" kuralı bu satırları dolduramaz. Boş mu kalacak, başka bir kural mı (örn. aynı sondajdaki komşu numune) seçilecek? Kişi 1 ile netleştirilecek.
+- **γ boş 6 satır (karara bağlandı, Faz 3 Kişi 1):** Hepsinde USCS de boş; "USCS grubu medyanı" kuralı bu satırları dolduramadığı için yedek olarak aynı sahanın ölçülmüş γ medyanı kullanıldı (`gama_eksik = 1` hâlâ bu satırları işaretler). Gerekçe ve satırlar `veri/islenmis/kontrol_s5.md` içinde.
 - **S4'e uygun numune sayısı:** Derinlik ≤ 6 m ve USCS bilinen 114 numune (35 iri, 79 ince). Numune başına tek geometri üretilirse gerçek etiket payı 116 / (116 + sentetik satır sayısı) ≈ %50 olur; rapordaki payın gerçek sayıdan hesaplanması gerekir.
 - **Formül farkı:** `kod/formuller.py`'deki Terzaghi şekil/derinlik faktörsüzdür; ince zemin için planlanan formülde şekil düzeltmesi (1 + 0,3·B/L) vardır. Fark raporda belirtilir.
