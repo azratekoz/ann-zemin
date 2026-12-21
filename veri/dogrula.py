@@ -17,10 +17,15 @@ import pandas as pd
 from ortak_sema import BENZERSIZ, GRUP_SUTUNU, TABLOLAR
 
 
+def beklenen_sutunlar(sema, kolonlar):
+    """Zorunlu olmayan sutunlar yalniz dosyada varsa beklenir."""
+    return [c for c, k in sema.items() if k.get("zorunlu", True) or c in kolonlar]
+
+
 def tablo_tahmin(kolonlar):
     kolonlar = list(kolonlar)
     for ad, sema in TABLOLAR.items():
-        if list(sema) == kolonlar:
+        if beklenen_sutunlar(sema, kolonlar) == kolonlar:
             return ad
     return max(TABLOLAR, key=lambda a: len(set(TABLOLAR[a]) & set(kolonlar)))
 
@@ -37,13 +42,13 @@ def denetle(df, tablo, sentetik_izinli=False):
     n = len(df)
 
     # 1. sutun adlari ve sirasi
-    eksik = [c for c in sema if c not in df.columns]
+    eksik = [c for c, k in sema.items() if k.get("zorunlu", True) and c not in df.columns]
     fazla = [c for c in df.columns if c not in sema]
     if eksik:
         hatalar.append(f"eksik sutun: {eksik}")
     if fazla:
         hatalar.append(f"semada olmayan sutun: {fazla}")
-    if not eksik and not fazla and list(df.columns) != list(sema):
+    if not eksik and not fazla and list(df.columns) != beklenen_sutunlar(sema, df.columns):
         uyarilar.append("sutun sirasi semadakinden farkli")
 
     # 2. sutun sutun: bos orani, tip, aralik, izinli degerler
