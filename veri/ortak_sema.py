@@ -97,7 +97,7 @@ TABLO_A_HAZIR.update([
 # asama1_etiketli.csv (Kisi 3, S2 ve S3): asama1_hazir + phi / cu etiketleri
 TABLO_A_ETIKETLI = OrderedDict(TABLO_A_HAZIR)
 TABLO_A_ETIKETLI.update([
-    ("phi_deg", sutun("float", "derece", 15, 60, bos_max=1.0, aciklama="iri satirlarda (S2); kirpilmaz")),
+    ("phi_deg", sutun("float", "derece", 15, 65, bos_max=1.0, aciklama="iri satirlarda (S2); kirpilmaz, N1 yuksekse 60 dereceyi asabilir")),
     ("cu_kpa", sutun("float", "kPa", 0, 1000, bos_max=1.0, aciklama="ince satirlarda (S3)")),
     ("etiket_yontemi", sutun("str", izinli=["S2", "S3"], bos_max=1.0, aciklama="satir gercek, etiket sentetik")),
     ("phi_aralik_disi", sutun("int", "0/1", 0, 1, izinli=[0, 1],
@@ -116,7 +116,7 @@ TABLO_SENTETIK_TEMEL = OrderedDict([
     ("D_m", sutun("float", "m", 0, 0.9)),
     ("L_B", sutun("float", "oran", 1, 6)),
     ("gama_kNm3", sutun("float", "kN/m3", 10, 25)),
-    ("phi_deg", sutun("float", "derece", 15, 60, bos_max=1.0)),
+        ("phi_deg", sutun("float", "derece", 15, 65, bos_max=1.0)),
     ("cu_kpa", sutun("float", "kPa", 0, 1000, bos_max=1.0)),
     ("yasu_derinligi_m", sutun("float", "m", 0, 50)),
     ("qu_kPa", sutun("float", "kPa", 1, 100000)),
