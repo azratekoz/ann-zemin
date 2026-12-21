@@ -278,3 +278,18 @@ Ham `TD.xlsx`, sayfa `TD0001` (salt okuma). Silt ve Clay sütunları kaynakta da
 - (c) TD0001'de silt/kil ayrımı güvenilmez olabilir (yukarıdaki ön kontrol, kaynakta da eşit). TD sahası kat 3'te.
 - (d) 49 satırda kum + silt + kil < 95 (çakıl dahil 10 satır).
 - Kat 3 en büyük (132 satır) ve iri oranı en yüksek (0,315); kat 4 en küçük (103). Saha sayıları ve iri oranı sabit sahalardan geldiği için bunun altına inmek zor. Saha bazlı bölmede iri satırlar az sahada yoğun: DH, HJ, MS, NH, TD, YP iri satırların çoğunu taşıyor; BL, CM, DJ, GS, KL, MT, SZ'de 7'den az iri satır var.
+
+## Faz 3 kararları (S5)
+Bu bölüm Faz 3'te `asama1_hazir.csv` üretimi için alınan iki kararı kaydeder. Kararlar `veri_sozlugu.md`'ye de işlenmiştir; Kişi 1 sözlüğe dokunmaz.
+
+### N = 50 refü kuralı
+- N en çok 50 alınır: `N_kullanilan = min(spt_n, 50)`.
+- Sebep: refü değerleri gerçek N değildir (penetrasyon tamamlanamadı), bu yüzden 50'nin üstü gerçek bir direnç ölçüsü olarak kullanılmaz.
+- `spt_n` ≥ 50 olan 7 satır var (`asama1_taipei.csv`):
+  - Tam 50 olan 6 satır: KL0002 1.05 m, KL0003 1.05 m, NH0001 29.55 m, TD0001 30.00 m, YP0001 2.55 m ve YP0002 2.55 m (id'ler: `TPE_KL_KL0002_1`, `TPE_KL_KL0003_1`, `TPE_NH_NH0001_19`, `TPE_TD_TD0001_20`, `TPE_YP_YP0001_2`, `TPE_YP_YP0002_2`).
+  - 50'yi aşan 1 satır: `TPE_TD_TD0001_18` (26.55 m), `spt_n` = 56. Kural yalnız bu satırın N'sini değiştirir (56 → 50).
+- Orijinal `spt_n` sütunu değişmez; kural yalnızca `n60` ve `n1_70` hesabında uygulanır.
+
+### n60 kararı
+- `N60 = min(N, 50) · ER / 60`, ER = enerji oranı, yüzde cinsinden (`enerji_orani_pct` / `enerji_orani_kullanilan`, değerler 37–96).
+- Kullanılan ER: ölçülmüşse kendisi, değilse aynı sahanın ölçülmüş satırlarının medyanı (`e_eksik` bayrağı hangi hücrenin doldurulduğunu gösterir).
