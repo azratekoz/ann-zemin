@@ -47,5 +47,42 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 3. **Gandhi 2003 = 50/116 satır:** Faz 2'de kaynağa göre bölme yapılırken dikkate alınmalı.
 4. **ref 95 / ref 96:** Makale tablosunda ikisi de "Muhs and Weiß". Atıf listesine göre ayrıldı (ref 95 = Muhs 1971, ref 96 = Muhs ve Weiß 1973).
 5. **Yol haritası yazım hatası:** B aralığı 0,3-3,0 değil, 0,03-3,016 m.
-6. **Sütun adları sözlükten farklı:** Dosyada yol haritasındaki adlar var (`B, D, L_B, gama, phi, qu`). `veri_sozlugu.md` ortak şemasında karşılıkları `temel_genislik`, `temel_derinlik`, (L/B için sütun yok, karar bekliyor), `birim_hacim_agirlik`. Birleştirme (Faz 2) sırasında eşleme: B → temel_genislik, D → temel_derinlik, gama → birim_hacim_agirlik. Birimler zaten uyumlu (m, kN/m³, derece, kPa).
+6. **Sütun adları (Faz 1 notu, güncellendi):** Faz 1 dosyasında yol haritasındaki kısa adlar vardı (`B, D, L_B, gama, phi, qu`). Faz 2'de `asama2_sig_temel.csv` yol haritası Tablo B adlarına getirildi: B → `B_m`, D → `D_m`, gama → `gama_kNm3`, phi → `phi_deg`, qu → `qu_kPa`, kaynak → `kaynak_yayin`, `L_B` aynı kaldı. Birimler uyumlu (m, kN/m³, derece, kPa).
 7. **kaynak sütunu = yayın bazlı grup anahtarı.** Sözlükteki `kaynak` örnekleri veri seti düzeyinde kısa kodlar (`sigtemel`, `ankara`). Bu dosyada yayın bazlı etiket kullanıldı, çünkü Faz 2'de kaynağa göre bölme yapılacak. Veri seti kodu da gerekirse ayrı bir `veri_seti` sütunu olarak türetilebilir (hepsi `sigtemel`).
+
+## Faz 2: şema ve fold ataması
+Çıktı: `veri/islenmis/asama2_sig_temel.csv` (116 satır)  |  Betik: `veri/sig_temel_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
+
+- **Şema (Tablo B):** `id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold` (yol haritası Tablo B ile birebir aynı ad ve sıra). Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti, `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar yol haritası Tablo B ile birebir aynı ve `veri_sozlugu.md`'nin "Faz 2 ortak şema (güncel)" bölümünde yazılı. Doğrulandı (`dogrula.py`, 116 satır, 0 hata/0 uyarı).
+- **Fold:** `kaynak_yayin` bazlı scikit-learn `GroupKFold`, 5 kat, karıştırmasız, rastgelelik yok. Atama `bolme_sig_temel.csv` dosyasında. Betik tekrar çalıştırılınca aynı çıktıyı veriyor.
+
+| Kat | Satır | Yayın | Ortalama qu (kPa) | Ortalama B (m) |
+|---|---|---|---|---|
+| 0 | 50 | Gandhi 2003 | 190 | 0,1 |
+| 1 | 24 | Muhs 1971 | 743 | 0,5 |
+| 2 | 15 | 3 yayın | 347 | 0,5 |
+| 3 | 14 | 3 yayın | 586 | 0,9 |
+| 4 | 13 | 3 yayın | 812 | 1,1 |
+
+- **Rapora not (sınırlılık):** Gandhi 2003 satırların %43'ünü oluşturuyor ve bölünemediği için tek başına kat 0 oldu. Bu katın temelleri küçük laboratuvar temelleri (ortalama B 0,1 m, ortalama qu 190 kPa), diğer katlardan belirgin farklı. Kat 0 test edilirken model küçük temelleri eğitimde hiç görmemiş olacak, bu katın hatasının yüksek çıkması veri yapısından kaynaklanır, model hatası olarak yorumlanmamalı. Sonuçlar kat bazında da raporlanmalı, yalnızca ortalamaya bakılmamalı.
+
+## Faz 2: formül hataları, rapora notlar
+Çıktılar: `sonuclar/formul_hata_116.csv`, `sonuclar/formul_hata_ozet.csv`  |  Kod: `kod/formuller.py`, `kod/formul_hata.py`  |  Hazırlayan: Ceren (faz2-ceren)
+
+| Formül | Ortanca mutlak yüzde hata | Ortanca oran | RMSE (kPa) | R² |
+|---|---|---|---|---|
+| Terzaghi | %16,39 | 0,98 | 247,2 | 0,776 |
+| Vesić | %22,25 | 0,91 | 232,9 | 0,801 |
+| Meyerhof | %23,83 | 1,10 | 221,6 | 0,820 |
+
+Karar kuralına göre ana etiket **Terzaghi** (en düşük ortanca hata, ikinciyle fark 5,9 puan).
+
+- **Kaynak:** Formüller Sci. Rep. 15:40402 (2025) Tablo 3 ve orijinal atıflardan (Terzaghi 1943, Meyerhof 1963, Vesić 1973) alındı. Yol haritasındaki "ders kitabı" yerine bu kaynak kullanıldı, çünkü elimizde geoteknik kitabı yok.
+- **Terzaghi, şekil/derinlik faktörü yok** (makalenin Tablo 3'ü gibi). Duyarlılık kontrolü: şekil faktörlü sürümde (sγ = 1 − 0,2·B/L) ortanca hata %16,85, yani seçim bu tercihe bağlı değil.
+- **Terzaghi Nγ:** Kapalı formül değil. NPTEL Tablo 2.5 değerlerinden Kpγ geri hesaplanıp ara değerlendi (tablo noktalarında birebir, aralarda yaklaşık, örn. φ = 34° için 36,9 yerine orijinal 36,0). Makalenin tablosundaki Rankine Kp ile hesaplamak hatayı %59'a çıkarıyor, makalenin raporladığı aralığın dışında, bu yüzden kullanılmadı. Terzaghi Nq için makalede "a cos²" basılmış, doğrusu 2cos².
+- **Makaleyle uyum:** Meyerhof RMSE 221,6 ve R² 0,820, makalenin altı formül için raporladığı aralığın uç değerleriyle (221,65 ve 0,82) birebir tutuyor.
+- **Hiçbir formül her yerde en iyisi değil:** Kat 0 ve 3'te Terzaghi, kat 2 ve 4'te Meyerhof, kat 1'de Vesić daha iyi. Gandhi 2003 (kat 0) hariç tutulunca da Terzaghi önde (%21,0, Meyerhof %24,7, Vesić %26,3) ama fark küçülüyor.
+- **En kötü tahminler:** Terzaghi'de Muhs 1971 (`sigtemel_033` %83, `sigtemel_029` %63) ve Briaud and Gibbens 1999 (`sigtemel_060` %70) satırlarında. Ortanca aykırı değerlere dayanıklı olduğu için seçimi değiştirmez.
+- **Sınırlılık:** 116 deney kumlu zeminde, çoğu laboratuvar ölçeğinde. Formül Taipei'nin ince daneli satırlarına geçerli değil, o satırlar için ayrı kural gerekir. Taipei qu etiketi gerçek ölçüm değil, formülden gelen zayıf etikettir.
+
+- **Ad değişikliği (17 Aralık, geç saat):** Önce depodaki sözlük adları kullanılmıştı (`temel_genislik`, `birim_hacim_agirlik`, `phi`, `qu`, `kaynak`). Azra'nın Taipei dosyası yol haritası Tablo A adlarıyla yazıldığı için bu dosya da yol haritası Tablo B adlarına çevrildi. Değerler, fold'lar ve üç formülün hataları yeniden çalıştırılıp karşılaştırıldı: birebir aynı. Notlardaki "B, D, gama, phi, qu" ifadeleri bu değişiklikten önceki Faz 1 adlarıdır.

@@ -20,4 +20,12 @@
 - Zemin sınıfı, yeraltı suyu, laboratuvar sütunu yok.
 
 ## Karar
-Beklemede. Bu dosya SPT için derinlik ve darbe sayısı veriyor ama zemin bilgisine bağlanmıyor. Portalın zemin/tabaka tablosu bulunup sondaj koduyla eşleşirse kullanılabilir, aksi halde "kullanılamaz".
+**Kapsam dışı** (geçici). Azra'nın 2026-12-20 Faz 2 raporundaki öneri, Azra'nın SQL dökümüyle kontrolü yapılana kadar böyle kabul edildi. Gerekirse yeniden açılır.
+
+Gerekçe:
+- Bu dosya SPT için derinlik ve darbe sayısı veriyor ama zemin/tabaka tablosuna bağlanmıyor (zemin sınıfı, yeraltı suyu ve laboratuvar sütunu yok), yani `uscs`, `iri_ince`, `pi` gibi Tablo A sütunları üretilemez.
+- Dosya 199.999 satırda kesilmiş görünüyor, gerçek toplam bilinmiyor.
+- Darbe sayısı 50'de takılı satırlar çok ve penetrasyon derinliği 30 cm'den küçük satırlar için N dönüşüm kuralı belirsiz.
+- Zemin tablosunu içeren SQL dökümü Kişi 3'te yok, dolayısıyla STID ile birleştirme denenemedi.
+
+Sonuç: `kore_spt.csv` üretilmeyecek. Raporda "gelecek çalışma" olarak anılır.

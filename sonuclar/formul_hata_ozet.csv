@@ -1,0 +1,4 @@
+formul,mdape_yuzde,ortanca_oran,mape_yuzde,rmse_kPa,mae_kPa,r2,fazla_tahmin_orani
+terzaghi,16.387,0.984,19.56,247.207,111.666,0.776,0.448
+meyerhof,23.834,1.096,28.645,221.645,117.263,0.82,0.603
+vesic,22.246,0.909,24.583,232.866,120.674,0.801,0.362
