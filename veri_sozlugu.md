@@ -138,7 +138,7 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 | `kaynak_id` | `SENTETIK_TEMEL` | Türediği gerçek satırın `id`'si | metin |
 | `uretim_yontemi` | `SENTETIK_TEMEL` | Üretim yöntemi (öneri: `S1+S4`); gerçek satırda yok | metin |
 | `tohum` | `SENTETIK_TEMEL` | Üretimde kullanılan rastgelelik tohumu (42) | tam sayı |
-| `olcek_model` | Tablo B | 1 ⇔ `B_m` < 0,3 (küçük ölçekli model deneyi) | 0 veya 1 |
+| `olcek_model` | Tablo B | 1 ⇔ `B_m` ≤ 0,3 (küçük ölçekli model deneyi) | 0 veya 1 |
 
 ### Sentetik satır kuralları (`dogrula.py` denetler)
 - `sentetik = 1` ise `test_mi = 0`; `uretim_yontemi`, `tohum` ve `kaynak_id` dolu.
@@ -151,15 +151,15 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 |---|---|---|
 | 1 | Mimari | İki aşamalı: 1. ağ SPT ve zemin bilgisinden φ ve cu üretir; 2. ağ φ, γ, B, D, L/B ile qu tahmin eder ve yalnız 116 gerçek deneyle eğitilir |
 | 2 | Hedef | Model qu tahmin eder; qa = qu / güvenlik katsayısı sonradan hesaplanır (varsayılan 3) |
-| 3 | S1 aralıkları | B 0,3–3,0 m, D 0–0,9 m, L/B 1–6; φ etiketi kırpılmaz, 32–44,8° dışındaki iri satırlar işaretlenir. 0,9 m'den derin temeller demo kapsamı dışı. B < 0,3 m sayımı doğrulandı: 116 deneyin 63'ü (B tam 0,3 olan 1 satır; B ≥ 0,3 m alt kümesi 53 satır) |
-| 4 | qu formülü | Terzaghi ana etiket formülü (ortanca mutlak yüzde hata Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83). Gürültü ölçeği aynı hatadan kalibre edilir; ön hesap: ln(qu_gerçek / qu_terzaghi) standart sapması s ≈ 0,277 (Kişi 2 doğrulayacak) |
+| 3 | S1 aralıkları | B 0,3–3,0 m, D 0–0,9 m, L/B 1–6; φ etiketi kırpılmaz, 32–44,8° dışındaki iri satırlar işaretlenir. 0,9 m'den derin temeller demo kapsamı dışı. B ≤ 0,3 m sayımı doğrulandı: 116 deneyin 64'ü küçük ölçek (B > 0,3 m alt kümesi 52 satır) |
+| 4 | qu formülü | Terzaghi ana etiket formülü (ortanca mutlak yüzde hata Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83). Gürültü ölçeği aynı hatadan kalibre edilir; ön hesap: ln(qu_gerçek / qu_terzaghi) standart sapması s ≈ 0,277 (doğrulandı: 0,277, ddof=1, 116 satır; S1'in B > 0,3 alt kümesi için ayrı değer kullanılacak, bkz. kontrol_s1_s4.md) |
 | 5 | Kazık verisi | Zenodo 6600964 dahil; qu modeline karıştırılmaz |
 | 6 | Kore DB | Kapsam dışı (geçici) |
 | 7 | Ağ 1 korelasyonları | φ için Hatanaka-Uchida (yalnız iri), cu için Stroud (yalnız ince); katsayılar kaynaktan doğrulanır; etiketler zayıf etiket olarak raporlanır |
 | 8 | Eksik değer doldurma (S5) | Enerji oranı için saha medyanı, γ için USCS grubu medyanı (USCS de boşsa saha medyanı, yalnız 6 satır); PI doldurulmaz; USCS boş 10 satır sentetik etiketten çıkar; orijinal sütunlar değişmez |
-| 9 | Küçük ölçek ve refü | `olcek_model` = 1 ⇔ B < 0,3 m; B ≥ 0,3 m alt kümesi ayrı raporlanır; N en çok 50 alınır |
+| 9 | Küçük ölçek ve refü | `olcek_model` = 1 ⇔ B ≤ 0,3 m (64 küçük ölçek, B > 0,3 m 52 satır; makalenin 64 küçük / 52 büyük ölçek sayımıyla birebir eşleşir); B > 0,3 m alt kümesi ayrı raporlanır; N en çok 50 alınır |
 
 ### Faz 3'te açık noktalar (ekip kararı veya doğrulama bekliyor)
 - **γ boş 6 satır (karara bağlandı, Faz 3 Kişi 1):** Hepsinde USCS de boş; "USCS grubu medyanı" kuralı bu satırları dolduramadığı için yedek olarak aynı sahanın ölçülmüş γ medyanı kullanıldı (`gama_eksik = 1` hâlâ bu satırları işaretler). Gerekçe ve satırlar `veri/islenmis/kontrol_s5.md` içinde.
-- **S4'e uygun numune sayısı:** Derinlik ≤ 6 m ve USCS bilinen 114 numune (35 iri, 79 ince). Numune başına tek geometri üretilirse gerçek etiket payı 116 / (116 + sentetik satır sayısı) ≈ %50 olur; rapordaki payın gerçek sayıdan hesaplanması gerekir.
+- **S4'e uygun numune sayısı:** S4'e uygun 110 numune (35 iri − 3 [φ > 50°] = 32, 78 ince; cu = 0 olan 1 satır ve φ > 50° olan 3 satır dışarıda). Numune başına tek geometri üretilirse gerçek etiket payı 116 / (116 + sentetik satır sayısı) ≈ %50 olur; rapordaki payın gerçek sayıdan hesaplanması gerekir.
 - **Formül farkı:** `kod/formuller.py`'deki Terzaghi şekil/derinlik faktörsüzdür; ince zemin için planlanan formülde şekil düzeltmesi (1 + 0,3·B/L) vardır. Fark raporda belirtilir.

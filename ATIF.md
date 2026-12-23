@@ -21,7 +21,7 @@
   9. Briaud, J.-L. & Gibbens, R. (1999). Behavior of five large spread footings in sand. J. Geotech. Geoenviron. Eng. 125, 787–796. https://doi.org/10.1061/(ASCE)1090-0241(1999)125:9(787)
   10. Gandhi, G. N. (2003). Study of bearing capacity factors developed from lab. experiments on shallow footings on cohesionless soils. PhD thesis, Shri G.S. Institute of Technology and Science, Indore.
   11. Cerato, A. B. & Lutenegger, A. J. (2007). Scale effects of shallow foundation bearing capacity on granular material. J. Geotech. Geoenviron. Eng. 133, 1192–1202. https://doi.org/10.1061/(ASCE)1090-0241(2007)133:10(1192)
-- Not: Makale 116 deneyin 64'ünü küçük ölçekli, 52'sini büyük ölçekli olarak sayar. Projedeki olcek_model tanımı B < 0,3 m'dir (63 satır). Bu fark raporda belirtilecek.
+- Not: Makale 116 deneyin 64'ünü küçük ölçekli (B ≤ 0,3 m), 52'sini büyük ölçekli sayar. Projedeki olcek_model tanımı bununla aynıdır.
 
 ## Zenodo 6600964 (kazık yük testleri)
 - Kaynak: Gomes, Y. F. (2022). Semi-empirical methods SPT inputs for bearing capacity prediction. Zenodo.

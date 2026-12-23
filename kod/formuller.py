@@ -101,6 +101,12 @@ def qu_vesic(B, D, L_B, gama, phi):
     return gama * D * nq * sq * dq + 0.5 * gama * B * ng * sg   # dgama = 1
 
 
+# Kaynak: Terzaghi (1943). Varsayim: phi = 0 (drenajsiz), Nc = 5,7, sekil faktoru 1 + 0,3*B/L, derinlik faktoru yok.
+def qu_terzaghi_ince(cu, B, D, L_B, gama):
+    """Ince zemin qu (kPa). cu kPa, B ve D m, gama kN/m3. B formulde kullanilmaz (imza uyumu)."""
+    return cu * 5.7 * (1 + 0.3 / L_B) + gama * D
+
+
 FORMULLER = {"terzaghi": qu_terzaghi, "meyerhof": qu_meyerhof, "vesic": qu_vesic}
 
 

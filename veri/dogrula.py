@@ -8,7 +8,7 @@ id benzersizligi, sentetik = 0 (SENTETIK_TEMEL icin 1), ayni saha / yayinin tek 
 olmasi, test_mi ile fold uyumu, *_eksik bayraklarinin bos hucrelerle uyumu.
 Faz 3 kurallari: sentetik satirda test_mi = 0, uretim_yontemi / tohum / kaynak_id dolu;
 --kaynak ile kaynak_id'nin var olmasi, fold'un kaynak satirla ayni olmasi ve kaynagin
-test_mi = 1 olmamasi; olcek_model <=> B_m < 0,3; etiket_yontemi <=> phi_deg veya cu_kpa;
+test_mi = 1 olmamasi; olcek_model <=> B_m <= 0,3; etiket_yontemi <=> phi_deg veya cu_kpa;
 phi_aralik_disi <=> iri satirda phi 32-44,8 disinda.
 HATA varsa cikis kodu 1, yalniz UYARI varsa 0.
 """
@@ -182,12 +182,12 @@ def sentetik_kurallari(df, kaynak_df=None):
                         if teste.any():
                             hatalar.append(f"kaynak_id: test_mi = 1 olan bir satira isaret ediyor, {int(teste.sum())} satir (satir {satirlar(df.index[teste])})")
 
-    # b) olcek_model <=> B_m < 0,3
+    # b) olcek_model <=> B_m <= 0,3
     if {"olcek_model", "B_m"} <= cols:
-        bekle = (pd.to_numeric(df["B_m"], errors="coerce") < 0.3).astype(int)
+        bekle = (pd.to_numeric(df["B_m"], errors="coerce") <= 0.3).astype(int)
         uyumsuz = df["olcek_model"].notna() & (pd.to_numeric(df["olcek_model"], errors="coerce") != bekle)
         if uyumsuz.any():
-            hatalar.append(f"olcek_model: B_m < 0,3 ile uyusmuyor, {int(uyumsuz.sum())} satir (satir {satirlar(df.index[uyumsuz])})")
+            hatalar.append(f"olcek_model: B_m <= 0,3 ile uyusmuyor, {int(uyumsuz.sum())} satir (satir {satirlar(df.index[uyumsuz])})")
 
     # c) etiket_yontemi dolu <=> phi_deg veya cu_kpa dolu
     if {"etiket_yontemi", "phi_deg", "cu_kpa"} <= cols:

@@ -101,8 +101,8 @@ def test_ince_satirda_phi_aralik_kurali_uygulanmaz():
 # ---------------------------------------------------- kurallar tek tek (kucuk tablolar)
 
 def test_olcek_model_B_m_ile_uyumlu_olmali():
-    iyi = pd.DataFrame({"B_m": [0.1, 0.3, 1.0], "olcek_model": [1, 0, 0]})
-    kotu = pd.DataFrame({"B_m": [0.1, 0.3, 1.0], "olcek_model": [0, 0, 1]})
+    iyi = pd.DataFrame({"B_m": [0.1, 0.3, 1.0], "olcek_model": [1, 1, 0]})
+    kotu = pd.DataFrame({"B_m": [0.1, 0.3, 1.0], "olcek_model": [0, 1, 1]})
     assert sentetik_kurallari(iyi)[0] == []
     h = sentetik_kurallari(kotu)[0]
     assert h and "olcek_model" in h[0] and "2 satir" in h[0], h
@@ -131,7 +131,7 @@ def test_faz2_dosyalari_hala_gecer():
 def test_olcek_model_zorunlu_degil_ama_eklenirse_denetlenir():
     df = pd.read_csv(ISLENMIS / "asama2_sig_temel.csv")
     assert tablo_tahmin(df.columns) == "B"
-    df["olcek_model"] = (df["B_m"] < 0.3).astype(int)
+    df["olcek_model"] = (df["B_m"] <= 0.3).astype(int)
     assert tablo_tahmin(df.columns) == "B"
     assert denetle(df, "B")[0] == []
     df.loc[0, "olcek_model"] = 1 - df.loc[0, "olcek_model"]

@@ -60,7 +60,7 @@ TABLO_B = OrderedDict([
     ("test_mi", sutun("int", "0/1", 0, 1, izinli=[0, 1])),
     ("fold", sutun("int", "kat", 0, 4)),
     ("olcek_model", sutun("int", "0/1", 0, 1, izinli=[0, 1], zorunlu=False,
-                          aciklama="1 <=> B_m < 0,3 (kucuk olcekli model deneyi); Faz 3'te CSV'ye eklenecek")),
+                          aciklama="1 <=> B_m <= 0,3 (kucuk olcekli model deneyi)")),
 ])
 
 # Kazik tablosu: kazik_zenodo.csv (ana qu modeline girmez)
