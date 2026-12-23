@@ -145,6 +145,17 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 - `fold` kaynak satırın katına eşit; `kaynak_id` hiçbir `test_mi = 1` satırına (Ankara) işaret etmez.
 - Önce böl, sonra üret. Gerçek satırların hiçbir sütunu değişmez. Her üretim tohum 42 ile iki kez çalıştırılınca aynı dosyayı vermelidir.
 - Gerçek veri tablolarında (`A_HAZIR`, `A_ETIKETLI`) `sentetik` hep 0, `SENTETIK_TEMEL`'de hep 1.
+- `SENTETIK_TEMEL` için `--kaynak` zorunlu; verilmezse hata.
+- `saha`, `sondaj`, `iri_ince` kaynak satırla aynı; `gama_kNm3` = kaynağın `gama_kullanilan` değeri, `yasu_derinligi_m` kaynakla aynı (tolerans 1e-6).
+- İri satırda `phi_deg` dolu ve `cu_kpa` boş, ince satırda tersi; dolu değer kaynak satırdakiyle aynı (tolerans 1e-6).
+- `phi_aralik_disi`: iri satırda φ 32–44,8° dışındaysa 1, değilse ve ince satırda 0.
+- `uretim_yontemi` yalnız `S1+S4` (aksi hata); `tohum` 42 değilse uyarı.
+- Kaynak satır S4'e uygun: `derinlik_m` ≤ 6; ince ise `cu_kpa` > 0; iri ise 15 ≤ `phi_deg` ≤ 50.
+
+### Etiketli tablo kuralları (`A_ETIKETLI`, `dogrula.py` denetler)
+- `etiket_yontemi` = S2 ⇔ iri satırda `phi_deg` dolu; S3 ⇔ ince satırda `cu_kpa` dolu. USCS'i bilinen satırda ikisi de boş olamaz.
+- İri satırda `cu_kpa`, ince satırda `phi_deg` boş.
+- USCS'i boş satırda `phi_deg` ve `cu_kpa` boş.
 
 ### Faz 3 kararları (yol haritası Kararlar tablosundan, Faz 3 ile ilgili özet)
 | # | Konu | Karar |
