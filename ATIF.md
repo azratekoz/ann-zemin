@@ -4,12 +4,24 @@
 - Kaynak: Lu vd., Data in Brief, 2024
 - Veri: Mendeley Data, v7frv3k2d3
 - Lisans: CC BY 4.0
-- İndirme tarihi: 2026-12-07 veya öncesi (ilk işleme commit'inin tarihi; kesin tarih Azra'dan teyit edilecek)
+- İndirme tarihi: 2026-11-25 (dosya tarihi, sistem damgası 15:09)
 
 ## Sığ temel deney tablosu (116 deney)
-- Kaynak: Scientific Reports 15:40402 (2025)
-- Lisans: CC BY 4.0
-- Deneyler Golder, Muhs, Briaud ve Gibbens gibi çalışmalardan derlenmiştir. Asıl atıf metinleri makalenin kaynak listesinden eklenecek (Kişi 2 verecek).
+- 116 deney tablosu (Tablo B, asama2_sig_temel.csv):
+- Veri kaynağı: El Gendy, M. (2025). A comparative machine and deep learning approach for predicting ultimate bearing capacity of shallow foundations in cohesionless soil. Scientific Reports, 15, 40402. https://doi.org/10.1038/s41598-025-22812-7 (CC BY 4.0). Deney değerleri makalenin Tablo 1'inden alındı.
+- Makalenin kendi kaynak listesine göre (kaynakça girdileri 87 ve 90–99) deneyler şu yayınlardan derlenmiş. Bu yayınlar ikincil kaynaktan aktarıldı, orijinalleri doğrudan incelenmedi:
+  1. Golder, H. et al. (1941). The ultimate bearing pressure of rectangular footings. J. Inst. Civ. Eng. 17, 161–174. https://doi.org/10.1680/ijoti.1941.13728
+  2. Eastwood, W. (1951). A comparison of the bearing power of footings on dry and inundated sand. Struct. Eng. (Inst. Struct. Eng. London) 29, 1–11.
+  3. Subrahmanyam, G. (1967). The effect of roughness of footings on bearing capacity. J. Int. Soc. Soil Mech. Found. Eng. 6, 33–45.
+  4. Muhs, H., Elmiger, R. & Weiß, K. (1969). Sohlreibung und Grenztragfähigkeit unter lotrecht und schräg belasteten Einzelfundamenten. Ernst.
+  5. Weiß, K. (1970). Der Einfluss der Fundamentform auf die Grenztragfähigkeit flachgegründeter Fundamente. Ernst.
+  6. Muhs, H. (1971). Untersuchungen des Setzungsverhaltens und der Grenztragfähigkeit von flachgegründeten Fundamenten in grobkörnigen Sanden. Ernst.
+  7. Muhs, H. & Weiß, K. (1973). Inclined load tests on shallow strip footings. Proc. 8th Int. Conf. Soil Mech. Found. Eng., Vol. II, pp. 173–179.
+  8. Briaud, J.-L. & Gibbens, R. (1997). Large scale load tests and data base of spread footings on sand. Publ. No. FHWA-RD-97-068, Federal Highway Administration.
+  9. Briaud, J.-L. & Gibbens, R. (1999). Behavior of five large spread footings in sand. J. Geotech. Geoenviron. Eng. 125, 787–796. https://doi.org/10.1061/(ASCE)1090-0241(1999)125:9(787)
+  10. Gandhi, G. N. (2003). Study of bearing capacity factors developed from lab. experiments on shallow footings on cohesionless soils. PhD thesis, Shri G.S. Institute of Technology and Science, Indore.
+  11. Cerato, A. B. & Lutenegger, A. J. (2007). Scale effects of shallow foundation bearing capacity on granular material. J. Geotech. Geoenviron. Eng. 133, 1192–1202. https://doi.org/10.1061/(ASCE)1090-0241(2007)133:10(1192)
+- Not: Makale 116 deneyin 64'ünü küçük ölçekli, 52'sini büyük ölçekli olarak sayar. Projedeki olcek_model tanımı B < 0,3 m'dir (63 satır). Bu fark raporda belirtilecek.
 
 ## Zenodo 6600964 (kazık yük testleri)
 - Kaynak: Gomes, Y. F. (2022). Semi-empirical methods SPT inputs for bearing capacity prediction. Zenodo.
