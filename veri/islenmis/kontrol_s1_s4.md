@@ -71,10 +71,10 @@ Neden B > 0,3 m: S1 yalnız saha ölçeğine yakın geometri üretir; makalenin 
 - Ortalama sapma düzeltilmedi; formül 116 deneyin tümünde ortalamada yaklaşık %6 düşük tahmin eder (B > 0,3 m alt kümesinde yaklaşık %9).
 - Gürültü ölçeği s kumlu deneylerden gelir; ince zeminde kalibrasyon yoktur.
 - φ ve cu zayıf etikettir (bkz. `kontrol_s2_s3.md`).
-- S1 aralıkları 116 deneyin gerçek aralığı içindedir; D ≤ 0,9 m üstü temeller kapsam dışıdır. Geometri numune derinliğinden bağımsız çekilir.
+- S1 aralıkları 116 deneyin gerçek aralığı içindedir; D > 0,9 m olan temeller kapsam dışıdır. Geometri numune derinliğinden bağımsız çekilir.
 - S1 aralığı B = 0,3 m'yi içerir, gürültü kalibrasyon alt kümesi (B > 0,3 m, 52 satır) içermez. Pratik etkisi küçüktür.
 - Yeraltı suyu düzeltmesi basitleştirilmiştir: su D + B içindeyse γ_eff hem γ·D hem γ·B terimine uygulanır. İnce satırlarda toplam γ kullanılır.
-- Sentetik satırlar yalnız eğitimde kullanılacak; teste ve doğrulamaya girmez.
+- Sentetik satırlar yalnız Faz 5'teki gerçek + sentetik deneyinin eğitim kısmında kullanılacak; teste ve doğrulamaya girmez.
 
 ## Tekrarlanabilirlik
 

@@ -115,7 +115,7 @@ Faz 2 tabloları (A, B, kazık) değişmedi; Faz 3 üç yeni tablo ve Tablo B'ye
 | `A_HAZIR` | `asama1_hazir.csv` | Kişi 1 | Tablo A'nın 21 sütunu + 5 sütun (580 satır) |
 | `A_ETIKETLI` | `asama1_etiketli.csv` | Kişi 3 | `A_HAZIR` + 4 sütun (580 satır) |
 | `SENTETIK_TEMEL` | `sentetik_temel.csv` | Kişi 2 | S1 ve S4 sentetik satırlar, 19 sütun |
-| Tablo B | `asama2_sig_temel.csv` | Kişi 2 | `olcek_model` sütunu opsiyonel eklendi (CSV'ye Kişi 2 ekleyecek) |
+| Tablo B | `asama2_sig_temel.csv` | Kişi 2 | `olcek_model` sütunu opsiyonel; CSV'ye eklendi (B ≤ 0,3 m; 64 / 52) |
 
 Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). Sentetik dosya için kaynakla birlikte: `python veri/dogrula.py veri/islenmis/sentetik_temel.csv --kaynak veri/islenmis/asama1_etiketli.csv`. Aralıklar öneridir; ilgili çıktılar üretilince gerçek min/max'a göre gevşetilir.
 
@@ -134,9 +134,9 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 | `phi_deg` | `A_ETIKETLI`, `SENTETIK_TEMEL` | İçsel sürtünme açısı: Hatanaka-Uchida (S2), yalnız iri satırlar, küçük gürültüyle; kırpılmaz | derece |
 | `cu_kpa` | `A_ETIKETLI`, `SENTETIK_TEMEL` | Drenajsız kayma dayanımı: Stroud (S3), yalnız ince satırlar, küçük gürültüyle | kPa |
 | `etiket_yontemi` | `A_ETIKETLI` | φ veya cu etiketini üreten yöntem (S2 veya S3); satır gerçek, etiket sentetik. Dolu ⇔ `phi_deg` veya `cu_kpa` dolu | S2 veya S3 |
-| `phi_aralik_disi` | `A_ETIKETLI`, `SENTETIK_TEMEL` | 1 ⇔ iri satırda φ 32–44,8° dışında (2. ağın eğitim aralığı dışı; bu satırlar 2. ağın eğitiminden çıkar). İri olmayan satırlarda 0 | 0 veya 1 |
+| `phi_aralik_disi` | `A_ETIKETLI`, `SENTETIK_TEMEL` | 1 ⇔ iri satırda φ 32–44,8° dışında (2. ağın eğitim aralığı dışı; bu aralık dışındaki sentetik satırlar gerçek + sentetik deneyinde kullanılmaz). İri olmayan satırlarda 0 | 0 veya 1 |
 | `kaynak_id` | `SENTETIK_TEMEL` | Türediği gerçek satırın `id`'si | metin |
-| `uretim_yontemi` | `SENTETIK_TEMEL` | Üretim yöntemi (öneri: `S1+S4`); gerçek satırda yok | metin |
+| `uretim_yontemi` | `SENTETIK_TEMEL` | Üretim yöntemi (izinli değer: `S1+S4`); gerçek satırda yok | metin |
 | `tohum` | `SENTETIK_TEMEL` | Üretimde kullanılan rastgelelik tohumu (42) | tam sayı |
 | `olcek_model` | Tablo B | 1 ⇔ `B_m` ≤ 0,3 (küçük ölçekli model deneyi) | 0 veya 1 |
 
@@ -160,7 +160,7 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 ### Faz 3 kararları (yol haritası Kararlar tablosundan, Faz 3 ile ilgili özet)
 | # | Konu | Karar |
 |---|---|---|
-| 1 | Mimari | İki aşamalı: 1. ağ SPT ve zemin bilgisinden φ ve cu üretir; 2. ağ φ, γ, B, D, L/B ile qu tahmin eder ve yalnız 116 gerçek deneyle eğitilir |
+| 1 | Mimari | İki aşamalı: 1. ağ SPT ve zemin bilgisinden φ ve cu üretir; 2. ağ φ, γ, B, D, L/B ile qu tahmin eder. Ana model yalnız 116 gerçek deneyle eğitilir ve değerlendirilir. sentetik_temel.csv yalnızca Faz 5'teki 'gerçek + sentetik' karşılaştırma deneyinde eğitime eklenir; phi_aralik_disi = 1 olan sentetik satırlar o deneyde kullanılmaz. Sentetik satırlar hiçbir koşulda doğrulama veya test kümesine girmez. |
 | 2 | Hedef | Model qu tahmin eder; qa = qu / güvenlik katsayısı sonradan hesaplanır (varsayılan 3) |
 | 3 | S1 aralıkları | B 0,3–3,0 m, D 0–0,9 m, L/B 1–6; φ etiketi kırpılmaz, 32–44,8° dışındaki iri satırlar işaretlenir. 0,9 m'den derin temeller demo kapsamı dışı. B ≤ 0,3 m sayımı doğrulandı: 116 deneyin 64'ü küçük ölçek (B > 0,3 m alt kümesi 52 satır) |
 | 4 | qu formülü | Terzaghi ana etiket formülü (ortanca mutlak yüzde hata Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83). Gürültü ölçeği aynı hatadan kalibre edilir; ön hesap: ln(qu_gerçek / qu_terzaghi) standart sapması s ≈ 0,277 (doğrulandı: 0,277, ddof=1, 116 satır; S1'in B > 0,3 alt kümesi için ayrı değer kullanılacak, bkz. kontrol_s1_s4.md) |
@@ -171,6 +171,17 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 | 9 | Küçük ölçek ve refü | `olcek_model` = 1 ⇔ B ≤ 0,3 m (64 küçük ölçek, B > 0,3 m 52 satır; makalenin 64 küçük / 52 büyük ölçek sayımıyla birebir eşleşir); B > 0,3 m alt kümesi ayrı raporlanır; N en çok 50 alınır |
 
 ### Faz 3'te açık noktalar (ekip kararı veya doğrulama bekliyor)
+#### Çözüldü
 - **γ boş 6 satır (karara bağlandı, Faz 3 Kişi 1):** Hepsinde USCS de boş; "USCS grubu medyanı" kuralı bu satırları dolduramadığı için yedek olarak aynı sahanın ölçülmüş γ medyanı kullanıldı (`gama_eksik = 1` hâlâ bu satırları işaretler). Gerekçe ve satırlar `veri/islenmis/kontrol_s5.md` içinde.
-- **S4'e uygun numune sayısı:** S4'e uygun 110 numune (35 iri − 3 [φ > 50°] = 32, 78 ince; cu = 0 olan 1 satır ve φ > 50° olan 3 satır dışarıda). Numune başına tek geometri üretilirse gerçek etiket payı 116 / (116 + sentetik satır sayısı) ≈ %50 olur; rapordaki payın gerçek sayıdan hesaplanması gerekir.
+- **S4'e uygun numune sayısı:** S4'e uygun 110 numune (35 iri − 3 [φ > 50°] = 32, 78 ince; cu = 0 olan 1 satır ve φ > 50° olan 3 satır dışarıda). 110 sentetik satır üretildi; gerçek etiket payı 116/226 = %51,3.
 - **Formül farkı:** `kod/formuller.py`'deki Terzaghi şekil/derinlik faktörsüzdür; ince zemin için planlanan formülde şekil düzeltmesi (1 + 0,3·B/L) vardır. Fark raporda belirtilir.
+
+#### Faz 4 ve 5'e devredilenler
+- Taipei N1/N2/N3 anlamı.
+- Karar 3 temel tipi eşikleri.
+- Zenodo birimleri.
+- Stroud f1 orijinal grafiği.
+- φ için Taipei'de ölçüm yok.
+- CN tavanı ve ER/70 teyidi.
+- Zenodo 11029735 (düşük öncelik).
+- Kore DB: kapsam dışı (geçici).

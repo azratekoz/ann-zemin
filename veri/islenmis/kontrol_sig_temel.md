@@ -53,7 +53,7 @@ Sci. Rep. 15:40402 (2025), https://doi.org/10.1038/s41598-025-22812-7. PDF'teki 
 ## Faz 2: şema ve fold ataması
 Çıktı: `veri/islenmis/asama2_sig_temel.csv` (116 satır)  |  Betik: `veri/sig_temel_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
 
-- **Şema (Tablo B):** `id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold` (yol haritası Tablo B ile birebir aynı ad ve sıra). Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti, `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar yol haritası Tablo B ile birebir aynı ve `veri_sozlugu.md`'nin "Faz 2 ortak şema (güncel)" bölümünde yazılı. Beren'in `dogrula.py` doğrulaması bekleniyor.
+- **Şema (Tablo B):** `id, kaynak_yayin, B_m, D_m, L_B, gama_kNm3, phi_deg, qu_kPa, sentetik, test_mi, fold` (yol haritası Tablo B ile birebir aynı ad ve sıra). Değerler `sig_temel_116.csv` ile birebir aynı, yalnızca sütun adları değişti, `id` (`sigtemel_001`–`sigtemel_116`) ve `test_mi` (hepsi 0) eklendi. Adlar yol haritası Tablo B ile birebir aynı ve `veri_sozlugu.md`'nin "Faz 2 ortak şema (güncel)" bölümünde yazılı. Doğrulandı (`dogrula.py`, 116 satır, 0 hata/0 uyarı).
 - **Fold:** `kaynak_yayin` bazlı scikit-learn `GroupKFold`, 5 kat, karıştırmasız, rastgelelik yok. Atama `bolme_sig_temel.csv` dosyasında. Betik tekrar çalıştırılınca aynı çıktıyı veriyor.
 
 | Kat | Satır | Yayın | Ortalama qu (kPa) | Ortalama B (m) |

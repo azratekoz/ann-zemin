@@ -50,7 +50,7 @@ S5: Taipei'nin eksik enerji oranı ve γ hücrelerinin doldurulması, ardından 
 
 - CN tavanına (1,7) takılan satır: 31 (σ'v ≤ 33,9 kPa, sığ numuneler).
 - Her sondajda σ'v derinlikle artıyor; hiçbir σ'v ≤ 0 değil.
-- İri 153 satırdan N1,70 kaynağın aralığında (3,5–30) olan 136, altında 12, üstünde 5. Üstteki 5 satırda Hatanaka-Uchida φ'si yaklaşık 44,5°'yi aşar; bunlar φ kırpılmadan `phi_aralik_disi = 1` ile işaretlenecek (Kişi 3).
+- İri 153 satırdan N1,70 kaynağın aralığında (3,5–30) olan 136, altında 12, üstünde 5. Üstteki 5 satırda Hatanaka-Uchida φ'si yaklaşık 44,5°'yi aşar; bunlar φ kırpılmadan `phi_aralik_disi = 1` ile işaretlendi (Kişi 3).
 - `spt_n` ≥ 50 olan 7 satırda N, `min(N, 50)` ile hesaplanır (ayrıntı `kontrol_taipei.md`).
 
 ## Elle hesap (3 numune)
@@ -87,4 +87,4 @@ Hesap betikten bağımsız, satır satır yapıldı. CSV değerleriyle farklar y
 - Yüzeyden ilk numuneye kadar tüm katman ilk numunenin γ'sıyla hesaplanır (yol haritası kuralı); ilk numune 1,05 m'de olduğundan etkisi küçüktür.
 - Yeraltı suyu sondaj başına tek değer (aralık 0,2–6,0 m) ve zamanla değişmediği varsayılır.
 - Doldurulan 270 enerji oranı gerçek ölçüm değildir; n60 ve n1_70 bu satırlarda saha medyanına bağlıdır (`e_eksik = 1`).
-- Taipei veri setinin indirme tarihi `ATIF.md`'de geçici (Azra'dan teyit bekleniyor).
+- Taipei veri setinin indirme tarihi `ATIF.md`'de 2026-11-25 (dosya tarihi).

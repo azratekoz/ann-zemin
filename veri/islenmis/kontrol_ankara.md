@@ -64,4 +64,4 @@ Betik: `veri/ankara_sema.py`  |  Hazırlayan: Ceren (faz2-ceren)
 - **Eksiklik bayrakları** (Taipei ile aynı tanım, hücre boşsa 1): `pi_eksik` = 20, `e_eksik` = 32, `gama_eksik` = 28.
 - **spt_n:** 3 refü (RF) satırında boş bırakıldı, doldurulmadı. Taipei'de aynı tür 6 satır `spt_n` = 50 olarak duruyor (Azra'nın notlarında refü olarak işaretli). İki veri setinde refü farklı işleniyor, Faz 3'te birlikte karar verilmeli.
 - **Sabitler:** 32 satır, `test_mi` = 1, `sentetik` = 0.
-- **Doğrulama:** Beren'in `dogrula.py`'sinden geçirilecek (henüz hazır değil).
+- **Doğrulama:** `veri/dogrula.py` hazır; `ankara_test.csv` 0 hata / 0 uyarı ile geçiyor.

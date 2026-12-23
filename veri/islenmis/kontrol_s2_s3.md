@@ -34,8 +34,8 @@ Betik iki kez çalıştırıldı, `asama1_etiketli.csv`'nin MD5'i aynı (`46fc7e
 
 ## Sınırlamalar ve açık noktalar
 
-- **φ kırpılmadı.** 58 iri satır 32–44,8° dışında ve `phi_aralik_disi = 1` ile işaretli; 2. ağın eğitiminden çıkarılacak. Roadmap'in "yaklaşık 25–45°" beklentisinin dışında kalan uçlar (min 24,08, maks 60,55) buradan gelir.
-- **cu = 0 (10 satır):** N60 = 0 olan numuneler, f1 · 0 = 0. Fiziksel olarak makul değil. Etiket olduğu gibi bırakıldı, ama Kişi 2 (S4) `qu_terzaghi_ince`'de cu = 0 olan satırlarda qu'nun yalnız γ·D terimine indiğini bilmeli.
+- **φ kırpılmadı.** 58 iri satır 32–44,8° dışında ve `phi_aralik_disi = 1` ile işaretli; bu aralık dışındaki sentetik satırlar gerçek + sentetik deneyinde kullanılmaz. Roadmap'in "yaklaşık 25–45°" beklentisinin dışında kalan uçlar (min 24,08, maks 60,55) buradan gelir.
+- **cu = 0 (10 satır):** N60 = 0 olan numuneler, f1 · 0 = 0. Fiziksel olarak makul değil. Etiket olduğu gibi bırakıldı, ama Kişi 2 (S4) `qu_terzaghi_ince`'de cu = 0 olan satırlarda qu'nun yalnız γ·D terimine indiğini bilmeli. Bu 10 satır S4'ten dışlandı (kontrol_s1_s4.md).
 - **Stroud sert, aşırı konsolide killer için geliştirildi;** Taipei yumuşak alüvyal kil ağırlıklı. cu etiketi bu yüzden zayıf etikettir.
 - **Hatanaka–Uchida yalnız iri daneli zeminler içindir.** Taipei'nin iri satırlarında (çoğunlukla SM) gerçek φ ölçümü yok, doğrulanmadı.
 - **Gürültü ölçeği ayarlanmadı.** σ değerleri öneridir, φ ve cu'nun gerçek saçılımına karşı kalibre edilmedi.
