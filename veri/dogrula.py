@@ -8,8 +8,13 @@ id benzersizligi, sentetik = 0 (SENTETIK_TEMEL icin 1), ayni saha / yayinin tek 
 olmasi, test_mi ile fold uyumu, *_eksik bayraklarinin bos hucrelerle uyumu.
 Faz 3 kurallari: sentetik satirda test_mi = 0, uretim_yontemi / tohum / kaynak_id dolu;
 --kaynak ile kaynak_id'nin var olmasi, fold'un kaynak satirla ayni olmasi ve kaynagin
-test_mi = 1 olmamasi; olcek_model <=> B_m < 0,3; etiket_yontemi <=> phi_deg veya cu_kpa;
+test_mi = 1 olmamasi; olcek_model <=> B_m <= 0,3; etiket_yontemi <=> phi_deg veya cu_kpa;
 phi_aralik_disi <=> iri satirda phi 32-44,8 disinda.
+SENTETIK_TEMEL: --kaynak zorunlu; saha / sondaj / iri_ince / gama / yeralti suyu / phi / cu
+kaynak satirla ayni; iri satirda yalniz phi, ince satirda yalniz cu; uretim_yontemi S1+S4
+(tohum != 42 UYARI); kaynak satir S4'e uygun (derinlik_m <= 6, cu > 0, 15 <= phi <= 50).
+A_ETIKETLI: etiket_yontemi S2 <=> iri satirda phi, S3 <=> ince satirda cu; USCS bos
+satirda phi, cu ve etiket bos.
 HATA varsa cikis kodu 1, yalniz UYARI varsa 0.
 """
 
@@ -24,6 +29,15 @@ from ortak_sema import BENZERSIZ, GRUP_SUTUNU, TABLOLAR
 A_AILESI = ("A", "A_HAZIR", "A_ETIKETLI")   # Tablo A ile ayni ilk 21 sutun
 SENTETIK_BEKLENEN = {"SENTETIK_TEMEL": 1}   # digerlerinde sentetik = 0 beklenir
 PHI_ALT, PHI_UST = 32.0, 44.8               # 2. agin egitim araligi (derece)
+TOHUM = 42
+URETIM_YONTEMLERI = ("S1+S4",)
+S4_DERINLIK_MAX = 6.0                       # m
+S4_PHI_ALT, S4_PHI_UST = 15.0, 50.0         # derece
+TOL = 1e-6
+# sentetik sutun -> kaynak (asama1_etiketli) sutunu
+AYNI_METIN = {"saha": "saha", "sondaj": "sondaj", "iri_ince": "iri_ince"}
+AYNI_SAYI = {"gama_kNm3": "gama_kullanilan", "yasu_derinligi_m": "yasu_derinligi_m",
+             "phi_deg": "phi_deg", "cu_kpa": "cu_kpa"}
 
 
 def beklenen_sutunlar(sema, kolonlar):
@@ -144,7 +158,100 @@ def denetle(df, tablo, sentetik_izinli=False, kaynak_df=None):
     hatalar += h
     uyarilar += u
 
+    # 8. tabloya ozgu kurallar
+    if tablo == "SENTETIK_TEMEL":
+        h, u = sentetik_temel_kurallari(df, kaynak_df)
+        hatalar += h
+        uyarilar += u
+    elif tablo == "A_ETIKETLI":
+        hatalar += etiket_kurallari(df)
+
     return hatalar, uyarilar
+
+
+def _say(df, maske, mesaj):
+    """maske dogru olan satir varsa tek elemanli hata listesi dondurur."""
+    if not maske.any():
+        return []
+    return [f"{mesaj}, {int(maske.sum())} satir (satir {satirlar(df.index[maske])})"]
+
+
+def sentetik_temel_kurallari(df, kaynak_df=None):
+    hatalar, uyarilar = [], []
+    cols = set(df.columns)
+
+    if "uretim_yontemi" in cols:
+        kotu = df["uretim_yontemi"].notna() & ~df["uretim_yontemi"].isin(URETIM_YONTEMLERI)
+        hatalar += _say(df, kotu, f"uretim_yontemi: izinli {list(URETIM_YONTEMLERI)} disinda")
+    if "tohum" in cols:
+        kotu = df["tohum"].notna() & (pd.to_numeric(df["tohum"], errors="coerce") != TOHUM)
+        uyarilar += _say(df, kotu, f"tohum: {TOHUM} degil")
+
+    # iri satirda yalniz phi, ince satirda yalniz cu
+    if {"iri_ince", "phi_deg", "cu_kpa"} <= cols:
+        iri, ince = df["iri_ince"] == "iri", df["iri_ince"] == "ince"
+        hatalar += _say(df, iri & df["phi_deg"].isna(), "phi_deg: iri satirda bos")
+        hatalar += _say(df, iri & df["cu_kpa"].notna(), "cu_kpa: iri satirda dolu (bos olmali)")
+        hatalar += _say(df, ince & df["cu_kpa"].isna(), "cu_kpa: ince satirda bos")
+        hatalar += _say(df, ince & df["phi_deg"].notna(), "phi_deg: ince satirda dolu (bos olmali)")
+
+    if kaynak_df is None:
+        hatalar.append("SENTETIK_TEMEL için --kaynak gerekli")
+        return hatalar, uyarilar
+    if "kaynak_id" not in cols:
+        return hatalar, uyarilar
+
+    gerekli = ["id", "derinlik_m", *AYNI_METIN.values(), *AYNI_SAYI.values()]
+    eksik = [c for c in gerekli if c not in kaynak_df.columns]
+    if eksik:
+        hatalar.append(f"kaynak dosyada eksik sutun: {eksik}")
+        return hatalar, uyarilar
+
+    # kaynak satirlarini sentetik satirlarla hizala (bulunamayanlar ayrica raporlanir)
+    kd = kaynak_df.drop_duplicates("id").set_index("id")
+    var = df["kaynak_id"].isin(kd.index)
+    k = kd.reindex(df["kaynak_id"])
+    k.index = df.index
+
+    for sut, ksut in AYNI_METIN.items():
+        if sut in cols:
+            a, b = df[sut], k[ksut]
+            ayni = (a == b) | (a.isna() & b.isna())
+            hatalar += _say(df, var & ~ayni, f"{sut}: kaynak satirdaki {ksut} ile ayni degil")
+    for sut, ksut in AYNI_SAYI.items():
+        if sut in cols:
+            a = pd.to_numeric(df[sut], errors="coerce")
+            b = pd.to_numeric(k[ksut], errors="coerce")
+            ayni = ((a - b).abs() <= TOL) | (a.isna() & b.isna())
+            hatalar += _say(df, var & ~ayni, f"{sut}: kaynak satirdaki {ksut} ile ayni degil")
+
+    # kaynak satir S4'e uygun mu
+    derin = pd.to_numeric(k["derinlik_m"], errors="coerce")
+    cu = pd.to_numeric(k["cu_kpa"], errors="coerce")
+    phi = pd.to_numeric(k["phi_deg"], errors="coerce")
+    hatalar += _say(df, var & ~(derin <= S4_DERINLIK_MAX), f"kaynak satir S4'e uygun degil: derinlik_m > {S4_DERINLIK_MAX:g}")
+    hatalar += _say(df, var & (k["iri_ince"] == "ince") & ~(cu > 0), "kaynak satir S4'e uygun degil: ince satirda cu_kpa > 0 degil")
+    hatalar += _say(df, var & (k["iri_ince"] == "iri") & ~phi.between(S4_PHI_ALT, S4_PHI_UST),
+                    f"kaynak satir S4'e uygun degil: iri satirda phi_deg {S4_PHI_ALT:g}-{S4_PHI_UST:g} disinda")
+    return hatalar, uyarilar
+
+
+def etiket_kurallari(df):
+    """A_ETIKETLI: etiket_yontemi, phi_deg / cu_kpa ve iri_ince tutarliligi."""
+    hatalar = []
+    if not {"etiket_yontemi", "phi_deg", "cu_kpa", "iri_ince", "uscs"} <= set(df.columns):
+        return hatalar  # eksik sutun zaten raporlandi
+    iri, ince = df["iri_ince"] == "iri", df["iri_ince"] == "ince"
+    phi, cu = df["phi_deg"].notna(), df["cu_kpa"].notna()
+    s2, s3 = df["etiket_yontemi"] == "S2", df["etiket_yontemi"] == "S3"
+
+    hatalar += _say(df, s2 != (iri & phi), "etiket_yontemi: S2 <=> iri satirda phi_deg dolu kurali bozuk")
+    hatalar += _say(df, s3 != (ince & cu), "etiket_yontemi: S3 <=> ince satirda cu_kpa dolu kurali bozuk")
+    hatalar += _say(df, (iri | ince) & ~phi & ~cu, "phi_deg ve cu_kpa: USCS'i bilinen satirda ikisi de bos")
+    hatalar += _say(df, iri & cu, "cu_kpa: iri satirda dolu (bos olmali)")
+    hatalar += _say(df, ince & phi, "phi_deg: ince satirda dolu (bos olmali)")
+    hatalar += _say(df, df["uscs"].isna() & (phi | cu), "uscs bos satirda phi_deg / cu_kpa dolu (bos olmali)")
+    return hatalar
 
 
 def sentetik_kurallari(df, kaynak_df=None):
@@ -182,12 +289,12 @@ def sentetik_kurallari(df, kaynak_df=None):
                         if teste.any():
                             hatalar.append(f"kaynak_id: test_mi = 1 olan bir satira isaret ediyor, {int(teste.sum())} satir (satir {satirlar(df.index[teste])})")
 
-    # b) olcek_model <=> B_m < 0,3
+    # b) olcek_model <=> B_m <= 0,3
     if {"olcek_model", "B_m"} <= cols:
-        bekle = (pd.to_numeric(df["B_m"], errors="coerce") < 0.3).astype(int)
+        bekle = (pd.to_numeric(df["B_m"], errors="coerce") <= 0.3).astype(int)
         uyumsuz = df["olcek_model"].notna() & (pd.to_numeric(df["olcek_model"], errors="coerce") != bekle)
         if uyumsuz.any():
-            hatalar.append(f"olcek_model: B_m < 0,3 ile uyusmuyor, {int(uyumsuz.sum())} satir (satir {satirlar(df.index[uyumsuz])})")
+            hatalar.append(f"olcek_model: B_m <= 0,3 ile uyusmuyor, {int(uyumsuz.sum())} satir (satir {satirlar(df.index[uyumsuz])})")
 
     # c) etiket_yontemi dolu <=> phi_deg veya cu_kpa dolu
     if {"etiket_yontemi", "phi_deg", "cu_kpa"} <= cols:
