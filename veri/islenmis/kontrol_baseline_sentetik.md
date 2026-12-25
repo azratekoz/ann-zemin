@@ -38,3 +38,14 @@ Yayılım kalibre edilen gürültüyle (s = 0,348) uyumlu. Ortalamadaki yaklaş�
 - İnce (cu) satırlar kullanılamadı: Ağ 2 girdisi phi_deg ve bu satırlarda boş.
 - Kötüleşmenin nedeni bu deneyle doğrulanmadı; yalnız gözlem olarak raporlanır. Sonuç tek veri bölünmesi ve 13 satıra dayanır.
 - Hiperparametre ayarı yapılmadı.
+
+## İnce zemin satırları için Ağ 2 girdi tasarımı (öneri, ekip karar verir)
+Durum: Ağ 2 girdisi phi_deg; ince satırlarda phi yok, cu_kpa var. 116 gerçek deneyin hepsi kumlu ve Tablo B'de cu sütunu yok: gerçek ince zemin qu verisi yok.
+
+**Seçenek A, ortak girdi sütunları (phi_deg, cu_kpa; kumda cu = 0, kilde phi = 0), tek model.** Gerçek 116 satırda cu hep 0 olacağı için cu'nun etkisi gerçek veriden öğrenilemez; ince zemin bilgisi yalnız 78 sentetik satırdan gelir. Ana modelin "yalnız 116 gerçek deneyle eğitilir" kararıyla (Karar 1) çelişir ve gerçek-sentetik karışımını ana modele sokar. Bu deneyde 13 sentetik satır bile sonucu kötüleştirdi.
+
+**Seçenek B, ayrı ince zemin modeli.** Girdiler cu_kpa, gama_kNm3, B_m, D_m, L_B; hedef ln(qu); eğitim yalnız sentetik ince satırlar (78), katlar sentetik satırın fold sütunu (Taipei saha katı). Ana model değişmez. Karşılaştırma ölçütü qu_terzaghi_ince formülüdür. Sonuç raporda "yalnız sentetik" grup olarak ayrı raporlanır.
+
+**Öneri: Seçenek B.** Ana modelin gerçek veriyle eğitilip değerlendirilmesini korur ve ince grubun zayıf etiketli olduğu raporda açık kalır.
+
+Sınırlama (B için): ince satırların qu etiketi formülden geldiği için model formülün davranışını öğrenir; gerçek ince zemin taşıma gücünü doğrulayan veri yoktur. Karar Faz 5 başında verilir.
