@@ -1,0 +1,7 @@
+ag,hedef,veri,model,alt_kume,n,tohum_sayisi,mdape_ort,mdape_std,rmse_ort,rmse_std,r2_ort,r2_std
+ag2,qu_kPa,gercek+sentetik,ridge,tumu,116,5,38.6751,0.0,750.6705,0.0,-1.0681,0.0
+ag2,qu_kPa,gercek+sentetik,ridge,B<=0.3,64,5,68.7401,0.0,139.9726,0.0,-1.2311,0.0
+ag2,qu_kPa,gercek+sentetik,ridge,B>0.3,52,5,33.3959,0.0,1110.3777,0.0,-1.9591,0.0
+ag2,qu_kPa,gercek+sentetik,random_forest,tumu,116,5,33.5643,2.22,453.6618,15.5841,0.244,0.0523
+ag2,qu_kPa,gercek+sentetik,random_forest,B<=0.3,64,5,77.855,3.7958,396.2695,22.9197,-16.9297,2.0116
+ag2,qu_kPa,gercek+sentetik,random_forest,B>0.3,52,5,15.7874,2.1151,515.2758,17.7612,0.3622,0.044
