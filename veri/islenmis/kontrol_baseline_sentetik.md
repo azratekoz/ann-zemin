@@ -1,0 +1,40 @@
+# Faz 4 Kişi 3: Ağ 2, gerçek + sentetik eğitim
+
+Betik: `kod/baseline_sentetik.py`. Çıktı: `sonuclar/baseline_ag2_sentetik.csv`.
+Karşılaştırma: `sonuclar/baseline_ag2.csv` (Kişi 1, yalnız gerçek).
+
+## Yöntem
+- Modeller: Ridge ve Random Forest (scikit-learn varsayılanları, ayar yok), hedef ln(qu).
+- Girdiler: phi_deg, gama_kNm3, B_m, D_m, L_B. Tohumlar `degerlendirme.TOHUMLAR` (5 tohum).
+- Katlar: 116 deneyin yayın bazlı katları. Değerlendirme yalnız 116 gerçek satırda.
+- Eğitime eklenen satırlar: `sentetik_temel.csv` içinde iri_ince = iri ve phi_aralik_disi = 0. Sayı: **13**.
+- Sentetik satırlar her turda eğitime eklendi (kat atlanmadı). Gerekçe: sentetik satırların `fold` değeri Taipei saha katı, 116 deneyin katı yayın katı; numaralar aynı şeyi göstermez. Sentetik satırlar Taipei'den türediği için 116 deneyle ortak satır yok, sızıntı yok.
+- Ölçekleyici her turda yalnız eğitim satırlarından (gerçek + eklenen) öğrenildi.
+
+## Sonuç (MdAPE %, R²)
+| model | alt küme | yalnız gerçek MdAPE | gerçek+sentetik MdAPE | yalnız gerçek R² | gerçek+sentetik R² |
+|---|---|---|---|---|---|
+| ridge | tümü | 25,19 | 38,68 | 0,364 | -1,068 |
+| ridge | B<=0,3 | 25,97 | 68,74 | 0,436 | -1,231 |
+| ridge | B>0,3 | 23,07 | 33,40 | 0,086 | -1,959 |
+| random_forest | tümü | 24,25 | 33,56 | 0,600 | 0,244 |
+| random_forest | B<=0,3 | 27,90 | 77,86 | 0,409 | -16,930 |
+| random_forest | B>0,3 | 15,32 | 15,79 | 0,432 | 0,362 |
+
+Sentetik satır eklemek iki modelde de sonucu iyileştirmedi, tüm alt kümelerde kötüleştirdi. En büyük kayıp B<=0,3 alt kümesinde. B>0,3 alt kümesinde Random Forest'ta fark küçük (15,32 → 15,79).
+
+## Tanı
+Sentetik etiketlerin Terzaghi ile tutarlılığı (ln(qu / Terzaghi)):
+| grup | n | ortalama | std |
+|---|---|---|---|
+| sentetik (kullanılan 13) | 13 | -0,155 | 0,383 |
+| gerçek B>0,3 | 52 | 0,087 | 0,344 |
+| gerçek B<=0,3 | 64 | 0,032 | 0,201 |
+Yayılım kalibre edilen gürültüyle (s = 0,348) uyumlu. Ortalamadaki yaklaşık 0,24'lük fark 13 satırla gürültüden ayırt edilemiyor.
+
+## Sınırlamalar
+- Yalnız 13 sentetik satır kullanılabildi: 32 iri satırın 19'u phi_aralik_disi = 1 olduğu için hariç.
+- Kullanılan 13 satırın hepsi arazi ölçeğinde (B 0,74-2,60 m); küçük ölçekli deneyleri (B<=0,3, 64 satır) temsil eden sentetik satır yok.
+- İnce (cu) satırlar kullanılamadı: Ağ 2 girdisi phi_deg ve bu satırlarda boş.
+- Kötüleşmenin nedeni bu deneyle doğrulanmadı; yalnız gözlem olarak raporlanır. Sonuç tek veri bölünmesi ve 13 satıra dayanır.
+- Hiperparametre ayarı yapılmadı.
