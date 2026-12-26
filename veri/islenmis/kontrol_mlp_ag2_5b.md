@@ -6,4 +6,4 @@ Girdiler ve ln(qu) iç eğitim satırlarından ölçeklendi; kayıplar ölçekli
 Özet değerler kat ve tohumlar üzerinden medyandır. Epoch: 500. Gradyan kırpma uygulanmadı.
 
 Ortam: Python 3.13.18, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2, Linux-6.6.159+-x86_64-with-glibc2.39.
-Toplam süre: 259 s.
+Toplam süre: 298 s.
