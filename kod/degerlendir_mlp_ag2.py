@@ -13,6 +13,13 @@ Not: MLP dış eğitimin yaklaşık %80'iyle eğitilir (%20 erken durdurma için
 ayrılır), baseline'lar tamamıyla.
 Baseline'lar aynı ortamda yeniden hesaplanır (baseline_ag2.csv değiştirilmez).
 
+İkinci tur (--donusum): ilk tur görüldükten SONRA, sonuçtan bağımsız raporlanmak
+üzere önceden sabitlenen tek deneme. Girdiler [phi, gama, ln B, D/B, L/B];
+başka hiçbir ayar değişmez. Aynı girdilerle Ridge, RF ve GB de koşulur
+(karşılaştırma adil olsun), satır adları "_don" ile biter. Dosya adlarına
+"_tur2" eklenir.
+Çalıştırma: python kod/degerlendir_mlp_ag2.py --donusum
+
 Çıktı: sonuclar/mlp_ag2.csv, mlp_ag2_kat.csv, mlp_ag2_tahmin.csv,
        mlp_ag2_dagilim.png, veri/islenmis/kontrol_mlp_ag2.md
 """
@@ -38,8 +45,15 @@ from mlp_numpy import MLP  # noqa: E402
 KOK = Path(__file__).resolve().parent.parent
 HIZLI = "--hizli" in sys.argv
 KOK_CIKTI = Path("/tmp/mlp_hizli") if HIZLI else KOK
+DONUSUM = "--donusum" in sys.argv
+EK = "_tur2" if DONUSUM else ""
 EPOCH, SABIR = (20, 5) if HIZLI else (500, 50)
 MIMARILER = {"tanh 8-8": [5, 8, 8, 1], "tanh 32-32": [5, 32, 32, 1]}
+
+
+def donustur(df):
+    """[phi, gama, ln B, D/B, L/B]: satır bazında, veriden öğrenilen bir şey yok."""
+    return np.column_stack([df.phi_deg, df.gama_kNm3, np.log(df.B_m), df.D_m / df.B_m, df.L_B])
 
 
 def main():
@@ -48,6 +62,9 @@ def main():
     df = pd.read_csv(KOK / "veri" / "islenmis" / "asama2_sig_temel.csv")
     X, qu = df[GIRDILER].to_numpy(float), df["qu_kPa"].to_numpy(float)
     y = np.log(qu)
+    X_ham = X
+    if DONUSUM:
+        X = donustur(df)
 
     tahmin = {m: np.full((len(TOHUMLAR), len(y)), np.nan) for m in MIMARILER}
     ic = []
@@ -81,13 +98,18 @@ def main():
     for ad, uret in MODELLER.items():
         tahminler[ad] = [np.exp(capraz_tahmin(lambda: uret(t), df[GIRDILER], y, df["fold"]))
                          for t in TOHUMLAR]
+    if DONUSUM:  # aynı girdilerle makine öğrenmesi baseline'ları
+        for ad, uret in MODELLER.items():
+            tahminler[ad + "_don"] = [np.exp(capraz_tahmin(lambda: uret(t), X, y, df["fold"]))
+                                      for t in TOHUMLAR]
+        assert X.shape == X_ham.shape
     tahminler["mlp"] = list(mlp)
     tahminler["mlp_tanh_8_8"] = list(tahmin["tanh 8-8"])
 
     satirlar = []
     for ad, t in tahminler.items():
         satirlar += sonuc_satirlari("ag2", "qu_kPa", "gercek", ad, qu, t, B=df.B_m)
-    tablo = kaydet(satirlar, KOK_CIKTI / "sonuclar" / "mlp_ag2.csv")
+    tablo = kaydet(satirlar, KOK_CIKTI / "sonuclar" / f"mlp_ag2{EK}.csv")
 
     # kat başına hata (ortalama tohum) ve seçim
     katlar = []
@@ -98,12 +120,12 @@ def main():
                            "secilen": secim[kat] if ad == "mlp" else "",
                            "mdape": m.mdape, "rmse": m.rmse, "mae": m.mae})
     katlar = pd.DataFrame(katlar)
-    katlar.round(3).to_csv(KOK_CIKTI / "sonuclar" / "mlp_ag2_kat.csv", index=False)
+    katlar.round(3).to_csv(KOK_CIKTI / "sonuclar" / f"mlp_ag2_kat{EK}.csv", index=False)
 
     satir = df[["id", "kaynak_yayin", "fold", "B_m", "qu_kPa"]].copy()
     for s, tohum in enumerate(TOHUMLAR):
         satir[f"mlp_{tohum}"] = mlp[s]
-    satir.round(3).to_csv(KOK_CIKTI / "sonuclar" / "mlp_ag2_tahmin.csv", index=False)
+    satir.round(3).to_csv(KOK_CIKTI / "sonuclar" / f"mlp_ag2_tahmin{EK}.csv", index=False)
 
     fig, eksenler = plt.subplots(1, 3, figsize=(13, 4.5), sharex=True, sharey=True)
     for eksen, (ad, baslik) in zip(eksenler, (("terzaghi", "Terzaghi"),
@@ -115,14 +137,16 @@ def main():
         eksen.set(xscale="log", yscale="log", title=baslik, xlabel="ölçülen qu (kPa)")
     eksenler[0].set_ylabel("tahmin qu (kPa), tohum 42")
     fig.tight_layout()
-    fig.savefig(KOK_CIKTI / "sonuclar" / "mlp_ag2_dagilim.png", dpi=150)
+    fig.savefig(KOK_CIKTI / "sonuclar" / f"mlp_ag2_dagilim{EK}.png", dpi=150)
     plt.close(fig)
 
-    (KOK_CIKTI / "veri" / "islenmis" / "kontrol_mlp_ag2.md").write_text(f"""# Kontrol notu: Ağ 2 MLP, dış test sonucu
+    (KOK_CIKTI / "veri" / "islenmis" / f"kontrol_mlp_ag2{EK}.md").write_text(f"""# Kontrol notu: Ağ 2 MLP, dış test sonucu
 
 Betik: `kod/degerlendir_mlp_ag2.py`. Ayarlar koşudan önce kilitlendi: Adam, η = 0,01, batch 16,
 en çok {EPOCH} epoch, erken durdurma sabır {SABIR}, tanh + Xavier. Tohumlar 42-46, yayın bazlı katlar.
 `mlp`: mimari her dış katta yalnız o katın iç doğrulamasıyla seçildi: {secim}.
+Girdiler: {"phi, gama, ln B, D/B, L/B (ikinci tur, ilk tur görüldükten sonra)" if DONUSUM else "phi, gama, B, D, L/B (ilk tur)"}.
+Medyan iç doğrulama kaybı (seçilen mimariler): {np.median([medyan[k][a] for k, a in secim.items()]):.3f}.
 `mlp_tanh_8_8`: sabit 8-8. Medyan en iyi epoch: {ic.en_iyi_epoch.median():.0f}.
 
 Sınırlılıklar: optimizer, η ve aday mimariler tüm katların iç doğrulama sonuçlarıyla seçildi; bir
@@ -134,6 +158,7 @@ scikit-learn {sklearn.__version__}, matplotlib {matplotlib.__version__}, {platfo
 """, encoding="utf-8")
 
     print("Seçilen mimari:", secim)
+    print("Kat başına iç doğrulama:", {k: round(float(medyan[k][a]), 3) for k, a in secim.items()})
     print(tablo[["model", "alt_kume", "n", "mdape_ort", "mdape_std", "rmse_ort", "r2_ort", "mae_ort"]]
           .to_string(index=False))
     print(f"\nBitti: {KOK_CIKTI}")
