@@ -36,4 +36,6 @@ Betik: `kod/baseline_ag2.py`. Girdi: `veri/islenmis/asama2_sig_temel.csv` (116 g
 
 ## Tekrarlanabilirlik
 
-`python kod/baseline_ag2.py` iki kez çalıştırıldı, CSV'nin MD5'i iki seferde aynı (numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1).
+`python kod/baseline_ag2.py` iki kez çalıştırıldı, CSV'nin MD5'i iki seferde aynı (Python 3.13, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1).
+
+Platform: Linux, x86_64 işlemci, yalnız CPU. Repodaki `sonuclar/baseline_ag2.csv` Google Colab'da üretildi; iki kez çalıştırma kontrolü ayrı bir Linux x86_64 ortamında yapıldı ve aynı CSV elde edildi. Mac veya Windows'ta denenmedi.
