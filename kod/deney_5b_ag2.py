@@ -136,9 +136,9 @@ def main():
         satirlar.append(s)
         kayiplar.append(t)
 
-    # 1) dört optimizer, üç öğrenme oranı
+    # 1) dört optimizer, dört öğrenme oranı (1e-1 aralık testi sonrası eklendi)
     for opt in OPTIMIZERLAR:
-        for eta in (1e-4, 1e-3, 1e-2):
+        for eta in (1e-4, 1e-3, 1e-2, 1e-1):
             ekle("optimizer", f"{opt} eta={eta:g}", opt, eta,
                  batch=None if opt == "gd" else 16)
     # 2) aralık testi: η her epoch'ta üstel artar
