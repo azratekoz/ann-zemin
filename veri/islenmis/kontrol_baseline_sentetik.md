@@ -49,3 +49,12 @@ Durum: Ağ 2 girdisi phi_deg; ince satırlarda phi yok, cu_kpa var. 116 gerçek 
 **Öneri: Seçenek B.** Ana modelin gerçek veriyle eğitilip değerlendirilmesini korur ve ince grubun zayıf etiketli olduğu raporda açık kalır.
 
 Sınırlama (B için): ince satırların qu etiketi formülden geldiği için model formülün davranışını öğrenir; gerçek ince zemin taşıma gücünü doğrulayan veri yoktur. Karar Faz 5 başında verilir.
+
+## Ortam
+Sonuçlar yerel bilgisayarda (Colab kullanılmadı) üretildi.
+- Python 3.13.9
+- numpy 2.5.5
+- pandas 3.1.1
+- scikit-learn 1.9.1
+- Platform: macOS 27.2.1, arm64 (Apple silicon)
+- Tohumlar: `degerlendirme.TOHUMLAR`; çalıştırma: `python kod/baseline_sentetik.py`, `python kod/grafik_baseline_ag2.py`
