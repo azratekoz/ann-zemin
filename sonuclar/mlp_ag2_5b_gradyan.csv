@@ -1,0 +1,23 @@
+ag,katman,ort_mutlak_grad
+sigmoid + Xavier,1,4.468e-08
+sigmoid + Xavier,2,1.231e-07
+sigmoid + Xavier,3,5.083e-07
+sigmoid + Xavier,4,1.886e-06
+sigmoid + Xavier,5,8.61e-06
+sigmoid + Xavier,6,3.001e-05
+sigmoid + Xavier,7,0.0001506
+sigmoid + Xavier,8,0.0007316
+sigmoid + Xavier,9,0.003862
+sigmoid + Xavier,10,0.01306
+sigmoid + Xavier,11,0.198
+ReLU + He,1,0.06888
+ReLU + He,2,0.03603
+ReLU + He,3,0.03496
+ReLU + He,4,0.05009
+ReLU + He,5,0.03405
+ReLU + He,6,0.04436
+ReLU + He,7,0.03395
+ReLU + He,8,0.04244
+ReLU + He,9,0.02924
+ReLU + He,10,0.01814
+ReLU + He,11,0.2246
