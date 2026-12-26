@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from degerlendirme import alt_kumeler, capraz_tahmin, kat_ayir, metrikler, sonuc_satirlari  # noqa: E402
+from degerlendirme import (alt_kumeler, capraz_tahmin, ic_dogrulama_ayir, kat_ayir,  # noqa: E402
+                           metrikler, sonuc_satirlari)
 from formuller import FORMULLER  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
@@ -16,6 +17,7 @@ def test_elle_hesap():
     m = metrikler([100, 200, 400], [110, 180, 400])
     assert np.isclose(m["mdape"], 10.0)
     assert np.isclose(m["rmse"], np.sqrt(500 / 3))
+    assert np.isclose(m["mae"], 10.0)
     assert np.isclose(m["r2"], 1 - 500 / np.sum((np.array([100, 200, 400]) - 700 / 3) ** 2))
 
 
@@ -56,6 +58,20 @@ def test_sizinti_yok():
 def test_sonuc_satirlari():
     s = sonuc_satirlari("ag1", "cu_kpa", "gercek", "deneme", [0, 1, 2], [[0, 1, 2]], mdape=False)
     assert len(s) == 1 and s[0]["rmse_ort"] == 0 and np.isnan(s[0]["mdape_ort"])
+
+
+def test_ic_dogrulama():
+    """Ağ 1 ve Ağ 2: grup bölünmez, dış test satırı girmez, sonuç tekrarlanır."""
+    for dosya, sutun in (("asama2_sig_temel", "kaynak_yayin"), ("asama1_etiketli", "saha")):
+        df = pd.read_csv(KOK / "veri" / "islenmis" / f"{dosya}.csv")
+        for _, egitim, test in kat_ayir(df.fold):
+            for tohum in range(42, 47):
+                eg, dog = ic_dogrulama_ayir(df[sutun], egitim, tohum)
+                assert len(eg) and len(dog)
+                assert sorted([*eg, *dog]) == sorted(egitim)
+                assert not set(dog) & set(test)
+                assert not set(df[sutun].iloc[eg]) & set(df[sutun].iloc[dog])
+                assert np.array_equal(dog, ic_dogrulama_ayir(df[sutun], egitim, tohum)[1])
 
 
 if __name__ == "__main__":
