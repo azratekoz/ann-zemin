@@ -176,7 +176,7 @@ def main():
         med = t.groupby("eta")["egitim"].median()
         eksen.plot(med.index, med.replace(np.inf, np.nan), label=opt)
     eksen.set(xscale="log", yscale="log", xlabel="öğrenme oranı", ylabel="eğitim kaybı",
-              title="Aralık testi", ylim=(None, 10))
+              title="Aralık testi", ylim=(5e-3, 10))
     eksen.legend()
     fig.tight_layout()
     fig.savefig(KOK_CIKTI / "sonuclar" / "mlp_ag2_5b_aralik.png", dpi=150)
