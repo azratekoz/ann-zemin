@@ -1,0 +1,17 @@
+gorev,model,alt_kume,gercek,tahmin_iri,tahmin_ince
+zemin_saha,cogunluk,tumu,iri,0.0,153.0
+zemin_saha,cogunluk,tumu,ince,0.0,417.0
+zemin_saha,lojistik,tumu,iri,122.0,31.0
+zemin_saha,lojistik,tumu,ince,64.0,353.0
+zemin_saha,random_forest,tumu,iri,118.0,35.0
+zemin_saha,random_forest,tumu,ince,60.6,356.4
+zemin_saha,mlp,tumu,iri,124.2,28.8
+zemin_saha,mlp,tumu,ince,67.4,349.6
+zemin_saha_pi,cogunluk,tumu,iri,0.0,153.0
+zemin_saha_pi,cogunluk,tumu,ince,0.0,417.0
+zemin_saha_pi,lojistik,tumu,iri,146.0,7.0
+zemin_saha_pi,lojistik,tumu,ince,36.0,381.0
+zemin_saha_pi,random_forest,tumu,iri,139.2,13.8
+zemin_saha_pi,random_forest,tumu,ince,24.0,393.0
+zemin_saha_pi,mlp,tumu,iri,144.4,8.6
+zemin_saha_pi,mlp,tumu,ince,37.8,379.2
