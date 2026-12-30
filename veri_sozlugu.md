@@ -1,6 +1,6 @@
 # Veri Sözlüğü (Faz 3 ön hazırlığı)
 
-> Durum: Faz 2. Veri işlendi ve `veri/dogrula.py` ile şemaya karşı denetlendi (bkz. `veri/islenmis/kontrol_sema.md`). Faz 3'te eklenen tablolar, sütunlar ve kararlar en alttaki "Faz 3 ortak şema ekleri" bölümündedir. Bu dosyada çelişki olursa "Faz 2 ortak şema" ve "Faz 3 ortak şema ekleri" bölümleri geçerlidir.
+> Durum: Faz 5 (2026-12-30). Faz 2'de veri işlendi ve `veri/dogrula.py` ile şemaya karşı denetlendi (bkz. `veri/islenmis/kontrol_sema.md`). Faz 3'te eklenen tablolar, sütunlar ve kararlar en alttaki "Faz 3 ortak şema ekleri" bölümündedir. Bu dosyada çelişki olursa "Faz 2 ortak şema" ve "Faz 3 ortak şema ekleri" bölümleri geçerlidir.
 > Kural: Eksik değerler `NaN`. Birimler: m, kPa, kN/m³, derece.
 
 ## 1. Kaynaklar
@@ -74,11 +74,42 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 |---|---|---|
 | 1 | Hedef `qu` mu `qa` mı | KARAR VERİLDİ (yol haritası): hedef `qu` (kPa). `qa = qu/3` sonradan hesaplanır |
 | 2 | İki ana veri setini (SPT'li Taipei ve etiketli sığ temel tablosu) bağlama yöntemi | KARAR VERİLDİ (Azra'nın 2026-12-20 Faz 2 raporu): iki aşamalı mimari. SPT'den φ için Hatanaka–Uchida (yalnız iri zeminlerde), cu için Stroud (yalnız ince zeminlerde, katsayıları ilgili kişi kaynaktan doğrular). `qu` etiketi karar 7'deki formülle üretilir |
-| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | KARAR BEKLİYOR |
+| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | **KARAR VERİLDİ (ekip, 2026-12-30):** qa ≥ 100 kPa yeterli; 50–100 kPa radye; < 50 kPa kazıklı (ön öneri). Ayrıntı: aşağıda "Karar 3: temel tipi kuralı". |
 | 4 | Sentetik veri kullanılacak mı | KARAR VERİLDİ (Azra'nın raporu): evet, demo için. Yalnız eğitimde, `sentetik=1` ve üretim yöntemi bayrağıyla, önce böl sonra üret, test setine ve doğrulamaya asla girmez, ablasyon yapılır |
 | 5 | Bölme stratejisi | KARAR VERİLDİ ve uygulandı: Taipei'de saha bazlı 5 kat, 116 deneyde yayına göre `GroupKFold` (Gandhi 2003 50 satırla tek başına bir kat), Ankara `test_mi=1`, `fold` boş |
 | 6 | Kapsam: kumlu zeminde sığ temel mi, kazık dahil mi | KARAR VERİLDİ (Azra'nın raporu): ana `qu` modeli sığ temel. Zenodo kazık verisi yalnız yan deney, ana modele girmez. Kore DB kapsam dışı (gelecek çalışma) |
 | 7 | qu etiketi için formül (116 deneyde Terzaghi, Meyerhof ve Vesić karşılaştırması) | **KARAR VERİLDİ (Faz 2, kural gereği): Terzaghi.** Ortanca mutlak yüzde hata: Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83 (ortanca oran 0,98 / 0,91 / 1,10). Fark 2 puan eşiğinin üstünde. Şekil/derinlik faktörü yok (makale Tablo 3); şekil faktörlü sürümde de aynı (%16,85). Kaynak: Sci. Rep. 15:40402 Tablo 3, Terzaghi 1943, Meyerhof 1963, Vesić 1973. Kod: `kod/formuller.py`, `kod/formul_hata.py`. Sonuçlar: `sonuclar/formul_hata_116.csv`. Ayrıntı ve rapora notlar: `veri/islenmis/kontrol_sig_temel.md`. Ekipten itiraz gelirse yeniden çalıştırılır. |
+
+## Karar 3: temel tipi kuralı
+
+`qa = qu / 3` (kPa). Sınıflar sırayla uygulanır:
+
+| Koşul | Sınıf |
+|---|---|
+| qa ≥ 100 | yeterli (yüzeysel temel) |
+| 50 ≤ qa < 100 | radye |
+| qa < 50 | kazıklı (ön öneri, ayrıntılı inceleme gerekir) |
+
+- Yeraltı suyu temel tabanının üstündeyse (`yasu_derinligi_m` < `D_m`) sınıf en az radye olur.
+- Derinlik için ayrı eşik yoktur; etkisi qu'nun içindedir.
+
+**Varsayım ve dayanak**
+- Bina 4 katlı, kat yükü 12,5 kPa, toplam yaklaşık 50 kPa ([Structville](https://structville.com/design-of-buoyancy-raft-foundations)).
+- Tekil temeller yapı alanının %50'sini geçerse radye kullanılır ([KSU CE 483](https://faculty.ksu.edu.sa/sites/default/files/6.%20CE%20483%20Mat%20Foundation%20First%201447%20Ch%2010.pdf)); 50 / 0,5 = 100 kPa. 4 kata kadar yüzeysel temel için 100 kPa: [The Constructor](https://theconstructor.org/geotechnical/foundation-selection-criteria/6971/).
+- **50 kPa sınırı kaynaktan alınmadı, ekibin çıkarımıdır:** bu değerin altında radye de 50 kPa yükü taşıyamaz.
+
+**Sınırlılıklar**
+- Etiket qu'dan kuralla türetilir; bu başlığı öğrenen model kuralı geri öğrenir, bağımsız bir başarı sayılmaz.
+- 116 deneydeki dağılım eşiklerin kanıtı değildir ve iki ölçek ayrı okunur:
+
+| Alt küme | yeterli | radye | kazıklı |
+|---|---|---|---|
+| tümü (116) | 44 | 36 | 36 |
+| B ≤ 0,3 m (64) | 8 | 27 | 29 |
+| B > 0,3 m (52) | 36 | 9 | 7 |
+
+  Kumda qu temel genişliğiyle büyür; küçük model temellerdeki düşük qa zeminin zayıflığından çok temelin küçüklüğünü gösterir.
+- Yeraltı suyu kuralı neredeyse hiç devreye girmez: sentetik 110 satırın 3'ünde girer; Ankara'da su 5 m'de olduğundan 5 m'den sığ temellerde hiç girmez.
 
 ## 5. Sabit kurallar
 
@@ -178,7 +209,7 @@ Doğrulama: `python veri/dogrula.py DOSYA.csv` (tablo sütunlardan tanınır). S
 
 #### Faz 4 ve 5'e devredilenler
 - Taipei N1/N2/N3 anlamı.
-- Karar 3 temel tipi eşikleri.
+- Karar 3 temel tipi eşikleri (2026-12-30'da karara bağlandı, yukarıda).
 - Zenodo birimleri.
 - Stroud f1 orijinal grafiği.
 - φ için Taipei'de ölçüm yok.
