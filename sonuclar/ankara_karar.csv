@@ -1,0 +1,7 @@
+sondaj,B_m,n,zayif_derinlik_m,uscs,qu_kPa,qa_kPa,tip,ayni_tipi_veren_tohum
+SK-1,0.5,3,1.5,CI,644.2,214.7,yeterli,5
+SK-2,0.5,3,5.5,GC,311.2,103.7,yeterli,3
+SK-1,1.0,3,1.5,CI,644.2,214.7,yeterli,5
+SK-2,1.0,3,5.5,GC,406.9,135.6,yeterli,5
+SK-1,2.0,3,1.5,CI,644.2,214.7,yeterli,5
+SK-2,2.0,3,5.5,GC,598.2,199.4,yeterli,5
