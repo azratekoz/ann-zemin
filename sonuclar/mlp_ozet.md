@@ -171,6 +171,7 @@ Ham girdili baseline'lar Tur 1 ile aynı olduğu için tekrar yazılmadı; Terza
 
 - **Test φ'sine ±1,5° gürültü** (`mlp_ag2_phi_gurultu*.csv`, Tur 1, tümü, MdAPE %): Terzaghi 16,39 → 23,95, MLP 34,17 → 39,24, Ridge 25,19 → 30,67, RF 24,25 → 31,04. Modeller temiz φ ile eğitildi, gürültü yalnız test satırlarında. Hiçbir model Terzaghi'yi geçmedi.
 - **Gerçek ve gerçek + sentetik** (`mlp_ag2_sentetik*.csv`) ve **doğrudan ve formül + artık** (`mlp_ag2_artik*.csv`): sonuçlar ve yorum ilgili kontrol notlarında (`kontrol_mlp_ag2_sentetik*.md`, `kontrol_mlp_ag2_artik*.md`).
+- **Uçtan uca zincir, SPT → φ → qu** (`zincir_*.csv`, `zincir.png`, `kontrol_zincir.md`): doğruluk ölçülmedi, ölçülmüş qu yok. 32 Taipei satırının 24'ü Ağ 2'nin eğitim aralığı dışında. Aralık içindeki 8 satırda zincir Terzaghi'den ortanca %36,1 ayrılıyor.
 - **Öğrenme eğrisi tanısı** (iki ağ, aynı kurallar): `sonuclar/mlp_tani.csv`, `veri/islenmis/kontrol_mlp_tani.md`.
 
 ### Sınırlılıklar

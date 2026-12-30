@@ -1,0 +1,13 @@
+karsilastirma,grup,n,ortanca_mutlak_fark_yuzde,std,ortanca_oran
+zincir / Terzaghi (ikisi de Ağ 1 φ'si),tümü,32,78.138,58.757,1.548
+zincir / Terzaghi (ikisi de Ağ 1 φ'si),aralık içi,8,36.088,16.617,1.019
+zincir / Terzaghi (ikisi de Ağ 1 φ'si),aralık dışı,24,91.239,69.333,1.686
+Ağ 2 / Terzaghi (ikisi de etiket φ'si),tümü,32,71.873,47.627,1.483
+Ağ 2 / Terzaghi (ikisi de etiket φ'si),aralık içi,8,35.124,14.313,0.864
+Ağ 2 / Terzaghi (ikisi de etiket φ'si),aralık dışı,24,86.038,62.032,1.659
+"zincir / Ağ 2 (etiket φ'si), Ağ 1 hatasının etkisi",tümü,32,6.306,4.941,1.004
+"zincir / Ağ 2 (etiket φ'si), Ağ 1 hatasının etkisi",aralık içi,8,11.165,9.186,0.963
+"zincir / Ağ 2 (etiket φ'si), Ağ 1 hatasının etkisi",aralık dışı,24,5.809,4.865,1.018
+Terzaghi (Ağ 1 φ'si) / Terzaghi (etiket φ'si),tümü,32,18.636,3.004,1.005
+Terzaghi (Ağ 1 φ'si) / Terzaghi (etiket φ'si),aralık içi,8,29.554,3.112,0.826
+Terzaghi (Ağ 1 φ'si) / Terzaghi (etiket φ'si),aralık dışı,24,15.617,3.208,1.038
