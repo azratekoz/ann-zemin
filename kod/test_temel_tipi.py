@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from temel_tipi import VERI_YETERSIZ, bina_karari, bina_yuku, temel_tipi  # noqa: E402
+from temel_tipi import (VERI_YETERSIZ, bina_karari, bina_yuku, temel_derinlikleri, temel_tipi,  # noqa: E402
+                        yuk_araligi)
 
 
 def test_dort_kat_eski_esikler():
@@ -49,6 +50,35 @@ def test_veri_yetersiz():
     assert bina_karari([1.5, 3.0], [200, 200], D=4, yasu=5) == (VERI_YETERSIZ, None, None)
     assert bina_karari([1.0], [200], D=0.5, yasu=5, dolgu=1.5)[0] == VERI_YETERSIZ
     assert bina_karari([2.0], [np.nan], D=0.5, yasu=5)[0] == VERI_YETERSIZ
+
+
+def hata_verir(f, *a, **k):
+    try:
+        f(*a, **k)
+    except ValueError:
+        return True
+    return False
+
+
+def test_yuk_araligi():
+    assert yuk_araligi(kat=10, tur="konut") == (125.0, 150.0, "kat")
+    assert yuk_araligi(kat=10, tur="avm") == (125.0, 200.0, "kat")
+    assert yuk_araligi(kat=10) == (125.0, 200.0, "kat")  # tür bilinmiyor: en geniş aralık
+    assert yuk_araligi(rapor_kpa=332, kat=22, tur="konut") == (332.0, 332.0, "rapor")
+    alt, ust, kaynak = yuk_araligi(rapor_t_m2=10)
+    assert abs(alt - 98.1) < 1e-9 and alt == ust and kaynak == "rapor"
+    assert yuk_araligi() == (None, None, "eksik")  # 4 kat varsayılmaz
+    for kotu in ({"kat": 0}, {"kat": float("nan")}, {"rapor_kpa": -1}, {"kat": 5, "tur": "okul"}):
+        assert hata_verir(yuk_araligi, **kotu), kotu
+
+
+def test_temel_derinlikleri():
+    assert temel_derinlikleri(1) == ([1.0], [])
+    D, uyari = temel_derinlikleri(1, bodrum=True)
+    assert D == [1.0, 3.0] and len(uyari) == 1 and "1 m" in uyari[0]
+    assert temel_derinlikleri(3, bodrum=True) == ([3.0], [])
+    assert temel_derinlikleri(6, bodrum=True) == ([6.0], [])
+    assert hata_verir(temel_derinlikleri, -1) and hata_verir(temel_derinlikleri, float("nan"))
 
 
 if __name__ == "__main__":

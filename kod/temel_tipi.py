@@ -9,6 +9,12 @@ KAT_YUKU = 12.5              # kPa / kat (bodrumlar dahil)
 VARSAYILAN_KAT = 4
 PENCERE = 6.0                # temel tabanından aşağı bakılan derinlik (m)
 
+# Aşama 1: kat başına yük tek sayı değil, aralık (alt, üst; kPa / kat).
+# avm üst sınırı: gerçek bir AVM'nin üç statik raporu (katlar eşit sayılınca 14,9-20,4).
+# konut üst sınırının KAYNAĞI YOK, öneridir; hocaya sorulacak.
+KAT_YUKU_ARALIGI = {"konut": (12.5, 15.0), "avm": (12.5, 20.0)}
+BODRUM_D = 3.0               # bodrumlu binada denenen en küçük temel derinliği (m)
+
 
 def bina_yuku(rapor_kpa=None, rapor_t_m2=None, kat=None):
     """Bina taban basıncı q (kPa) ve kaynağı. Öncelik: rapordaki yük, kat sayısı, 4 kat varsayımı.
@@ -26,6 +32,41 @@ def bina_yuku(rapor_kpa=None, rapor_t_m2=None, kat=None):
     if not q > 0:
         raise ValueError("bina yükü q pozitif olmalı")
     return q, kaynak
+
+
+def yuk_araligi(rapor_kpa=None, rapor_t_m2=None, kat=None, tur=None):
+    """Bina yükünün alt ve üst değeri (kPa) ve kaynağı: (alt, ust, kaynak).
+
+    Raporda yük yazıyorsa alt = ust = o değer. Yoksa kat sayısı x KAT_YUKU_ARALIGI[tur].
+    tur bilinmiyorsa (None) en geniş aralık alınır. Yük de kat da yoksa (None, None, "eksik"):
+    bu durumda 4 kat VARSAYILMAZ, karar "Kesin öneri yok" olur.
+    """
+    if tur is not None and tur not in KAT_YUKU_ARALIGI:
+        raise ValueError(f"bilinmeyen bina türü: {tur}")
+    if rapor_kpa is not None or rapor_t_m2 is not None:
+        q, kaynak = bina_yuku(rapor_kpa, rapor_t_m2)
+        return q, q, kaynak
+    if kat is None:
+        return None, None, "eksik"
+    if not kat > 0:
+        raise ValueError("kat sayısı pozitif olmalı")
+    aralik = KAT_YUKU_ARALIGI.values() if tur is None else [KAT_YUKU_ARALIGI[tur]]
+    return float(kat) * min(a for a, _ in aralik), float(kat) * max(u for _, u in aralik), "kat"
+
+
+def temel_derinlikleri(D, bodrum=False):
+    """Denenecek temel derinlikleri ve uyarılar: ([D, ...], [uyarı, ...]).
+
+    Bodrum varken D < 3 m gerçekçi değildir: D değiştirilmez, 3 m ile ikinci bir hesap eklenir.
+    """
+    if not D >= 0:
+        raise ValueError("temel derinliği negatif olamaz")
+    D = float(D)
+    if bodrum and D < BODRUM_D:
+        yazi = f"{D:g}".replace(".", ",")
+        return [D, BODRUM_D], [f"Bina bodrumlu, ama temel derinliği {yazi} m görünüyor. "
+                               f"Hesap {BODRUM_D:g} m ile de yapıldı."]
+    return [D], []
 
 
 def bina_karari(z, qa, D, yasu, q=VARSAYILAN_KAT * KAT_YUKU, dolgu=0.0):
