@@ -38,3 +38,4 @@ Metrik için az; tek tek. İki numune GC (killi çakıl). UU deneyinde phi de bu
 | ankara_SK-2_07 | GC     |     9 | 21.5 | 19.3 |         39.2 |                         57   |                         82.3 |     47.8 |              57.6 |
 
 
+**Özet (ekip, 2027-01-02):** Ankara'daki 4 ölçümün dördünde de ağın hatası en iyi formülünkinden büyük; İngiltere'de bütün yöntemler dayanımı fazla tahmin ediyor. Rapor için: "Ağ formülle aynı düzeyde, Random Forest biraz daha iyi, gerçek dış verilerde hiçbiri formülü net geçemiyor."

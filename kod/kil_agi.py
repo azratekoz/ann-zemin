@@ -17,8 +17,9 @@ Yöntem
 - Karşılaştırma: Stroud formülü (eğitim gerektirmez), makalenin yayımlanmış doğrusal formülü
   (DİKKAT: makale bu veriyle uydurdu, testte iyimserdir), her katta yeniden uydurulan doğrusal regresyon,
   Random Forest. Ayrıca sert kil alt kümesi (N60 > 21) ayrıca raporlanır: Ağ 1'in görmediği bölge.
-- Karar: ağ, her iki formülden (Stroud ve yeniden uydurulan doğrusal) RMSE'de daha iyi değilse
-  "ağ formülü geçemedi" yazılır ve sayfada formül kullanılır.
+- Karar (ekip, 2027-01-02): ağın RMSE'si en iyi formülden (Stroud veya yeniden uydurulan doğrusal)
+  tohumlar arası std'nin 2 katından fazla küçükse "ağ formülü net geçti" (gecti = True); fark bundan
+  küçükse "aynı düzeyde"; ağ daha kötüyse "geçemedi". Dış veride ayrıca kil_dis_test.py'ye bakılır.
 
 Çıktılar: sonuclar/kil_agi_karsilastirma.csv, sonuclar/kil_agi_ozet.md,
           sonuclar/kil_agi_agirlik.json (kazanan ağ tüm veriyle yeniden eğitilir; sayfa için).
@@ -141,12 +142,7 @@ def main(hizli=False):
     SONUC.mkdir(exist_ok=True)
     tablo.round(3).to_csv(SONUC / "kil_agi_karsilastirma.csv", index=False)
 
-    tum = tablo[tablo.alt_kume == "tümü"].set_index(["model", "girdi"])
-    mlp = tum.loc["MLP"].rmse_ort.idxmin()
-    formul = min(tum.loc[("Stroud (formül)", "N60+PI"), "rmse_ort"],
-                 tum.loc[("Doğrusal (yeniden uydurulan)", "N60"), "rmse_ort"])
-    gecti = tum.loc[("MLP", mlp), "rmse_ort"] < formul
-
+    mlp, gecti, hukum = hukum_ver(tablo)
     # Kazanan girdi setiyle ağ tüm veride yeniden eğitilir (sayfa için); 5 tohum, ortalama alınır
     agirlik = []
     X = df[GIRDILER[mlp]].to_numpy(float)
@@ -157,6 +153,39 @@ def main(hizli=False):
                "aralik": {c: [float(df[c].min()), float(df[c].max())] for c in GIRDILER[mlp]},
                "tohumlar": agirlik}, open(SONUC / "kil_agi_agirlik.json", "w"))
 
+    (SONUC / "kil_agi_ozet.md").write_text(ozet_md(tablo, hukum, hizli))
+    print(ozet_md(tablo, hukum, hizli))
+
+
+def hukum_ver(tablo):
+    """(en iyi ağın girdi seti, gecti, yazı). Yalnız 'tümü' satırlarına bakılır."""
+    tum = tablo[tablo.alt_kume == "tümü"].set_index(["model", "girdi"])
+    mlp = tum.loc["MLP"].rmse_ort.idxmin()
+    ag, ag_std = tum.loc[("MLP", mlp), ["rmse_ort", "rmse_std"]]
+    formul = min(tum.loc[("Stroud (formül)", "N60+PI"), "rmse_ort"],
+                 tum.loc[("Doğrusal (yeniden uydurulan)", "N60"), "rmse_ort"])
+    rf = tum.loc["Random Forest"].rmse_ort.min()
+    gecti = bool(ag + 2 * ag_std < formul)
+    if gecti:
+        h = "Ağ formülü net geçti."
+    elif ag < formul:
+        h = (f"Ağ formülle aynı düzeyde: fark {formul - ag:.1f} kPa, ağın kendi sonucu eğitimden eğitime "
+             f"±{ag_std:.1f} kPa oynuyor.")
+    else:
+        h = "**Ağ formülü geçemedi.**"
+    ikinci = [m for m in GIRDILER if m != mlp]
+    ek = ""
+    for g in ikinci:
+        v = tum.loc[("MLP", g), "rmse_ort"]
+        if v >= formul:
+            ek += f" Yalnız {g} ile ağ formülden kötü ({v:.1f} kPa); çoğu raporda su içeriği yok."
+    yazi = (f"**Sonuç:** en iyi ağ ({mlp}) RMSE {ag:.1f} ± {ag_std:.1f} kPa; en iyi formül {formul:.1f} kPa; "
+            f"Random Forest {rf:.1f} kPa. {h}{ek} Ağ, sayfada \"formülden daha iyi\" diye sunulmaz; "
+            "dış veri için `kil_dis_test.md`.")
+    return mlp, gecti, yazi
+
+
+def ozet_md(tablo, hukum, hizli=False):
     kisa = tablo.copy()
     for k in ("r2", "rmse", "mdape"):
         kisa[k] = [f"{a:.2f} ± {b:.2f}" if k == "r2" else f"{a:.1f} ± {b:.1f}"
@@ -165,17 +194,31 @@ def main(hizli=False):
           "5 katlı çapraz doğrulama, kat dışı tahminler. RMSE ve MdAPE kPa / % cinsinden, ± tohumlar arası std.",
           "Mbarak'ın yayımlanmış formülü bu veriyle uydurulduğu için testte iyimserdir.", "",
           kisa[["model", "girdi", "alt_kume", "n", "r2", "rmse", "mdape"]].to_markdown(index=False), "",
-          f"**Sonuç:** en iyi ağ ({mlp}) RMSE {tum.loc[('MLP', mlp), 'rmse_ort']:.1f} kPa; en iyi formül "
-          f"{formul:.1f} kPa. " + ("Ağ formülü geçti." if gecti else
-                                   "**Ağ formülü geçemedi; sayfada formül kullanılmalı.**"),
-          "", "Makaledeki test R² değerleri (kendi bölmeleriyle): basit doğrusal 0,55; en iyi model 0,73.",
+          hukum, "", "Makaledeki test R² değerleri (kendi bölmeleriyle): basit doğrusal 0,55; en iyi model 0,73.",
           "", f"{'HIZLI DENEME, sonuçlar geçerli değil. ' if hizli else ''}Python {platform.python_version()}, "
           f"numpy {np.__version__}, pandas {pd.__version__}, scikit-learn {sklearn.__version__}."]
-    (SONUC / "kil_agi_ozet.md").write_text("\n".join(md) + "\n")
-    print("\n".join(md))
+    return "\n".join(md) + "\n"
+
+
+def yalniz_ozet():
+    """Eğitimi tekrarlamadan, kayıtlı karşılaştırma tablosundan özeti ve ağırlık dosyasındaki 'gecti'yi yeniler."""
+    tablo = pd.read_csv(SONUC / "kil_agi_karsilastirma.csv")
+    _, gecti, hukum = hukum_ver(tablo)
+    eski = (SONUC / "kil_agi_ozet.md").read_text().splitlines()
+    surum = [x for x in eski if x.startswith("Python ")]
+    yeni = ozet_md(tablo, hukum).splitlines()
+    if surum:                      # Colab'daki sürüm satırı korunur
+        yeni = [surum[0] if x.startswith("Python ") else x for x in yeni]
+    (SONUC / "kil_agi_ozet.md").write_text("\n".join(yeni) + "\n")
+    p = json.load(open(SONUC / "kil_agi_agirlik.json"))
+    p["gecti"] = gecti
+    json.dump(p, open(SONUC / "kil_agi_agirlik.json", "w"))
+    print(hukum)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--hizli", action="store_true")
-    main(p.parse_args().hizli)
+    p.add_argument("--yalniz-ozet", action="store_true", help="eğitmeden özeti yenile")
+    a = p.parse_args()
+    yalniz_ozet() if a.yalniz_ozet else main(a.hizli)
