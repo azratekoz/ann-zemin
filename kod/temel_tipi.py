@@ -5,10 +5,18 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_f
 SINIFLAR = ("yeterli", "radye", "kazikli")
 
 
-def temel_tipi(qu, D=None, yasu=None):
-    """0: yeterli, 1: radye, 2: kazıklı. qa = qu/3. Su tabanın üstündeyse en az radye."""
+def temel_tipi(qu, D=None, yasu=None, q=50.0):
+    """0: yeterli, 1: radye, 2: kazıklı. qa = qu/3, q: binanın taban basıncı (kPa).
+
+    qa >= 2q yeterli, q <= qa < 2q radye, qa < q kazıklı. Varsayılan q = 50 kPa
+    (4 kat x 12,5) Karar 3'ün 100 / 50 eşiklerini aynen verir.
+    Su tabanın üstündeyse en az radye.
+    """
     qa = np.asarray(qu, dtype=float) / 3
-    s = np.where(qa >= 100, 0, np.where(qa >= 50, 1, 2))
+    q = np.asarray(q, dtype=float)
+    if np.any(~(q > 0)):
+        raise ValueError("bina yükü q pozitif olmalı")
+    s = np.where(qa >= 2 * q, 0, np.where(qa >= q, 1, 2))
     if D is not None and yasu is not None:
         s = np.where(np.asarray(yasu) < np.asarray(D), np.maximum(s, 1), s)
     return s
