@@ -48,6 +48,22 @@ python kod/deney_ankara.py
 
 Her betiğin başındaki açıklamada ne yaptığı ve nasıl çalıştırıldığı yazar. Deney betikleri `sonuclar/` altındaki dosyaların üzerine yazar. Farklı kütüphane sürümlerinde sayılar (özellikle Random Forest) az da olsa değişebilir.
 
+## Arayüz (demo)
+
+`demo/index.html` dosyasını tarayıcıda açmak yeterlidir (çift tıklayın); kurulum veya sunucu gerekmez. Ağların ağırlıkları sayfanın içindedir.
+
+1. **Yükle:** zemin raporunun PDF'ini bırakın, hazır örneklerden birini seçin (Ankara SK-1/SK-2, Taipei), tabloyu yapıştırın veya değerleri elle girin.
+2. **Kontrol et:** okunan değerleri raporla karşılaştırıp onaylayın.
+3. **Sonuç:** qa, temel tipi önerisi ve raporda yazan oturma/sıvılaşma uyarıları.
+
+PDF yalnız tarayıcıda okunur, hiçbir yere gönderilmez. Taranmış (metin seçilemeyen) PDF'ler okunamaz; PDF okuma sınırlı sayıda rapor düzeniyle denendi. Arayüz oturma ve sıvılaşma hesabı yapmaz.
+
+Sayfadaki ağırlıkları yeniden üretmek için (dosyanın üzerine yazar):
+
+```bash
+python kod/demo_disa_aktar.py
+```
+
 ## Klasörler
 
 | Yol | İçerik |
@@ -55,6 +71,7 @@ Her betiğin başındaki açıklamada ne yaptığı ve nasıl çalıştırıldı
 | `kod/` | Modeller (NumPy ve PyTorch MLP), formüller, deneyler, testler |
 | `veri/islenmis/` | İşlenmiş veriler ve her adımın kontrol notu (`kontrol_*.md`) |
 | `veri/ham/` | Ham dosyalar; git'e girmez |
+| `demo/` | Tarayıcıda çalışan arayüz (`index.html`) |
 | `sonuclar/` | Sonuç tabloları ve grafikler |
 | `rapor/` | Rapor metinleri |
 | `veri_sozlugu.md` | Sütunlar, birimler ve ekip kararları |
