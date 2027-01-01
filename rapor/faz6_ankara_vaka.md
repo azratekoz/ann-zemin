@@ -1,5 +1,16 @@
 # Ankara vaka çalışması: rapor metni taslağı
 
+## Aşama 1 kuralıyla sonuç (2027-01-01)
+
+Karar kuralı Aşama 1'de değiştirildikten sonra Ankara sondajları yeniden değerlendirilmiştir (`kod/deney_ankara_yeni.py`, `sonuclar/ankara_yeni.md`). Her SPT satırı için killi katmanlarda dört formül (Stroud ve Türkiye verisinden türetilmiş doğrusal bağıntı, iki taşıma gücü katsayısıyla) ve Ağ 1, iri katmanlarda Ağ 1 ve Terzaghi bağıntısı kullanılmıştır. Sonuç, bütün hesapların en temkinlisidir; raporun kendi emniyetli taşıma gücü de bir hesap olarak sayılmıştır.
+
+Zemin raporunda binanın kat sayısı ve temel derinliği bulunmadığından sonuç tek bir bina için değil, konut yükü (kat başına 12,5-15 kPa) ile 1-12 kat için verilmiştir. Bina 1-2 katlı ise yüzeysel temel yeterli, 3-5 katlı ise radye, 6 kat ve üstünde kazıklı temel önerilmektedir. Bodrum kabulü (temel derinliği 3 m) bu sınırları değiştirmemektedir.
+
+Bu sınırları belirleyen, SK-1'de 6,5 m'deki zayıf kil katmanıdır (N = 8). Bu katmanda hesaplar 89-139 kPa arasında dağılmaktadır. Eski kural aynı sondajlar için 4 katlı binada "yeterli" demekteydi; çünkü zayıf katmanın bakılan aralığa girmemesi ve tek hesap kullanılması sonucu iyimser yapıyordu. Raporun kendi değerleri (SK-1 için 102 kPa, SK-2 için 113 kPa) de aynı kurala konduğunda 4 katlı konutta yeterli ile radye arasında kalmaktadır; yeni kuralın sonucu raporla çelişmemektedir.
+
+Sonuçlar yalnız taşıma gücüne dayanır. Rapordaki oturma ve sıvılaşma uyarıları (aşağıda) geçerliliğini korur.
+
+
 ## Zemin raporuyla karşılaştırma
 
 Ankara sahası için ölçülmüş bir nihai taşıma gücü bulunmadığından tahminlerin doğruluğu ölçülememiştir. Bağımsız bir dayanak olarak, aynı parsel için 2015 yılında hazırlanan sondaja dayalı ön zemin raporunun değerleri kullanılmıştır. Rapor dört örselenmemiş numune derinliği için emniyetli taşıma gücünü 102-154 kPa olarak vermektedir. Bu çalışmada aynı derinliklere karşılık gelen satırlar için qa 123-229 kPa bulunmuştur. Dört derinliğin üçünde fark 25 kPa'nın altındadır; SK-1 3,5 m'de ise tahminimiz raporun iki katından fazladır.
