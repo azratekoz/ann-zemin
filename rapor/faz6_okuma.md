@@ -10,6 +10,17 @@ Ağlar yeniden eğitilmedi; yalnız okuma ve karar kuralı eklendi.
 4. Aynı tablo raporda iki kez varsa karşılaştırır.
 5. Metinden kat sayısı, bina yükü, temel derinliği, su, oturma ve sıvılaşma bilgisini arar.
 
+## Raporda bulunamayan bilgi
+Kontrol ekranında hiçbir kutu boş gelmez; her kutunun yanında kaynağı yazar ve değer değiştirilebilir. Sıra: rapor metni,
+rapordaki hesap resimleri, sonra varsayım:
+- Kat sayısı: 4. Bina yükü: kat × 12,5 kPa.
+- Temel derinliği: bodrum sayısı × 3 m (raporda derinlik aralığı varsa onun içinde); bodrum yoksa 0,5 m.
+- Yeraltı suyu: temel tabanında.
+- Zemin türü: iri ve ince ayrı hesaplanır, düşük qa alınır.
+- Derinliği veya N'si okunamayan satır hesaba katılmaz, sonuç "güvenilir değil" diye işaretlenir.
+
+Bodrum × 3 m, su ve zemin türü varsayımları ekip onayı bekliyor. Kat sayısına göre çok küçük veya büyük yükte sayfa uyarır.
+
 ## Sonuç (geliştirirken kullanılan raporlar)
 | Rapor | Tür | Satır | N doğru | Zemin doğru | Sessiz hata |
 |---|---|---|---|---|---|

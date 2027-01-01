@@ -121,9 +121,9 @@ button,input,select{min-height:44px}button.bag{min-height:36px}.in{padding-left:
 <section id="kontrol" hidden><div class="in">
 <div class="row" style="justify-content:space-between"><h2>Okunan değerleri kontrol et</h2><small id="kaynak"></small></div>
 <div id="ozet" role="status"></div>
-<div id="bina"><b>Bina</b><label>Kat sayısı (bodrum dahil)<input id="katK" type="number" inputmode="numeric" step="1" min="1" max="80"></label><label>Raporda yazan bina yükü (kPa)<input id="yukK" type="number" inputmode="decimal" step="any" min="1" max="2000"></label><small id="binaKaynak"></small><div class="not" id="binaNot"></div></div>
+<div id="bina"><b>Bina</b><label>Kat sayısı (bodrum dahil)<input id="katK" type="number" inputmode="numeric" step="1" min="1" max="80"></label><small id="katKaynak"></small><label>Bina yükü (kPa)<input id="yukK" type="number" inputmode="decimal" step="any" min="1" max="2000"></label><small id="yukKaynak"></small><div class="not" id="binaNot"></div></div>
 <div class="row"><div class="row" id="sekmeK" role="group" aria-label="Sondaj"></div><label for="suK">Yeraltı suyu (m)</label><input id="suK" type="number" inputmode="decimal" step="any" min="0" max="60"><label class="row" for="suYok"><input id="suYok" type="checkbox"> su bulunmamış</label><small id="suKaynak"></small><label for="dK">Temel derinliği (m)</label><input id="dK" type="number" inputmode="decimal" step="any" min="0" max="60" style="width:6em"><small id="dKaynak"></small><small id="katmanlar"></small><button id="esleAc" class="bag">Sütunları eşleştir (düzeltmeler silinir)</button></div>
-<small>Düzenlemek için satıra tıkla. <i>Soluk değerler</i> medyan veya rapor ortalamasıdır.</small>
+<small>Her kutu değiştirilebilir; boşaltırsan eski kaynağına ya da varsayıma döner. Düzenlemek için satıra tıkla. <i>Soluk değerler</i> medyan veya rapor ortalamasıdır.</small>
 <table id="giris"><thead><tr><th>Derinlik</th><th>Darbe</th><th>N</th><th class="g2" style="width:28%">Katman tarifi</th><th>Zemin</th><th class="g2">γ (kN/m³)</th><th class="g2">PI</th><th>Kaynak</th></tr></thead><tbody id="tb"></tbody></table>
 <div id="alt"><button id="onayla" class="ana">Değerleri onayla</button><button id="ekle">Katman ekle</button><button id="geri">Geri al</button><button id="csv">Okunan tabloyu indir (CSV)</button><small id="engel" role="status"></small><small id="durum" role="status"></small></div>
 </div></section>
@@ -180,6 +180,9 @@ function hesapla(M){
   const dis=(ar,ad,x)=>Object.keys(ar).filter((k,i)=>x[i]<ar[k][0]-1e-9||x[i]>ar[k][1]+1e-9).map(k=>ad[k]||k);
   const AD={spt_n:'SPT N',derinlik_m:'derinlik',yasu_derinligi_m:'yeraltı suyu',gama_kullanilan:'γ',pi:'PI',phi_deg:'φ',gama_kNm3:'γ',B_m:'B',D_m:'D',L_B:'L/B'};
   function katman(r,t){
+    if(r.z==null||r.n==null)return{z:r.z??999,n:r.n??0,tur:'?',dolgu:true,atla:true,iri:false,qa:null,tip:null,dis1:[],dis2:[],doldu:[]};
+    // zemin türü bilinmiyorsa iki tür de hesaplanır, düşük qa veren alınır
+    if(!r.t||(r.t==='?'&&!(r.piOzel&&r.pi!=null))){const a=['iri','ince'].map(x=>katman({...r,t:x},t)),c=a[0].qa<=a[1].qa?a[0]:a[1];return{...c,belirsiz:true}}
     if(r.t==='dolgu')return{z:r.z,n:Math.min(r.n,50),tur:'dolgu',dolgu:true,iri:false,qa:null,tip:null,dis1:[],dis2:[],doldu:[]};
     const n=Math.min(r.n,50),z=r.z,kuru=t.su==null,su=kuru?M.aralik.phi.yasu_derinligi_m[1]:t.su;let tur=r.t,gb=r.g==null,pb=r.pi==null;
     const g0=r.g??M.medyan[tur==='iri'?'iri':'ince'].g;
@@ -559,10 +562,17 @@ function metinBilgi(sayfalar){
   for(x of hep(/(?<!\d)(\d{1,2}) bodrum[^a-z]{1,8}?(?:1 ?)?zemin[^a-z]{1,8}?(?<!\d)(\d{1,2}) normal/g))kat([+x[1],1+ +x[2]],x.index);
   for(x of hep(/\b(\d{0,2})b ?\+ ?(z ?\+ ?)?(\d{1,2}) ?(?:k\b|kat|normal|\()/g))kat([+(x[1]||1),(x[2]?1:0)+ +x[3]],x.index);
   for(x of hep(/bodrum kat adedi\D{0,6}(\d{1,2})[\s|]+normal kat adedi\D{0,6}(\d{1,2})/g))kat([+x[1],+x[2]],x.index);
+  // daha seyrek yazımlar; yalnız yukarıdakiler yoksa. Komşu/mevcut binaların kat sayısı alınmaz
+  if(!KA.length){for(x of hep(/\bz(?:emin)? ?\+ ?(\d{1,2})\b/g))kat([0,1+ +x[1]],x.index);for(x of hep(/kat (?:adedi|sayisi) ?[:=]? ?(\d{1,2})\b(?! ?\+)/g))kat([0,+x[1]],x.index);
+    for(x of hep(/(.{0,40})(?<![\d-])(\d{1,2}) katli (?:bina|yapi|konut|betonarme|blok)/g))if(!/mevcut|cevre|komsu|bitisik/.test(x[1]))kat([0,+x[2]],x.index)}
   if(KA.length){const n=k=>KA.filter(a=>a.v===k.v&&a.bodrum===k.bodrum).length;o.kat=KA.slice().sort((a,b)=>n(b)-n(a)||a.s-b.s)[0];o.kat.emin=n(o.kat)>=KA.length*.5}
   if(x=/temel taban (?:gerilmesi|basinci)[^0-9]{0,40}(\d+[.,]\d+) ?([1il]?t ?\/|[1il] ?\/ ?m|kn|kpa|kg)/.exec(m)){x[2]=/^k/.test(x[2])?x[2]:'t';const b=x[2][0]==='t'?9.81:x[2]==='kg'?98.07:1;o.yuk={v:sy(x[1])*b,yazi:`${x[1]} ${x[2][0]==='t'?'t/m²':x[2]==='kg'?'kg/cm²':'kPa'}`,s:sf(x.index)}}
+  else if(x=/(?:bina|yapi) (?:yuku|taban basinci)[^0-9.]{0,30}(\d{1,4}(?:[.,]\d+)?) ?(t ?\/ ?m|kn ?\/ ?m|kpa)/.exec(m)){const t=x[2][0]==='t',v=sy(x[1])*(t?9.81:1);if(v>=10&&v<=1500)o.yuk={v,yazi:`${x[1]} ${t?'t/m²':'kPa'}`,s:sf(x.index)}}
   if(x=new RegExp(`(?:temel|kazi) derinligi[^0-9a-z]{0,8}${N} ?m? ?[/-] ?-?${N} ?m?\\b`).exec(m)){if(sy(x[2])>sy(x[1])&&sy(x[2])<=60)o.Dar={a:sy(x[1]),b:sy(x[2]),s:sf(x.index)}}
   else if(x=new RegExp(`temel derinligi(?: \\(?df\\)?)?[^0-9a-z]{0,8}(\\d+[.,]\\d+) ?m\\b`).exec(m)){if(sy(x[1])<=60)o.D={v:sy(x[1]),s:sf(x.index)}}
+  if(!o.D&&(x=/temel derinligi ?\(?[do0]?f\)?[^0-9a-z]{0,8}(\d{1,2}(?:[.,]\d+)?) ?m\b/.exec(m))&&sy(x[1])>0)o.D={v:sy(x[1]),s:sf(x.index)};
+  // "Sk-1 UD 3,00-3,50  Z(t.derinlik)= 3,00m": rapor birkaç derinlik için hesap yapar, en sığı alınır
+  for(x of hep(/sk ?-? ?(\d{1,2}) ?\(?ud\)? ?[\d.,]+ ?- ?[\d.,]+ ?z ?\(?t\.? ?derinlik\)? ?= ?(\d{1,2}[.,]\d+) ?m/g)){const a='SK-'+ +x[1],v=sy(x[2]);o.Ds??={};if(!o.Ds[a])o.Ds[a]={v,s:sf(x.index),n:1};else{o.Ds[a].n++;if(v<o.Ds[a].v)o.Ds[a].v=v}}
   // raporun kendi hesap çıktısı: "Lokasyon: SK-3 ... Temelin derinliği: 23.00 m"
   for(x of hep(/lokasyon ?:? ?sk ?-? ?(\d{1,2})(?:(?!lokasyon).){0,220}?temelin derinligi ?(?:\(m\))? ?:? ?(\d{1,2}[.,]\d{1,2})/g)){const a='SK-'+ +x[1],v=sy(x[2]);o.Ds??={};if(!o.Ds[a])o.Ds[a]={v,s:sf(x.index)};else if(o.Ds[a].v!==v)o.Ds[a].fark=true}
   if(x=/radye (?:temel|bir temel|jeneral)[^.]{0,70}(?:secilmesi|oner|en uygun)/.exec(m)||/temel (?:sistemi|turu) ?:? ?radye/.exec(m))o.oneri={v:'radye',s:sf(x.index)};
@@ -682,8 +692,12 @@ const A=()=>S.sondaj[S.akt];
 // yüzeyden başlayan, art arda dolgu katmanlarının tamamı
 const dolguAlt=B=>{let a=0;for(const k of B.katman){if(k.t!=='dolgu'||k.ust>a+.01)break;a=k.alt}return a};
 const dolgu=()=>{const a=dolguAlt(A());return a?{alt:a}:undefined};
-const yuk=()=>S.bina.kpa!=null?{q:S.bina.kpa,yazi:`${f(S.bina.kpa)} kPa (rapordaki yük)`}:S.bina.kat!=null?{q:S.bina.kat*12.5,yazi:`${f(S.bina.kat*12.5,1)} kPa (${S.bina.kat} kat × 12,5)`}:{q:50,varsayim:true,yazi:'50 kPa (4 kat varsayıldı)'};
-const derin=B=>B.D??.5,hesapla1=B=>H.sondaj(B.satir,{su:B.suYok?null:B.su,D:derin(B),q:yuk().q,dolgu:dolguAlt(B)});
+const yuk=()=>S.bina.kpa!=null?{q:S.bina.kpa,yazi:`${f(S.bina.kpa)} kPa (${S.bina.yukElle?'elle girildi':'rapordaki yük'})`}:S.bina.kat!=null?{q:S.bina.kat*12.5,yazi:`${f(S.bina.kat*12.5,1)} kPa (${S.bina.kat} kat × 12,5)`}:{q:50,varsayim:true,yazi:'50 kPa (4 kat varsayıldı)'};
+// Raporda bulunamayan değer boş bırakılmaz; yerine açıkça etiketlenen bir varsayım konur.
+const KAT_BOY=3,derinTahmin=()=>{const n=S.bina.bodrum,d=S.bilgi?.Dar;if(!n)return{v:.5,yazi:'varsayım: bodrumsuz, sığ temel'};const v=n*KAT_BOY;return d?{v:Math.min(Math.max(v,d.a),d.b),yazi:`varsayım: ${n} bodrum × ${KAT_BOY} m`}:{v,yazi:`varsayım: ${n} bodrum × ${KAT_BOY} m`}};
+const derin=B=>B.D??derinTahmin().v,suH=B=>B.suYok?null:B.su??derin(B),hesapla1=B=>H.sondaj(B.satir,{su:suH(B),D:derin(B),q:yuk().q,dolgu:dolguAlt(B)});
+const okunmayan=B=>B.satir.filter(r=>r.z==null||r.n==null).length;
+const yukKusku=()=>{const k=S.bina.kpa,n=S.bina.kat;if(k==null)return'';const b=(n??1)*12.5;return k<b*.4?`Bina yükü (${f(k)} kPa) ${n!=null?`${n} katlı bina için`:'bir bina için'} çok düşük görünüyor; beklenen yaklaşık ${f(b)} kPa. Sonuç fazla iyimser olabilir.`:n!=null&&k>b*3?`Bina yükü (${f(k)} kPa) ${n} kata göre çok yüksek görünüyor; birimi kontrol et.`:''};
 let RESIM=[];   // kontrol ekranında gösterilen tablo kesitleri; geri al geçmişine girmez
 const yeni=(tur,ek)=>({tur,sondaj:[],akt:0,rapor:null,onay:false,tum:false,sec:-1,acik:-1,t:{D:.5,su:0,q:50},bina:{kat:null,kpa:null,bodrum:0,kaynak:''},bilgi:null,notlar:[],...ek});
 const sakla=()=>{gec.push(JSON.stringify(S));if(gec.length>60)gec.shift()};
@@ -706,7 +720,7 @@ function pdften(R){
     satir:B.satir.map(r=>{const ort=r.t==='ince'&&R.piOrt;return{z:r.z,d:r.d,n:r.n,not:r.not,tarif:r.tarif,t:r.t,g:null,pi:ort?R.piOrt.v:null,piOrt:!!ort,piOzel:false,uyari:r.uyari,
       k:{z:`rapor s.${r.s}`,d:`rapor s.${r.s}`,n:r.n!=null?`rapor s.${r.s}`:'okunamadı',tarif:r.ks?`rapor s.${r.ks}`:'okunamadı',t:r.t?'tariften':'okunamadı',g:'medyan',pi:ort?`rapor ortalaması, s.${R.piOrt.s}`:'medyan'}}})}));
   if(R.su?.celiski.length)s.notlar.push(`Yeraltı suyu çelişkisi: s.${R.su.s} "rastlanılmıştır", s.${R.su.celiski[0]} "rastlanılmamıştır" diyor. ${fz(R.su.v)} m alındı.`);
-  if(!R.su)s.notlar.push('Yeraltı suyu derinliği okunamadı; elle gir.');
+  
   const top=R.sondaj.reduce((a,b)=>a+b.satir.length,0);
   if(R.spt&&R.spt.n!==top)s.notlar.push(`Rapor metni ${R.spt.n} SPT diyor (s.${R.spt.s}), tablodan ${top} satır okundu.`);
   return s}
@@ -740,7 +754,7 @@ function tablodan(T,elle){
     else if(tek(m)){su=tek(m).v;suK=`rapor s.${tek(m).s}`}
     else if(!m.length&&tek(genel)){su=tek(genel).v;suK=`rapor s.${tek(genel).s}`}
     else if(!m.length&&!genel.length&&R?.su){su=R.su.v;suK=`rapor s.${R.su.s}`}
-    if(su==null&&!R?.bilgi?.suYok)s.notlar.push(`${B.ad}: yeraltı suyu derinliği okunamadı; elle gir.`);
+    
     // zemin sütunu yoksa raporun katman cümlesi kullanılır (üst sınır katmana dahil)
     const K=R?.sondaj.find(x=>x.ad===B.ad)?.katman||[];
     const suYok=su==null&&!!R?.bilgi?.suYok;if(suYok)suK=`rapor s.${R.bilgi.suYok.s}: su yok`;
@@ -765,11 +779,11 @@ function yapistirOku(){
 
 // metinden bulunan bina bilgisi, uyarılar ve çelişkiler
 function binaDoldur(s,b){
-  if(!b)return;s.bilgi=b;const k=[];
-  if(b.kat){s.bina.kat=b.kat.v;s.bina.bodrum=b.kat.bodrum;k.push(`kat: rapor s.${b.kat.s}${b.kat.emin?'':', raporda farklı da geçiyor, kontrol et'}`)}
-  if(b.yuk){s.bina.kpa=Math.round(b.yuk.v*10)/10;k.push(`yük: ${b.yuk.yazi}, rapor s.${b.yuk.s}`)}
-  s.bina.kaynak=k.join('; ');
-  if(b.Dar)s.notlar.push(`Raporda temel/kazı derinliği ${fz(b.Dar.a)} - ${fz(b.Dar.b)} m (s.${b.Dar.s}): arazi eğimli. Her sondajın temel derinliğini ayrı kontrol et; okunamayanı gir.`);
+  if(!b)return;s.bilgi=b;for(const B of s.sondaj){const d=b.Ds?.[B.ad]||b.D;if(B.D==null&&d){B.D=d.v;B.DK=`rapor s.${d.s}`}if(B.su==null&&b.suYok&&!b.su){B.suYok=true;B.suK=`rapor s.${b.suYok.s}: su yok`}}
+  if(b.kat){s.bina.kat=b.kat.v;s.bina.bodrum=b.kat.bodrum;s.bina.katK=`rapor s.${b.kat.s}${b.kat.emin?'':', raporda farklı da geçiyor'}`}
+  if(b.yuk){s.bina.kpa=Math.round(b.yuk.v*10)/10;s.bina.yukK=`${b.yuk.yazi}, rapor s.${b.yuk.s}`}
+  for(const[a,x]of Object.entries(b.Ds||{}))if(x.n>1&&s.sondaj.some(B=>B.ad===a))s.notlar.push(`${a}: rapor birkaç temel derinliği için hesap yapmış; en sığı, ${fz(x.v)} m alındı (s.${x.s}).`);
+  if(b.Dar)s.notlar.push(`Raporda temel/kazı derinliği ${fz(b.Dar.a)} - ${fz(b.Dar.b)} m (s.${b.Dar.s}): arazi eğimli. Her sondajın temel derinliği ayrı alındı.`);
   for(const[a,x]of Object.entries(b.Ds||{}))if(x.fark)s.notlar.push(`${a}: temel derinliği raporda farklı değerlerle geçiyor; ${fz(x.v)} m alındı (s.${x.s}), kontrol et.`);
   if(b.sizma)s.notlar.push(`Rapor sızma suyundan söz ediyor (s.${b.sizma.s}); yeraltı suyunu buna göre kontrol et.`);
   const R=s.rapor||(s.rapor={oturma:null,sivilasma:null,qem:[]});
@@ -783,8 +797,8 @@ const gri=(c)=>{const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequent
 const tuval=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);return[c,x]};
 async function sayfaResmi(sy,en=1650){const v0=sy.getViewport({scale:1}),olcek=en/Math.min(v0.width,v0.height),v=sy.getViewport({scale:olcek}),[c,x]=tuval(Math.round(v.width),Math.round(v.height));await sy.render({canvasContext:x,viewport:v}).promise;return{r:gri(c),v}}
 // metinli sayfanın içindeki büyük resimler, kendi çözünürlüğünde
-async function gomuluResimler(sy){
-  const L=pdfjsLib,o=await sy.getOperatorList(),ad=new Set(),cik=[];o.fnArray.forEach((f,i)=>{if(f===L.OPS.paintImageXObject&&o.argsArray[i][1]>=500&&o.argsArray[i][2]>=180)ad.add(o.argsArray[i][0])});
+async function gomuluResimler(sy,enW=500,enH=180){
+  const L=pdfjsLib,o=await sy.getOperatorList(),ad=new Set(),cik=[];o.fnArray.forEach((f,i)=>{if(f===L.OPS.paintImageXObject&&o.argsArray[i][1]>=enW&&o.argsArray[i][2]>=enH)ad.add(o.argsArray[i][0])});
   for(const a of ad){const im=await new Promise(c=>{const t=setTimeout(()=>c(null),8000);(a.startsWith('g_')?sy.commonObjs:sy.objs).get(a,x=>{clearTimeout(t);c(x)})});if(!im)continue;
     const w=im.width,h=im.height;if(w*h>20e6)continue;
     if(im.bitmap){const[c,x]=tuval(w,h);x.drawImage(im.bitmap,0,0);cik.push(gri(c));continue}
@@ -792,13 +806,21 @@ async function gomuluResimler(sy){
   return cik}
 function kesit2(r,x0,x1,y0,y1){const w=x1-x0+9,h=y1-y0+9,[c,x]=tuval(w,h),d=x.createImageData(w,h);for(let a=0;a<h;a++)for(let b=0;b<w;b++){const p=r.g[Math.min(r.h-1,Math.max(0,y0-4+a))*r.w+Math.min(r.w-1,Math.max(0,x0-4+b))],i=4*(a*w+b);d.data[i]=d.data[i+1]=d.data[i+2]=p;d.data[i+3]=255}x.putImageData(d,0,0);return RESIM.push(c.toDataURL('image/jpeg',.8))-1}
 // kaynak: [{s, al()->{g,w,h}}]; döner: satirlariOku'nun beklediği tablolar + katmanlar
+// fotoğraf ve harita değil, açık zeminli yazı resmi mi
+const yaziResmi=r=>{if(r.w<280||r.h<90||r.w*r.h>4e6)return false;let a=0;for(let i=0;i<r.g.length;i+=7)if(r.g[i]>195)a++;return a>r.g.length/7*.6};
+async function resimMetni(resim,sayfalar,iptal){ // yalnız bina bilgisi aramak için; sondaj değerleri buradan alınmaz
+  const cik=sayfalar.map(s=>s.slice());let n=0,i=0;const tamam=()=>{const b=metinBilgi(cik);return b.kat&&(b.D||b.Ds)};if(tamam())return cik;
+  const is=async()=>{while(i<resim.length&&!iptal()){const{r,s}=resim[i++],im=RT.kirp(r,{x0:0,x1:r.w-1,y0:0,y1:r.h-1},{hedef:r.w<1100?2:1.3,satir:9,pay:1,mask:RT.cizgi(r)});if(!im)continue;
+    const y=(await OCR.oku([im],{psm:6}))[0];n++;ilerle(`Resimlerdeki hesap tabloları okunuyor: ${n} / ${resim.length}`,n/resim.length);(cik[s-1]||(cik[s-1]=[])).push(...y.split('\n').map(l=>l.trim()).filter(Boolean));if(tamam())i=resim.length}};   // kat ve temel derinliği bulununca durur
+  await Promise.all(Array.from({length:OCR.adet()||1},is));return cik}
 async function gorselTara(kaynak,iptal){
-  const T=[],kat=[];let i=0;RESIM=[];
+  const T=[],kat=[],yazi=[];let i=0;RESIM=[];
   const is=async()=>{while(i<kaynak.length){if(iptal())return;const k=kaynak[i++],nr=T.length+kat.length;ilerle(`Tablolar aranıyor: ${i} / ${kaynak.length}${nr?`, ${nr} tablo bulundu`:''}`,i/kaynak.length);
     let l=await k.al();if(!l)continue;for(const r of Array.isArray(l)?l:[l]){await new Promise(c=>setTimeout(c));const o=await resimTablolari(r,k.s,OCR.oku);
     for(const t of o.spt)T.push({s:t.s,ad:t.ad,sira:k.sira??k.s,basliklar:SPT_BAS,rol:SPT_ROL.slice(),mer:[],satirlar:t.satir.map(x=>[x.z==null?'':String(x.z),...x.d,x.n]),uy:t.satir.map(x=>x.uyari),res:t.satir.map(x=>kesit2(t.r,t.x0,t.x1,x.kutu.y0,x.kutu.y1))});
+    if(k.metin&&!o.spt.length&&!o.katman.length&&yaziResmi(r))yazi.push({r,s:k.s});
     kat.push(...o.katman)}}};
-  await OCR.kur();await Promise.all([is(),is()]);T.sort((a,b)=>a.sira-b.sira);kat.sort((a,b)=>a.s-b.s);return{T,kat}}
+  await OCR.kur();await Promise.all([is(),is()]);T.sort((a,b)=>a.sira-b.sira);kat.sort((a,b)=>a.s-b.s);return{T,kat,yazi}}
 function katmanBirlestir(kat,metin,adlar,notlar){const o={};
   for(const ad of adlar){const a=kat.flatMap(k=>k.sondaj.filter(x=>x.ad===ad)),iyi=a.find(x=>x.tamam),iz=x=>x.katman.map(k=>`${k.ust}-${k.alt}${k.t}`).join();
     if(iyi){o[ad]=iyi.katman;if(a.some(x=>x.tamam&&iz(x)!==iz(iyi)))notlar.push(`${ad}: katman sınırları raporun iki tablosunda farklı; kontrol et.`)}
@@ -813,9 +835,9 @@ function tabloSec(T){
     const k=t.satirlar.map((_,i)=>i).filter(i=>!t.uy[i].length&&(t.tam||ana.satirlar.some(r=>r[0]===t.satirlar[i][0])));for(const a of['satirlar','uy','res'])t[a]=k.map(i=>t[a][i])}
   T.sort((a,b)=>(T.find(x=>x.ad===a.ad)===a?0:1)-(T.find(x=>x.ad===b.ad)===b?0:1))}
 async function gorselRapor(kaynak,metinAl,tur,iptal){
-  const{T,kat}=await gorselTara(kaynak,iptal);if(iptal())return true;if(!T.length)return false;
+  const{T,kat,yazi}=await gorselTara(kaynak,iptal),sonT=Math.max(1,...T.map(t=>t.s));if(iptal())return true;if(!T.length)return false;
   tabloSec(T);const adsiz=T.filter(t=>/^Adsız/.test(t.ad)).length,sayfalar=await metinAl(),R=raporOku(sayfalar);if(iptal())return true;
-  R.sular=suBul(sayfalar);R.bilgi=metinBilgi(sayfalar);if(R.su==null&&R.bilgi.su&&!R.sular.length)R.su={...R.bilgi.su,celiski:[]};
+  R.sular=suBul(sayfalar);R.bilgi=metinBilgi(yazi.length?await resimMetni(yazi.sort((a,b)=>Math.abs(a.s-sonT)-Math.abs(b.s-sonT)),sayfalar,iptal):sayfalar);if(iptal())return true;if(R.su==null&&R.bilgi.su&&!R.sular.length)R.su={...R.bilgi.su,celiski:[]};
   const ad=[...new Set(T.map(t=>t.ad).filter(Boolean))],not=[],K=katmanBirlestir(kat,katmanCumlesi(sayfalar),ad,not);
   R.sondaj=ad.map(a=>({ad:a,katman:K[a]||[]}));E={tur:'pdf',meta:R,tablolar:T};
   if(!tablodan(T,false))return false;
@@ -840,9 +862,9 @@ async function docxOku(buf,iptal){
   const W=await docxAc(buf),T=docxTablolar(W.tablo).filter(t=>yeterli(t.rol)),M=W.sayfalar;
   if(T.length){const R=raporOku(M);R.sular=suBul(M);R.bilgi=metinBilgi(M);if(!R.su&&R.bilgi.su&&!R.sular.length)R.su={...R.bilgi.su,celiski:[]};const K=katmanCumlesi(M);for(const a in K)if(!R.sondaj.some(x=>x.ad===a&&x.katman.length)){R.sondaj=R.sondaj.filter(x=>x.ad!==a);R.sondaj.push({ad:a,katman:K[a]})}
     E={tur:'pdf',meta:R,tablolar:T};if(tablodan(T)){S.baslik='Word belgesinden okundu. s. = yaklaşık sayfa.';git('kontrol');return true}}
-  const kay=W.resim.map((x,i)=>({s:x.s,sira:i,al:async()=>{if(!/\.(png|jpe?g|bmp|webp)$/i.test(x.ad))return null;const b=await W.al(x.ad);if(!b)return null;return bitmapGri(new Blob([b]))}})).filter((x,i)=>/\.(png|jpe?g|bmp|webp)$/i.test(W.resim[i].ad));
+  const kay=W.resim.map((x,i)=>({s:x.s,sira:i,metin:true,al:async()=>{if(!/\.(png|jpe?g|bmp|webp)$/i.test(x.ad))return null;const b=await W.al(x.ad);if(!b)return null;return bitmapGri(new Blob([b]))}})).filter((x,i)=>/\.(png|jpe?g|bmp|webp)$/i.test(W.resim[i].ad));
   return kay.length?gorselRapor(kay,async()=>M,'word',iptal):false}
-async function bitmapGri(blob){let b;try{b=await createImageBitmap(blob)}catch{return null}if(b.width<300||b.height<120)return null;const o=Math.min(1,2600/Math.max(b.width,b.height)),[c,x]=tuval(Math.round(b.width*o),Math.round(b.height*o));x.drawImage(b,0,0,c.width,c.height);return gri(c)}
+async function bitmapGri(blob){let b;try{b=await createImageBitmap(blob)}catch{return null}if(b.width<300||b.height<100)return null;const o=Math.min(1,2600/Math.max(b.width,b.height)),[c,x]=tuval(Math.round(b.width*o),Math.round(b.height*o));x.drawImage(b,0,0,c.width,c.height);return gri(c)}
 
 async function pdfOku(dosya){
   const no=++okumaNo,msj=$('mesaj');
@@ -861,6 +883,7 @@ async function pdfOku(dosya){
       harf+=n;if(n<20)bos++;bosMu.push(n<40);sayfalar.push(satirla(it));hucreler.push(hucrele(it))}
     if(no!==okumaNo)return;
     const R=raporOku(sayfalar),T=tablolar(hucreler);R.sular=suBul(sayfalar);R.bilgi=metinBilgi(sayfalar);
+    if((R.sondaj.length||T.some(t=>yeterli(t.rol)))&&(!R.bilgi.kat||!(R.bilgi.D||R.bilgi.Ds))){try{const rs=[];for(let p=1;p<=Math.min(pdf.numPages,150)&&rs.length<25;p++)if(!bosMu[p-1])for(const r of await gomuluResimler(await pdf.getPage(p),300,100))if(yaziResmi(r))rs.push({r,s:p});if(rs.length)R.bilgi=metinBilgi(await resimMetni(rs,sayfalar,iptal))}catch(e){console.error(e)}if(no!==okumaNo)return}
     E={tur:'pdf',meta:R,tablolar:T};
     if(!baslikKullan(T)&&R.sondaj.length){E=null;S=pdften(R);binaDoldur(S,R.bilgi);gec=[];msj.textContent='';git('kontrol');return}
     if(baslikKullan(T)&&tablodan(T.filter(t=>yeterli(t.rol)))){msj.textContent='';return}
@@ -872,7 +895,7 @@ async function pdfOku(dosya){
       R.sondaj=[{ad,katman:K}];E={tur:'pdf',meta:R,tablolar:TL};if(no!==okumaNo)return;
       if(tablodan(TL)){S.esleme=false;S.baslik='Sondaj logundan okundu. s. = PDF sayfası.';if(K.length)S.notlar.push('Katman sınırları logdaki çizgilerden ölçüldü (yarım metreye yuvarlandı); kontrol et.');msj.textContent='';git('kontrol');return}}
     // tablo metinde yok: taranmış sayfalar ve resim tablolar
-    {const kay=sayfalar.map((_,i)=>({s:i+1,al:async()=>{const sy=await pdf.getPage(i+1);return bosMu[i]?(await sayfaResmi(sy)).r:gomuluResimler(sy)}}));
+    {const kay=sayfalar.map((_,i)=>({s:i+1,metin:!bosMu[i],al:async()=>{const sy=await pdf.getPage(i+1);return bosMu[i]?(await sayfaResmi(sy)).r:gomuluResimler(sy,300,100)}}));
       if(await gorselRapor(kay,()=>metinTara(pdf,sayfalar,bosMu,iptal),'pdf',iptal)){if(no===okumaNo){if(atlandi){S.notlar.push('Metin taraması atlandı: kat sayısı, su ve rapor uyarıları okunmadı.');ciz()}msj.textContent=''}return}}
     E={tur:'pdf',meta:R,tablolar:T.filter(t=>t.satirlar.length>=3)};
     if(E.tablolar.length){S=null;msj.textContent='';git('esle');return}
@@ -889,18 +912,11 @@ function ciz(tabloyu=true){
   if(ekran==='esle')esle();if(ekran==='kontrol')kontrol(tabloyu);if(ekran==='sonucE')sonucCiz();if(ekran==='cikti')ciktiCiz()}
 
 function eksikler(){
-  const e=[];
-  for(const B of S.sondaj){
-    if(B.su==null&&!B.suYok)e.push(`${B.ad}: yeraltı suyu boş`);if(B.D==null&&S.bina.bodrum)e.push(`${B.ad}: temel derinliği boş (bina bodrumlu)`);
-    if(!B.satir.length)e.push(`${B.ad}: katman yok`);
-    B.satir.forEach((r,i)=>{const y=[];if(r.z==null)y.push('derinlik');if(r.n==null)y.push('N');
-      if(!r.t)y.push('iri/ince');else if(r.t==='?'&&!(r.piOzel&&r.pi!=null))y.push('sınıf (ağ tahmini için bu satıra PI gir)');
-      if(y.length)e.push(`${B.ad}, ${r.z==null?`${i+1}. satır`:fz(r.z)+' m'}: ${y.join(', ')} eksik`)});
-    }
+  const e=[];for(const B of S.sondaj)if(!B.satir.some(r=>r.z!=null&&r.n!=null))e.push(`${B.ad}: derinliği ve N'si olan satır yok`);
   return e}
 
 const KISA=k=>{const m=/s\.(\d+)/.exec(k||'');return m?`s.${m[1]}`:null};
-function etiket(r){const k=Object.values(r.k);if(r.z==null||r.n==null||!r.t)return'eksik';if(k.some(x=>String(x).startsWith('elle')))return'elle';if(k.includes('yapıştırma'))return'yapıştırma';return KISA(r.k.n)||KISA(r.k.z)||(k.includes('örnek veri')?'örnek':'elle')}
+function etiket(r){const k=Object.values(r.k);if(r.z==null||r.n==null||!r.t)return r.z==null||r.n==null?'okunamadı':'tür okunamadı';if(k.some(x=>String(x).startsWith('elle')))return'elle';if(k.includes('yapıştırma'))return'yapıştırma';return KISA(r.k.n)||KISA(r.k.z)||(k.includes('örnek veri')?'örnek':'elle')}
 function kontrol(tabloyu){
   $('kaynak').textContent=S.baslik;$('esleAc').hidden=!(S.esleme&&E);
   const sup=[];S.sondaj.forEach(B=>B.satir.forEach(r=>r.uyari.forEach(u=>sup.push(`${B.ad}, ${r.z==null?'?':fz(r.z)} m: ${u}`))));
@@ -908,10 +924,11 @@ function kontrol(tabloyu){
   $('ozet').hidden=!liste.length;
   $('ozet').innerHTML=`<b>${sup.length?`${sup.length} işaretli satır`:'Dikkat'}</b><ul>${liste.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   $('sekmeK').innerHTML=S.sondaj.map((B,i)=>`<button data-b="${i}" aria-pressed="${i===S.akt}">${esc(B.ad)} (${B.satir.length})</button>`).join('');
-  const B=A(),dol=dolgu();$('suK').value=B.su??'';$('suK').disabled=!!B.suYok;$('suYok').checked=!!B.suYok;$('suKaynak').textContent=B.su==null&&!B.suYok?'boş':B.suK;
-  $('dK').value=B.D??'';$('dKaynak').textContent=B.D==null?(S.bina.bodrum?'boş, gir':'boş: 0,5 m sayılır'):B.DK||'elle';
-  $('katK').value=S.bina.kat??'';$('yukK').value=S.bina.kpa??'';$('binaKaynak').textContent=S.bina.kaynak;$('binaNot').textContent=`Hesapta kullanılan yük: ${yuk().yazi}.${yuk().varsayim?' Bina daha yüksekse kat sayısını gir, yoksa sonuç fazla iyimser çıkar.':''}`;
-  $('katmanlar').textContent=dol?`Dolgu: 0 - ${fz(dol.alt)} m`:'';
+  const B=A(),dol=dolgu();$('suK').value=B.suYok?'':suH(B);$('suK').disabled=!!B.suYok;$('suYok').checked=!!B.suYok;$('suKaynak').textContent=B.su==null&&!B.suYok?'varsayım: temel tabanında':B.suK;
+  $('dK').value=derin(B);$('dKaynak').textContent=B.D==null?derinTahmin().yazi:B.DK||'elle';
+  $('katK').value=S.bina.kat??4;$('katKaynak').textContent=S.bina.kat==null?'varsayım, raporda bulunamadı':S.bina.katK||'elle';
+  $('yukK').value=Math.round(yuk().q*10)/10;$('yukKaynak').textContent=S.bina.kpa!=null?S.bina.yukK||'elle':`kat sayısından: ${S.bina.kat??4} × 12,5`;
+  const ku=yukKusku();$('binaNot').hidden=!ku;$('binaNot').innerHTML=ku?`<b>⚠ ${esc(ku)}</b>`:'';$('katmanlar').textContent=dol?`Dolgu: 0 - ${fz(dol.alt)} m`:'';
   $('geri').disabled=!gec.length;
   const e=eksikler();$('onayla').disabled=!!e.length;
   $('engel').textContent=e.length?`Eksik, doldur veya sil: ${e.slice(0,2).join('; ')}${e.length>2?` ve ${e.length-2} eksik daha`:''}.`:'';
@@ -939,7 +956,7 @@ const sigdir=(s,px)=>{const n=Math.floor(px/8);if(s.length<=n)return s;let o='';
 function kesit(){
   const e=$('svg'),kap=$('kap'),T=S.t,dol=dolgu(),dalt=dol?dol.alt:0,W=e.clientWidth||560,dar=W<430;
   const bos=innerWidth>1000?innerHeight-(kap.getBoundingClientRect().top+scrollY)-8:460,Y=Math.max(380,Math.min(bos,900));
-  const son=Math.max(...sonuc.k.map(c=>c.z),1),ks=T.D+6,zm=S.tum?Math.max(son+1,ks+.5):ks+2,v=sonuc.k.map((c,i)=>({...c,i})).filter(c=>c.z<zm);
+  const son=Math.max(...sonuc.k.filter(c=>!c.atla).map(c=>c.z),1),ks=T.D+6,zm=S.tum?Math.max(son+1,ks+.5):ks+2,v=sonuc.k.map((c,i)=>({...c,i})).filter(c=>!c.atla&&c.z<zm);
   const ust=30,aralik=v.slice(1).map((c,j)=>c.z-v[j].z).filter(d=>d>0),p=Math.max((Y-ust-6)/zm,aralik.length?20/Math.min(...aralik):0),y=z=>ust+z*p,H=Math.ceil(y(zm)+6);
   const xk=58,gk=26,xz=xk+gk+10,xq=W-8,xn=W-(dar?112:170);
   const sinir=v.map((c,j)=>j?(v[j-1].z+c.z)/2:Math.min(dalt||0,c.z));sinir.push(zm);
@@ -987,15 +1004,18 @@ function baslik(){
 const disAd=z=>z.dis1.includes('SPT N')?'sert (yüksek N)':z.dis1.includes('derinlik')?'derin':'farklı';
 function gucUyari(R,B){ // önem sırasıyla
   const u=[],z=R.k[R.zi],dol=dolguAlt(B),D=derin(B),r=B.satir[R.zi],y=yuk();
-  if(y.varsayim)u.push('Kat sayısı ve yük bilinmiyor: 4 kat (50 kPa) varsayıldı.');
-  if(B.D==null)u.push('Temel derinliği bilinmiyor: 0,5 m varsayıldı.');
+  if(y.varsayim)u.push('Kat sayısı ve yük raporda bulunamadı: 4 kat (50 kPa) varsayıldı.');
+  const yk=yukKusku();if(yk)u.unshift(yk);
+  if(B.D==null)u.push(`Temel derinliği raporda bulunamadı: ${fz(D)} m alındı (${derinTahmin().yazi}).`);
+  if(B.su==null&&!B.suYok)u.push(`Yeraltı suyu raporda bulunamadı: temel tabanında (${fz(D)} m) varsayıldı.`);
+  if(okunmayan(B))u.unshift(`${okunmayan(B)} satırın derinliği veya N'si okunamadı ve hesaba katılmadı. Daha zayıf bir katman atlanmış olabilir.`);
   if(dol&&D<dol)u.push(`Temel dolgu içinde (dolgu ${fz(dol)} m). ${z?'Hesap alttaki doğal zemine göre.':'Temel dolgunun altına inmeli.'}`);
   if(!z)return u;
   if(z.dis1.length)u.push(`Karar katmanı Ağ 1'in eğitim aralığı dışında: ${z.dis1.join(', ')}. Tahmine güvenme.`);
-  if(!B.suYok&&B.su<D)u.push('Su temel tabanının üstünde: öneri en az radye.');
+  if(!B.suYok&&B.su!=null&&B.su<D)u.push('Su temel tabanının üstünde: öneri en az radye.');
   if(B.suYok)u.push('Raporda su bulunmamış: hesapta su düzeltmesi yapılmadı.');
   if(R.ayni<5)u.push('Ağlar aynı öneride birleşmiyor; sonuç sınıra yakın.');
-  if(r.t==='?')u.push('Zemin sınıfını ağ tahmin etti; logdan doğrula.');
+  if(z.belirsiz)u.push('Zemin türü okunamadı: iki tür de hesaplandı, düşük sonuç alındı.');else if(r.t==='?')u.push('Zemin sınıfını ağ tahmin etti; logdan doğrula.');
   if(z.doldu.length)u.push(`${z.doldu.join(' ve ')} bu katmanda ölçülmemiş; ${r.piOrt?'PI rapor ortalaması, γ medyan':'medyan kullanıldı'}.`);
   if(!z.iri)u.push('Killi katman: oturma ayrıca hesaplanmalı.');
   return u}
@@ -1003,7 +1023,7 @@ function guc(){
   const z=sonuc.k[sonuc.zi],t=sonuc.tip,q=yuk().q,yer=v=>Math.min(v/(5*q),1)*100,u=gucUyari(sonuc,A());
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,acik=$('guc').querySelector('details')?.open,liste=`${u.length?li(u.slice(0,3)):''}${u.length>3?`<details${acik?' open':''}><summary>Tümünü göster (${u.length})</summary>${li(u.slice(3))}</details>`:''}`;
   if(t==null){$('guc').innerHTML=`<h3>Taşıma gücü</h3><div class="karar" style="background:#555"><div class="big">Veri yetersiz</div><div>${fz(S.t.D)} - ${fz(S.t.D+6)} m arasında doğal zeminde SPT yok.</div></div>${liste}`;return}
-  $('guc').innerHTML=`<h3>Taşıma gücü</h3><div class="karar" style="background:var(--${RENK[t]})"><div class="big">${TIP[t]}</div><div>${t?ACIK[t]:'Yalnız taşıma gücü açısından yeterli.'}</div>${z.dis1.length?`<div><b>⚠ Güvenilir değil:</b> ağ bu kadar ${disAd(z)} zemini eğitimde görmedi.</div>`:''}</div>
+  $('guc').innerHTML=`<h3>Taşıma gücü</h3><div class="karar" style="background:var(--${RENK[t]})"><div class="big">${TIP[t]}</div><div>${t?ACIK[t]:'Yalnız taşıma gücü açısından yeterli.'}</div>${z.dis1.length?`<div><b>⚠ Güvenilir değil:</b> ağ bu kadar ${disAd(z)} zemini eğitimde görmedi.</div>`:''}${okunmayan(A())?`<div><b>⚠ Güvenilir değil:</b> okunamayan satır var.</div>`:''}${yukKusku()?'<div><b>⚠ Bina yükünü kontrol et.</b></div>':yuk().varsayim?'<div><b>⚠ Kat sayısı raporda yok,</b> 4 kat varsayıldı. Bina daha yüksekse sonuç değişir.</div>':''}</div>
   <div><div class="big">qa = ${f(z.qa)} kPa</div><small>En zayıf katman ${fz(z.z)} m, ağlar ${sonuc.ayni}/5 aynı. Bina yükü ${esc(yuk().yazi)}</small></div>
   <div class="olcek" role="img" aria-label="qa ${f(z.qa)} kPa; eşikler ${f(q)} ve ${f(2*q)} kPa"><i style="left:0;width:19.6%;opacity:.35"></i><i style="left:20%;width:19.6%;opacity:.6"></i><i style="left:40%;width:60%"></i><b style="left:${yer(z.qa)}%"></b><span style="left:20%">${f(q)}</span><span style="left:40%">${f(2*q)}</span></div>
   ${liste}`}
@@ -1038,6 +1058,7 @@ function kiyas(){
 function secili(){
   const i=secilen(),c=sonuc.k[i],r=A().satir[i],q=qemBul(c),tarif=r.tarif||r.u||'';
   const d=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  if(c.atla){$('secili').innerHTML='<h3>Okunamayan satır</h3><div>Hesaba katılmadı.</div>';return}
   if(c.dolgu){$('secili').innerHTML=`<h3>Seçili katman: ${fz(c.z)} m</h3><div>Dolgu${tarif?`, ${esc(tarif)}`:''}. Dolgu doğal zemin sayılmaz; hesaba katılmadı.</div><dl>${d('SPT N',f(c.n))}</dl>`;return}
   const not=[];if(!c.al)not.push(c.z<S.t.D?'Temel tabanının üstünde; karara girmez.':'Karar aralığının altında; karara girmez.');
   if(c.pInce!=null)not.push(r.t==='?'?'Sınıfı ağ tahmin etti.':`Ağın sınıf tahmini: ${c.pInce>=.5?'ince':'iri'}${(c.pInce>=.5)===c.iri?' (uyuşuyor)':' (uyuşmuyor)'}.`);
@@ -1046,32 +1067,32 @@ function secili(){
   $('secili').innerHTML=`<h3>Seçili katman: ${fz(c.z)} m${i===sonuc.zi?' (en zayıf)':''}</h3><div>${c.iri?'İri':'İnce'} daneli${tarif?`, ${esc(tarif)}`:''}</div>
   <dl>${d('SPT N',f(c.n))}${c.iri?d('φ',f(c.par,1)+'°'):d('cu (kPa)',f(c.par))}${d('qu (kPa)',f(c.qu))}${d('qa (kPa)',f(c.qa))}${!c.al?'':d('Öneri',`<span class="et" style="background:var(--${RENK[c.tip]})">${TIP[c.tip]}</span>`)}${q?d(`Rapor qem ${fz(q.z1)}-${fz(q.z2)} m`,f(q.kpa)+' kPa'):''}</dl>${not.length?`<small>${not.join(' ')}</small>`:''}`}
 function sonucCiz(){
-  S.t={D:derin(A()),su:A().suYok?null:A().su,q:yuk().q};sonuc=hesapla1(A());
+  S.t={D:derin(A()),su:suH(A()),q:yuk().q};sonuc=hesapla1(A());
   $('sekmeS').innerHTML=S.sondaj.map((B,i)=>`<button data-b="${i}" aria-pressed="${i===S.akt}">${esc(B.ad)}</button>`).join('');
   $('kat').value=S.bina.kat??4;$('kat').disabled=S.bina.kpa!=null;$('kato').textContent=S.bina.kpa!=null?'yük rapordan':S.bina.kat??'4 (varsayım)';$('d').value=S.t.D;$('do').textContent=f(S.t.D,1)+' m';$('su').value=S.t.su??40;$('su').disabled=S.t.su==null;$('suo').textContent=S.t.su==null?'yok':f(S.t.su,1)+' m';
   $('ayarOzet').textContent=`yük ${yuk().yazi}, temel derinliği ${f(S.t.D,1)} m, su ${S.t.su==null?'yok':f(S.t.su,1)+' m'}`;
   $('yakin').setAttribute('aria-pressed',!S.tum);$('tum').setAttribute('aria-pressed',S.tum);$('kopyaD').textContent='';
   $('baslik').textContent=baslik();guc();raporBlok();secili();kesit();
   $('fark').textContent=S.tur==='pdf'?'PDF\'ten laboratuvar γ ve PI okunmaz; hazır Ankara örnekleri bunları içerdiği için qa değerleri farklıdır.':S.ankara?'Bu hazır örnek laboratuvarda ölçülen γ ve PI değerlerini içerir; PDF yüklemede bunlar okunmadığı için aynı sondajın qa değeri farklı çıkar.':'';
-  $('th').innerHTML=sonuc.k.map((c,i)=>`<tr class="${i===sonuc.zi?'zayif':''}"><td>${fz(c.z)}${i===sonuc.zi?' (en zayıf)':''}</td><td>${f(c.n)}</td><td>${c.dolgu?'dolgu':c.iri?'iri':'ince'}</td><td class="g3">${c.dolgu?'-':c.iri?`φ ${f(c.par,1)}°`:`cu ${f(c.par)} kPa`}</td><td>${c.dolgu?'-':f(c.qa)}</td><td>${c.al?`<span class="et" style="background:var(--${RENK[c.tip]})">${TIP[c.tip]}</span>`:c.dolgu?'dolgu, sayılmaz':c.z<S.t.D?'kazı içinde':'aralık dışı'}</td></tr>`).join('');
+  $('th').innerHTML=sonuc.k.map((c,i)=>c.atla?`<tr><td>${c.z===999?'?':fz(c.z)}</td><td>${c.z===999?f(c.n):'?'}</td><td>?</td><td class="g3">-</td><td>-</td><td>okunamadı, sayılmaz</td></tr>`:`<tr class="${i===sonuc.zi?'zayif':''}"><td>${fz(c.z)}${i===sonuc.zi?' (en zayıf)':''}</td><td>${f(c.n)}</td><td>${c.dolgu?'dolgu':c.iri?'iri':'ince'}</td><td class="g3">${c.dolgu?'-':c.iri?`φ ${f(c.par,1)}°`:`cu ${f(c.par)} kPa`}</td><td>${c.dolgu?'-':f(c.qa)}</td><td>${c.al?`<span class="et" style="background:var(--${RENK[c.tip]})">${TIP[c.tip]}</span>`:c.dolgu?'dolgu, sayılmaz':c.z<S.t.D?'kazı içinde':'aralık dışı'}</td></tr>`).join('');
   if(!$('p-kiyas').hidden)kiyas()}
 // raporun kendi dayanım değeri aynı kurala konursa ne çıkar
 function dayanim(){const q=yuk().q,l=S.rapor?.qem||[],d=S.bilgi?.day||(l.length?l.map(x=>({v:x.kpa,s:x.s})).sort((a,b)=>a.v-b.v)[0]:null);if(!d)return[];
   return[`Raporun verdiği taşıma gücü ${f(d.v)} kPa (s.${d.s}). Aynı kurala konursa: ${TIP[d.v>=2*q?0:d.v>=q?1:2]}.`]}
 /* ---- çıktı raporu: yazdırılabilir tek sayfa ---- */
 function ciktiCiz(){
-  const R=S.sondaj.map(B=>({B,r:hesapla1(B)})),tip=R.map(x=>x.r.tip),eksik=tip.some(t=>t==null),en=Math.max(-1,...tip.filter(t=>t!=null)),u=uyarilar(),y=yuk(),b=S.bilgi||{},su=B=>B.suYok?'yok':fz(B.su)+' m';
+  const R=S.sondaj.map(B=>({B,r:hesapla1(B)})),tip=R.map(x=>x.r.tip),eksik=tip.some(t=>t==null),en=Math.max(-1,...tip.filter(t=>t!=null)),u=uyarilar(),y=yuk(),b=S.bilgi||{},su=B=>B.suYok?'yok':fz(suH(B))+' m'+(B.su==null?' (varsayım)':''),zy=z=>z==null?'?':fz(z);
   const ana=en<0?'Veri yetersiz':en===0&&u.length?`Taşıma gücü yeterli, ama ${u.join(' ve ')} riski var`:TIP[en]+(eksik?' (bazı sondajlarda veri yetersiz)':''),uy=new Map();
   for(const{B,r}of R)for(const x of gucUyari(r,B)){if(!uy.has(x))uy.set(x,[]);uy.get(x).push(B.ad)}
-  const elle=S.sondaj.reduce((a,B)=>a+B.satir.filter(r=>Object.values(r.k).some(k=>String(k).startsWith('elle'))).length,0),isaret=S.sondaj.flatMap(B=>B.satir.flatMap(r=>r.uyari.map(x=>`${B.ad}, ${fz(r.z)} m: ${x}`)));
+  const elle=S.sondaj.reduce((a,B)=>a+B.satir.filter(r=>Object.values(r.k).some(k=>String(k).startsWith('elle'))).length,0),isaret=S.sondaj.flatMap(B=>B.satir.flatMap(r=>r.uyari.map(x=>`${B.ad}, ${zy(r.z)} m: ${x}`)));
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,et=t=>t==null?'veri yetersiz':`<span class="et" style="background:var(--${RENK[t]})">${TIP[t]}</span>`;
   $('kagit').innerHTML=`<div><h2>Temel ön değerlendirme raporu</h2><small>${new Date().toLocaleDateString('tr-TR')}. ${esc(S.baslik.split(' Satırı açınca')[0])}</small></div>
-  <div class="karar" style="background:${en<0?'#555':en===0&&u.length?'#8a4900':`var(--${RENK[en]})`}"><div class="big">${ana}</div><div>${en<0?'Temel tabanının altında doğal zemin SPT verisi yok.':en?ACIK[en]:'Yalnız taşıma gücü açısından yeterli.'} En olumsuz sondaj esas alındı.${R.some(x=>x.r.zi>=0&&x.r.k[x.r.zi].dis1.length)?` <b>⚠ Güvenilir değil: bazı sondajlarda karar katmanı, ağın eğitimde görmediği kadar sert veya derin.</b>`:''}${u.length?` Rapor ayrıca ${u.join(' ve ')} riski bildiriyor.`:''}</div></div>
+  <div class="karar" style="background:${en<0?'#555':en===0&&u.length?'#8a4900':`var(--${RENK[en]})`}"><div class="big">${ana}</div><div>${en<0?'Temel tabanının altında doğal zemin SPT verisi yok.':en?ACIK[en]:'Yalnız taşıma gücü açısından yeterli.'} En olumsuz sondaj esas alındı.${R.some(x=>x.r.zi>=0&&x.r.k[x.r.zi].dis1.length)?` <b>⚠ Güvenilir değil: bazı sondajlarda karar katmanı, ağın eğitimde görmediği kadar sert veya derin.</b>`:''}${S.sondaj.some(okunmayan)?' <b>⚠ Güvenilir değil: okunamayan satırlar hesaba katılmadı.</b>':''}${yukKusku()?' <b>⚠ Bina yükünü kontrol et.</b>':y.varsayim?' <b>⚠ Kat sayısı raporda yok, 4 kat varsayıldı. Bina daha yüksekse sonuç değişir.</b>':''}${u.length?` Rapor ayrıca ${u.join(' ve ')} riski bildiriyor.`:''}</div></div>
   <h3>1. Sondajlara göre sonuç</h3><table><thead><tr><th>Sondaj</th><th>Dolgu</th><th>Su</th><th>Temel derinliği</th><th>Bakılan aralık</th><th>En zayıf katman</th><th>qa (kPa)</th><th>Öneri</th></tr></thead><tbody>${R.map(({B,r})=>{const z=r.k[r.zi],D=derin(B);return`<tr><td>${esc(B.ad)}</td><td>${dolguAlt(B)?'0 - '+fz(dolguAlt(B))+' m':'-'}</td><td>${su(B)}</td><td>${fz(D)} m${B.D==null?' (varsayım)':''}</td><td>${fz(D)} - ${fz(D+6)} m</td><td>${z?`${fz(z.z)} m, N ${f(z.n)}, ${z.iri?'iri':'ince'}`:'-'}</td><td>${z?f(z.qa):'-'}</td><td>${et(r.tip)}</td></tr>`}).join('')}</tbody></table>
   <p>Bina yükü: <b>${esc(y.yazi)}</b>. Kural: qa ≥ ${f(2*y.q)} yeterli, ${f(y.q)} - ${f(2*y.q)} radye, altı kazıklı (ön öneri).</p>
   <h3>2. Raporun kendi değerlendirmesi</h3>${li([b.oneri?`Temel önerisi: ${b.oneri.v} (s.${b.oneri.s}).${en>=0&&b.oneri.v!==['yüzeysel','radye','kazıklı'][en]?' Bu sayfanın sonucu farklı; projede raporun ayrıntılı hesabı esastır.':''}`:'Temel önerisi okunamadı.',...dayanim(),S.rapor?.oturma?(S.rapor.oturma.asmiyor?`Oturma sınır içinde (s.${S.rapor.oturma.s})${S.rapor.oturma.cm.length?`: ${S.rapor.oturma.cm.map(c=>f(c,2)).join(' - ')} cm`:''}.`:`OTURMA SINIRI AŞILIYOR (s.${S.rapor.oturma.s}).`):'Oturma okunamadı.',S.rapor?.sivilasma?`SIVILAŞMA RİSKİ bildiriliyor (s.${S.rapor.sivilasma.s}).`:S.rapor?.sivYok?`Sıvılaşma riski yok deniyor (s.${S.rapor.sivYok.s}).`:'Sıvılaşma okunamadı.'])}
   <h3>3. Varsayımlar ve uyarılar</h3>${li([...[...uy].map(([x,a])=>`${a.length===R.length?'Tüm sondajlar':a.join(', ')}: ${x}`),...S.notlar,...isaret,...(elle?[`${elle} satır elle girildi veya düzeltildi.`]:[])])}
-  <h3>4. Hesapta kullanılan değerler</h3><div id="okunan">${S.sondaj.map(B=>`<table><caption>${esc(B.ad)}</caption><thead><tr><th>m</th><th>darbe</th><th>N</th><th>zemin</th><th>kaynak</th></tr></thead><tbody>${B.satir.map(r=>`<tr><td>${fz(r.z)}</td><td>${r.d.some(x=>x!=null)?r.d.map(x=>x??'?').join('/'):'-'}</td><td>${r.n}</td><td>${r.t==='?'?'ağ':r.t}</td><td>${etiket(r)}</td></tr>`).join('')}</tbody></table>`).join('')}</div>
+  <h3>4. Hesapta kullanılan değerler</h3><div id="okunan">${S.sondaj.map(B=>`<table><caption>${esc(B.ad)}</caption><thead><tr><th>m</th><th>darbe</th><th>N</th><th>zemin</th><th>kaynak</th></tr></thead><tbody>${B.satir.map(r=>`<tr><td>${zy(r.z)}</td><td>${r.d.some(x=>x!=null)?r.d.map(x=>x??'?').join('/'):'-'}</td><td>${r.n??'?'}</td><td>${r.t==='?'?'ağ':r.t||'?'}</td><td>${etiket(r)}</td></tr>`).join('')}</tbody></table>`).join('')}</div>
   <small>CENG 481 ders projesi ön değerlendirmesidir; zemin ve temel etüdünün, mühendis hesabının yerine geçmez. qa, B = 1 m ve D = 0,5 m'lik temele göre, güvenlik katsayısı 3 ile bulunur. Oturma ve sıvılaşma hesaplanmaz.</small>`}
 function katmanSec(i){S.sec=i;secili();kesit();
   const g=$('svg').querySelector(`[data-i="${i}"]`);g?.focus({preventScroll:true});
@@ -1098,11 +1119,13 @@ const degisti=t=>{S.onay=false;ciz(t)};
 function gecerli(e,enAz,enCok){ // boş -> null; hatalı -> undefined
   if(e.validity.badInput)return;if(e.value.trim()==='')return null;const v=Number(e.value);return Number.isFinite(v)&&v>=enAz&&v<=enCok?v:undefined}
 $('suYok').onchange=e=>{sakla();const B=A();B.suYok=e.target.checked;if(B.suYok)B.su=null;B.suK='elle';degisti(false)};
-// boş olan öteki sondajlara da yazılır; eğimli arazide (raporda derinlik aralığı varsa) yazılmaz
-$('dK').onchange=e=>{const v=gecerli(e.target,0,60);if(v===undefined){$('durum').textContent='Temel derinliği 0 ile 60 m arasında bir sayı olmalı.';e.target.value=A().D??'';return}
-  sakla();$('durum').textContent='';const B=A();B.D=v;B.DK='elle';if(v!=null&&!S.bilgi?.Dar)for(const X of S.sondaj)if(X.D==null){X.D=v;X.DK=`${B.ad} ile aynı`}degisti(false)};
-for(const[i,k,mx]of[['katK','kat',80],['yukK','kpa',2000]])$(i).onchange=e=>{const v=gecerli(e.target,1,mx);if(v===undefined||(k==='kat'&&v%1)){$('durum').textContent=`1 ile ${mx} arasında bir sayı gir.`;e.target.value=S.bina[k]??'';return}sakla();$('durum').textContent='';S.bina[k]=v;S.bina.kaynak='elle';degisti(false)};
-$('suK').onchange=e=>{const v=gecerli(e.target,0,60);if(v===undefined){$('durum').textContent='Yeraltı suyu 0 ile 60 m arasında bir sayı olmalı.';e.target.value=A().su??'';return}
+// varsayımda kalan öteki sondajlara da yazılır; eğimli arazide (raporda derinlik aralığı varsa) yazılmaz
+$('dK').onchange=e=>{const v=gecerli(e.target,0,60);if(v===undefined){$('durum').textContent='Temel derinliği 0 ile 60 m arasında bir sayı olmalı.';degisti(false);return}
+  sakla();$('durum').textContent='';const B=A(),r=v==null?S.bilgi?.Ds?.[B.ad]||S.bilgi?.D:null;B.D=r?r.v:v;B.DK=r?`rapor s.${r.s}`:'elle';if(v!=null&&!S.bilgi?.Dar)for(const X of S.sondaj)if(X.D==null){X.D=v;X.DK=`${B.ad} ile aynı`}degisti(false)};
+// kutu boşaltılınca rapordaki değere, o da yoksa varsayıma dönülür
+for(const[i,k,mx]of[['katK','kat',80],['yukK','kpa',2000]])$(i).onchange=e=>{let v=gecerli(e.target,1,mx);if(v===undefined||(k==='kat'&&v%1)){$('durum').textContent=`1 ile ${mx} arasında bir sayı gir.`;degisti(false);return}sakla();$('durum').textContent='';
+  const b=S.bilgi||{};if(k==='kat'){const r=v==null?b.kat:null;S.bina.kat=r?r.v:v;S.bina.katK=r?`rapor s.${r.s}`:'elle'}else{const r=v==null?b.yuk:null;S.bina.kpa=r?Math.round(r.v*10)/10:v;S.bina.yukK=r?`${r.yazi}, rapor s.${r.s}`:'elle';S.bina.yukElle=!r&&v!=null}degisti(false)};
+$('suK').onchange=e=>{const v=gecerli(e.target,0,60);if(v===undefined){$('durum').textContent='Yeraltı suyu 0 ile 60 m arasında bir sayı olmalı.';degisti(false);return}
   sakla();$('durum').textContent='';A().su=v;A().suK='elle';degisti(false)};
 $('tb').onchange=e=>{const el=e.target,{i,k}=el.dataset;if(k==null)return;const r=A().satir[i];let v,odak=el.id;
   if(k==='t'||k==='tarif')v=el.value;
@@ -1125,7 +1148,7 @@ $('csv').onclick=()=>{const l=['sondaj,derinlik_m,darbe1,darbe2,darbe3,spt_n,zem
 $('geri').onclick=()=>{if(gec.length){S=JSON.parse(gec.pop());S.onay=false;ciz()}};
 $('onayla').onclick=()=>{if(eksikler().length)return;S.onay=true;S.sec=-1;S.acik=-1;git('sonucE')};
 
-$('kat').oninput=e=>{S.bina.kat=+e.target.value;S.bina.kaynak='elle';sonucCiz()};$('d').oninput=e=>{A().D=+e.target.value;A().DK='elle';sonucCiz()};$('su').oninput=e=>{A().su=+e.target.value;A().suK='elle';sonucCiz()};
+$('kat').oninput=e=>{S.bina.kat=+e.target.value;S.bina.katK='elle';sonucCiz()};$('d').oninput=e=>{A().D=+e.target.value;A().DK='elle';sonucCiz()};$('su').oninput=e=>{A().su=+e.target.value;A().suK='elle';sonucCiz()};
 $('ciktiAc').onclick=()=>git('cikti');$('ciktiGeri').onclick=()=>git('sonucE');$('yazdir').onclick=()=>print();
 $('yakin').onclick=()=>{S.tum=false;sonucCiz()};$('tum').onclick=()=>{S.tum=true;sonucCiz()};
 $('svg').onclick=e=>{const g=e.target.closest('[data-i]');if(g)katmanSec(+g.dataset.i)};
