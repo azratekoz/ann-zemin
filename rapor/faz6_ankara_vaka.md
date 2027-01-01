@@ -10,6 +10,8 @@ Bu sınırları belirleyen, SK-1'de 6,5 m'deki zayıf kil katmanıdır (N = 8). 
 
 **Yerel zemin sınıfı ve yatak katsayısı (ön değer, `kod/yatak_sinif.py`).** Temel tabanından aşağı katman ağırlıklı (N60)30 SK-1'de 12,7 (ZE), SK-2'de 16,0 (ZD) bulunmuştur. Sondajlar 25 m olduğundan tabanın altında yalnız 23,5-24 m kapsanmakta, TBDY'nin istediği 30 m'ye ulaşılamamaktadır; sınıflar bu yüzden yalnız ön değerdir. Rapor sınıfı eski yönetmeliğe göre Z3 olarak vermektedir; iki sınıflandırma birebir karşılaştırılamaz. 4 katlı konut için en zayıf katmanın qa'sıyla bulunan yatak katsayısı (ks = 40 × 3 × qa) SK-1'de yaklaşık 1090, SK-2'de 1640 t/m³'tür; rapordaki 1500-3000 t/m³ aralığının alt ucundadır.
 
+**Basit oturma kontrolü (ön değer, `kod/oturma.py`).** Rapor, 5 m kalınlığında sıkışabilir kil katmanında 1 kg/cm² basınç artışı için konsolidasyon deneyinden bulunan mv = 0,0164 cm²/kg ile 8,2 cm oturma hesaplamaktadır; bağıntı aynı girdilerle yeniden üretilmiştir. Laboratuvar değeri olmayan raporlar için mv, SPT'den Stroud'un ilişkisiyle (mv = 1 / (440 × N60)) tahmin edilebilir: SK-1'in aynı katmanındaki üç SPT ile mv = 0,0176 cm²/kg ve 8,8 cm bulunmuştur (laboratuvara göre %7 fazla). Rapordaki 1 kg/cm² yaklaşık 8 katlı bir binanın yüküne karşılık gelir. 20 × 30 m radye ve 2:1 yük yayılımıyla 4 katlı konutta (50-60 kPa) laboratuvar mv'siyle 3,4-4,1 cm oturma bulunmuştur; radye için izin verilen 12,5 cm'nin ve münferit temel için 7,5 cm'nin altındadır. Bu hesap ani ve farklı oturmayı içermez.
+
 Sonuçlar yalnız taşıma gücüne dayanır. Rapordaki oturma ve sıvılaşma uyarıları (aşağıda) geçerliliğini korur.
 
 
