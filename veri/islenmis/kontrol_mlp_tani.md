@@ -43,8 +43,14 @@ gd η=1e-3 (6), sgd η=1e-4 (15), `sifir relu 16-16` (25/25). 5C ve 5D ayarları
   Erken durdurma satırlarında eğri durma epoch'unda biter, etiket o noktaya göre verilir.
 - Ağ 1'de iç doğrulama küçük ve gürültülü (yaklaşık 2 saha, 23–34 satır); "aşırı" etiketi bu yüzden oynaktır.
 - Ağ 1 etiketleri ölçüm değil, korelasyon + gürültüyle üretilmiş zayıf etiketlerdir (Kişi 2'nin notu); eğri tanısı formülün öğrenilişini gösterir.
-- **Gürültü tabanı:** Ağ 1 için phi_tumu ≈ 0,044 ve cu ≈ 0,018 tabanları sözlü olarak bildirildi ama hiçbir kontrol notunda
-  doğrulanamadı. `taban_alti` sütunu bu yüzden boş (NaN); teyit gelince açılabilir.
+- **Gürültü tabanı ve `taban_alti` (2027-01-01'de dolduruldu):** taban, her koşunun iç eğitim satırlarından
+  0,5 × σ² / var(hedef) olarak hesaplanır (σ: `s2_s3_etiket.py`'de etikete eklenen gürültü, φ için 1,5°, ln(cu) için 0,15).
+  Koşuların ortalama tabanı phi_tumu 0,0413 (0,0270–0,0664), cu 0,0171 (0,0141–0,0210). Daha önce sözlü bildirilen
+  0,044 ve 0,018 bu değerlere yakındır ama aynı değildir. `taban_alti`, son eğitim kaybı kendi tabanının altında kalan
+  koşu sayısıdır; yalnız Ağ 1 için doludur (Ağ 2'nin hedefi ölçümdür, eklenmiş gürültü yoktur).
+- `taban_alti` kaba bir ezberleme göstergesidir: taban beklenen değerdir, tek tek örneklemlerde gürültü daha küçük
+  ya da büyük olabilir. Dropout'lu ayarlarda eğitim kaybı dropout gürültüsünü de içerebileceği için 0 çıkması
+  "ezber yok" demek değildir.
 - Eşikler yukarıda belirtildiği gibi sonradan seçildi.
 
 ## Ortam
