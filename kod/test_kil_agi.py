@@ -5,7 +5,9 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kil_agi import KAT, VERI, katlar  # noqa: E402
+import numpy as np  # noqa: E402
+
+from kil_agi import KAT, VERI, agirlik_sozlugu, agirliktan_tahmin, katlar, mlp_egit  # noqa: E402
 
 
 def test_veri():
@@ -24,6 +26,16 @@ def test_katlar():
     for _, g in d[ayni].groupby(["n60", "w_pct", "ll", "pl", "pi", "cu_kpa"]):
         assert len(set(f[g.index])) == 1                                    # aynı satırlar aynı katta
     assert pd.Series(f).value_counts().between(40, 52).all()
+
+
+def test_agirlik_dosyasi():
+    # kaydedilen ağırlıklar eğitilen ağla aynı tahmini vermeli (bütün katmanlar kaydedilmeli)
+    d = pd.read_csv(VERI)
+    X, y = d[["n60", "pi", "w_pct"]].to_numpy(float), d.cu_kpa.to_numpy(float)
+    tahmin, (olcek, ag, mu, sd) = mlp_egit(X, y, 42, epoch=5, sabir=None)
+    p = agirlik_sozlugu(olcek, ag, mu, sd)
+    assert [np.shape(w) for w in p["W"]] == [(8, 3), (1, 8)]
+    assert np.allclose(agirliktan_tahmin(p, X), tahmin(X))
 
 
 if __name__ == "__main__":

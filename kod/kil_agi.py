@@ -75,6 +75,22 @@ def mlp_egit(X, y, tohum, epoch, sabir):
     return (lambda Xg: np.exp(ag.tahmin(olcek.transform(Xg).T)[0] * sd + mu)), (olcek, ag, mu, sd)
 
 
+def agirlik_sozlugu(olcek, ag, mu, sd):
+    """Sayfanın ağ biçimi (demo/index.html, ag()): W[l][j] = j. nöronun girdi ağırlıkları, bütün katmanlar."""
+    return {"ort": olcek.mean_.tolist(), "std": olcek.scale_.tolist(), "mu": float(mu), "sd": float(sd),
+            "W": [w.T.tolist() for w in ag.W], "b": [b[:, 0].tolist() for b in ag.b]}
+
+
+def agirliktan_tahmin(p, X):
+    """agirlik_sozlugu'ndan cu (kPa); sayfadaki JavaScript hesabının Python karşılığı (tanh gizli, lineer çıkış)."""
+    a = (np.asarray(X, float) - p["ort"]) / p["std"]
+    for l, (W, b) in enumerate(zip(p["W"], p["b"])):
+        a = a @ np.asarray(W).T + b
+        if l < len(p["W"]) - 1:
+            a = np.tanh(a)
+    return np.exp(a[:, 0] * p["sd"] + p["mu"])
+
+
 def capraz(df, fold, model, girdi, tohum, epoch, sabir):
     """Katların dışarıda kalan tahminleri (cu, kPa)."""
     X, y, t = df[girdi].to_numpy(float), df.cu_kpa.to_numpy(float), np.empty(len(df))
@@ -136,8 +152,7 @@ def main(hizli=False):
     X = df[GIRDILER[mlp]].to_numpy(float)
     for s in tohumlar:
         _, (olcek, ag, mu, sd) = mlp_egit(X, y, s, epoch, sabir)
-        agirlik.append({"ort": olcek.mean_.tolist(), "std": olcek.scale_.tolist(), "mu": mu, "sd": sd,
-                        "W": [w.T.tolist() for w in ag.W[1:]], "b": [b[:, 0].tolist() for b in ag.b[1:]]})
+        agirlik.append(agirlik_sozlugu(olcek, ag, mu, sd))
     json.dump({"girdi": GIRDILER[mlp], "hedef": "ln(cu_kPa)", "gizli": "tanh", "gecti": bool(gecti),
                "aralik": {c: [float(df[c].min()), float(df[c].max())] for c in GIRDILER[mlp]},
                "tohumlar": agirlik}, open(SONUC / "kil_agi_agirlik.json", "w"))
