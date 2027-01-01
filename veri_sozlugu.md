@@ -74,13 +74,27 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 |---|---|---|
 | 1 | Hedef `qu` mu `qa` mı | KARAR VERİLDİ (yol haritası): hedef `qu` (kPa). `qa = qu/3` sonradan hesaplanır |
 | 2 | İki ana veri setini (SPT'li Taipei ve etiketli sığ temel tablosu) bağlama yöntemi | KARAR VERİLDİ (Azra'nın 2026-12-20 Faz 2 raporu): iki aşamalı mimari. SPT'den φ için Hatanaka–Uchida (yalnız iri zeminlerde), cu için Stroud (yalnız ince zeminlerde, katsayıları ilgili kişi kaynaktan doğrular). `qu` etiketi karar 7'deki formülle üretilir |
-| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | **KARAR VERİLDİ (ekip, 2026-12-30):** qa ≥ 100 kPa yeterli; 50–100 kPa radye; < 50 kPa kazıklı (ön öneri). **Güncelleme (ekip, 2027-01-01):** eşikler bina yüküne bağlı (2q / q). Ayrıntı: aşağıda "Karar 3: temel tipi kuralı". |
+| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | **KARAR VERİLDİ (ekip, 2026-12-30):** qa ≥ 100 kPa yeterli; 50–100 kPa radye; < 50 kPa kazıklı (ön öneri). **Güncelleme (ekip, 2027-01-01):** eşikler bina yüküne bağlı (2q / q); yük ve yöntem denemelerinin en temkinli sonucu önerilir. Ayrıntı: aşağıda "Karar 3: temel tipi kuralı". |
 | 4 | Sentetik veri kullanılacak mı | KARAR VERİLDİ (Azra'nın raporu): evet, demo için. Yalnız eğitimde, `sentetik=1` ve üretim yöntemi bayrağıyla, önce böl sonra üret, test setine ve doğrulamaya asla girmez, ablasyon yapılır |
 | 5 | Bölme stratejisi | KARAR VERİLDİ ve uygulandı: Taipei'de saha bazlı 5 kat, 116 deneyde yayına göre `GroupKFold` (Gandhi 2003 50 satırla tek başına bir kat), Ankara `test_mi=1`, `fold` boş |
 | 6 | Kapsam: kumlu zeminde sığ temel mi, kazık dahil mi | KARAR VERİLDİ (Azra'nın raporu): ana `qu` modeli sığ temel. Zenodo kazık verisi yalnız yan deney, ana modele girmez. Kore DB kapsam dışı (gelecek çalışma) |
 | 7 | qu etiketi için formül (116 deneyde Terzaghi, Meyerhof ve Vesić karşılaştırması) | **KARAR VERİLDİ (Faz 2, kural gereği): Terzaghi.** Ortanca mutlak yüzde hata: Terzaghi %16,39, Vesić %22,25, Meyerhof %23,83 (ortanca oran 0,98 / 0,91 / 1,10). Fark 2 puan eşiğinin üstünde. Şekil/derinlik faktörü yok (makale Tablo 3); şekil faktörlü sürümde de aynı (%16,85). Kaynak: Sci. Rep. 15:40402 Tablo 3, Terzaghi 1943, Meyerhof 1963, Vesić 1973. Kod: `kod/formuller.py`, `kod/formul_hata.py`. Sonuçlar: `sonuclar/formul_hata_116.csv`. Ayrıntı ve rapora notlar: `veri/islenmis/kontrol_sig_temel.md`. Ekipten itiraz gelirse yeniden çalıştırılır. |
 
 ## Karar 3: temel tipi kuralı
+
+**Aşama 1 güncellemesi (ekip, 2027-01-01 akşam): tek ve temkinli öneri.** Kod: `kod/temel_tipi.py` (`yuk_araligi`, `temel_derinlikleri`, `guvenli_karar`, `bina_sonucu`), testler: `kod/test_temel_tipi.py`.
+
+- **Yük:** raporda yük yazıyorsa o. Yoksa her bina türü için kat sayısı (bodrum dahil) × **12,5 kPa**; aralık yok. Bu bir **varsayımdır, kaynağı bulunamadı**; ekranda ve belgelerde böyle yazılır. Bina türü sorulur ama yükü değiştirmez. Kat da yük de yoksa 4 kat varsayılmaz. BASTIM statik raporları yalnız testtir. Bu raporlarda gerçek yük, kat × 12,5 varsayımından %20-63 fazla çıktı (A1-A 1,20; A1-B 1,34; A2-A 1,63 kat). Bu bir bulgudur; varsayımı ayarlamak için kullanılmaz.
+- **Temel derinliği:** bina bodrumluysa ve D < 3 m ise uyarı verilir, hesap D = 3 m ile de yapılır.
+- **Karar:** her sondajda bütün hesap yöntemleri (karara girmeyenler hariç) ve denenen temel derinlikleri için aşağıdaki kural uygulanır. **Sonuç, denemelerin en temkinlisidir** (kazıklı > radye > yeterli). Raporun kendi qa değeri varsa o da bir deneme sayılır.
+- Denemeler aynı sonucu vermiyorsa sonucun altına not düşülür (ör. "Bazı hesaplarda yeterli çıkıyor.") ve sonucu değiştiren etkenler cümleyle yazılır (yöntem, yük, temel derinliği, rapor değeri).
+- **"Kesin öneri yok"** yalnız gerekli bilgi okunamadığında: kat sayısı/yük, bakılan aralıktaki bir satırın derinliği veya SPT N'si, ya da tabanın altında kullanılabilir SPT yoksa.
+- **Bina sonucu:** bir sondajda bilgi eksikse "kesin öneri yok"; yoksa en olumsuz sondajın sonucu.
+- Denenip bırakılan: "Sınırda" sonucu (hesaplar ayrışınca sonuç vermemek). Killi zeminde dört formül çok ayrıştığı için çoğu bina "Sınırda" kalıyordu; ekip bunu kullanıcı için fazla belirsiz buldu. Ortadaki hesabı almak da denendi: kontrol örneğinde beş sondajın ikisine "yeterli" diyor, raporun kendi değeri ise radye veriyor.
+- Bedeli: araç bazen gereğinden ağır temel önerebilir; yüksek bina ve AVM'de "kazıklı" daha sık çıkar.
+- Kontrol örneği (10 kat konut, D = 1 m, bodrumlu, su 6 m, rapor qa 167 kPa): beş sondajın beşi de "radye", notu "Bazı hesaplarda yeterli çıkıyor."
+
+Aşağıdaki tek deneme kuralı (2q / q eşikleri, D…D + 6 m aralığı, su kuralı) her denemede aynen uygulanır.
 
 **Güncelleme (ekip, 2027-01-01):** kural bina yüküne ve temel derinliğine göre genelleştirildi. Kod: `kod/temel_tipi.py` (`bina_yuku`, `bina_karari`). Gerekçe: `rapor/faz6_karar_kurali_oneri.md`.
 
@@ -98,7 +112,7 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 - Yeraltı suyu temel tabanının üstündeyse (`yasu` < gerçek D) sınıf en az radye olur.
 - **4 katta eşikler eskisiyle aynı (100 / 50 kPa), ama qa değişebilir:** aralık artık zemin üstünden 6 m değil, D'den D + 6 m. Ankara SK-1'de 6,5 m katmanı aralığa girer ve en düşük qa 215 → 123 kPa olur (D = 0,5–5 m; sınıf yine "yeterli").
-- `sonuclar/ankara_*`, `kontrol_ankara_vaka.md` ve `rapor/faz6_ankara_vaka.md` **eski aralıkla** (≤ 6 m) üretilmiştir. `demo/index.html` yeni kuralı uygular.
+- `sonuclar/ankara_satir.csv`, `ankara_karar.csv`, `ankara.png` ve `kontrol_ankara_vaka.md` **eski kuralla** (≤ 6 m, tek hesap) üretilmiştir. Aşama 1 kuralıyla sonuçlar: `kod/deney_ankara_yeni.py` → `sonuclar/ankara_yeni_*`; `rapor/faz6_ankara_vaka.md` ilk bölümü bunlara dayanır.
 - 116 deneyin temel tipi etiketi değişmedi (ölçülen qu, q = 50).
 
 **Varsayım ve dayanak**
