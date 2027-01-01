@@ -1,6 +1,9 @@
 # Öneri: temel tipi kuralının bina yükü ve temel derinliğine göre genelleştirilmesi
 
-Durum: **ÖNERİ, ekip onayı bekliyor** (2027-01-01). Karar 3 (`veri_sozlugu.md`) onaya kadar geçerlidir.
+Durum: **ekip onayladı (2027-01-01), iki eklemeyle:** qa her zaman B = 1 m, D = 0,5 m ile hesaplanır
+(gerçek D yalnız 6 m'lik aralığı ve su kontrolünü belirler); aralıkta doğal zeminde SPT yoksa
+"veri yetersiz". Kat sayısına bodrumlar dahil; raporda t/m² varsa × 9,81. Geçerli metin:
+`veri_sozlugu.md`, Karar 3.
 
 ## Neden
 Karar 3'ün 100 / 50 kPa eşikleri 4 katlı, yaklaşık 50 kPa yüklü bir bina varsayar. Daha ağır bir binada
@@ -30,11 +33,11 @@ Bina taban basıncı `q` (kPa):
   aşağı, D ile D + 6 m arasında. Böylece bodrumlu yapıda kazılıp atılan katman kararı belirlemez.
 - Kazılan toprağın ağırlığını yükten düşmek (net basınç, q − γ·D) **önerilmiyor**: sonucu daha iyimser yapar.
 
-## Etkisi (eşiklerden hesaplandı; qa değerleri sabit tutuldu)
-| qa (kPa) | "yeterli" en çok | "radye" en çok |
-|---|---|---|
-| 215 (Ankara SK-1, B = 1 m) | 8 kat | 17 kat |
-| 136 (Ankara SK-2, B = 1 m) | 5 kat | 10 kat |
+## Etkisi (yeni aralık, B = 1 m, D = 0,5 m)
+| sondaj | en düşük qa (kPa) | "yeterli" en çok | "radye" en çok |
+|---|---|---|---|
+| Ankara SK-1 | 123 (eski aralıkta 215) | 4 kat | 9 kat |
+| Ankara SK-2 | 136 | 5 kat | 10 kat |
 
 Ekip notundaki örnek (SK-2, qa = 277 kPa): q = 275 ile **radye** (sınırda), raporda yazan q = 332 ile
 **kazıklı**. Bugünkü kural "yeterli" diyor.
@@ -42,13 +45,14 @@ Ekip notundaki örnek (SK-2, qa = 277 kPa): q = 275 ile **radye** (sınırda), r
 ## Sınırlılıklar
 - Yalnız taşıma gücü. Oturma veya sıvılaşma uyarısı olan raporda düz "yeterli" yazılmamalı.
 - Radyenin kendi B'si ile qu yeniden hesaplanmıyor; qa tekil temel boyutuyla bulunuyor.
-- qa, seçilen B ve D'ye bağlıdır. Ağ 2'nin eğitim aralığı dışındaki D ve B için uyarı gösterilmeli.
+- qa, hesap için sabitlenen B = 1 m, D = 0,5 m'ye bağlıdır; daha geniş veya derin temelin kazancı sayılmaz.
 - 12,5 kPa/kat kaba bir varsayımdır.
 
 ## Sayfaya ekleme (Azra)
-- `tip(qu, D, su)` yerine `tip(qu, D, su, q)`: `const s = qa>=2*q ? 0 : qa>=q ? 1 : 2`.
-- Girişe "bina yükü (kPa)" veya "kat sayısı" alanı.
-- En zayıf katman penceresi: `c.z<=6` yerine `c.z>=t.D && c.z<=t.D+6`.
-- Ekrandaki "50 ve 100 kPa" eşik yazıları q'ya göre değişmeli.
+- qu'yu her zaman B = 1, D = 0,5 ile hesapla (su düzeltmesi dahil).
+- `tip(qu, D, su, q)`: `s = qa>=2*q ? 0 : qa>=q ? 1 : 2`; su kontrolü gerçek D ile.
+- Satır seçimi: `c.z<=6` yerine `c.z>=Math.max(D,dolgu) && c.z<=D+6`; satır yoksa "veri yetersiz".
+- Girişe bina yükü (kPa veya t/m²) ya da kat sayısı (bodrumlar dahil).
+- Ekrandaki "50 ve 100 kPa" yazıları q'ya göre değişmeli.
 
-Python karşılığı: `kod/temel_tipi.py` → `temel_tipi(qu, D, yasu, q)`; varsayılan q = 50 eski sonuçları verir.
+Python karşılığı: `kod/temel_tipi.py` → `bina_yuku`, `bina_karari`.

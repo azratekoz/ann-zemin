@@ -74,7 +74,7 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 |---|---|---|
 | 1 | Hedef `qu` mu `qa` mı | KARAR VERİLDİ (yol haritası): hedef `qu` (kPa). `qa = qu/3` sonradan hesaplanır |
 | 2 | İki ana veri setini (SPT'li Taipei ve etiketli sığ temel tablosu) bağlama yöntemi | KARAR VERİLDİ (Azra'nın 2026-12-20 Faz 2 raporu): iki aşamalı mimari. SPT'den φ için Hatanaka–Uchida (yalnız iri zeminlerde), cu için Stroud (yalnız ince zeminlerde, katsayıları ilgili kişi kaynaktan doğrular). `qu` etiketi karar 7'deki formülle üretilir |
-| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | **KARAR VERİLDİ (ekip, 2026-12-30):** qa ≥ 100 kPa yeterli; 50–100 kPa radye; < 50 kPa kazıklı (ön öneri). Ayrıntı: aşağıda "Karar 3: temel tipi kuralı". |
+| 3 | Temel tipi etiketi için kural eşikleri (qa, derinlik, yeraltı suyu) | **KARAR VERİLDİ (ekip, 2026-12-30):** qa ≥ 100 kPa yeterli; 50–100 kPa radye; < 50 kPa kazıklı (ön öneri). **Güncelleme (ekip, 2027-01-01):** eşikler bina yüküne bağlı (2q / q). Ayrıntı: aşağıda "Karar 3: temel tipi kuralı". |
 | 4 | Sentetik veri kullanılacak mı | KARAR VERİLDİ (Azra'nın raporu): evet, demo için. Yalnız eğitimde, `sentetik=1` ve üretim yöntemi bayrağıyla, önce böl sonra üret, test setine ve doğrulamaya asla girmez, ablasyon yapılır |
 | 5 | Bölme stratejisi | KARAR VERİLDİ ve uygulandı: Taipei'de saha bazlı 5 kat, 116 deneyde yayına göre `GroupKFold` (Gandhi 2003 50 satırla tek başına bir kat), Ankara `test_mi=1`, `fold` boş |
 | 6 | Kapsam: kumlu zeminde sığ temel mi, kazık dahil mi | KARAR VERİLDİ (Azra'nın raporu): ana `qu` modeli sığ temel. Zenodo kazık verisi yalnız yan deney, ana modele girmez. Kore DB kapsam dışı (gelecek çalışma) |
@@ -82,16 +82,24 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 ## Karar 3: temel tipi kuralı
 
-`qa = qu / 3` (kPa). Sınıflar sırayla uygulanır:
+**Güncelleme (ekip, 2027-01-01):** kural bina yüküne ve temel derinliğine göre genelleştirildi. Kod: `kod/temel_tipi.py` (`bina_yuku`, `bina_karari`). Gerekçe: `rapor/faz6_karar_kurali_oneri.md`.
+
+**Bina yükü `q` (kPa):** raporda yük varsa o (t/m² ise × 9,81); yoksa kat sayısı × 12,5 (**bodrumlar dahil**); o da yoksa 4 kat, 50 kPa (varsayım olarak belirtilir).
+
+**qa:** `qa = qu / 3`, qu her zaman **B = 1 m, D = 0,5 m** ile hesaplanır. Gerçek temel derinliği qa'yı büyütmez.
+
+**Bakılan aralık:** gerçek temel derinliği D'den D + 6 m'ye kadar, doğal zemindeki SPT satırları; en düşük qa alınır. Bu aralıkta doğal zeminde SPT yoksa sonuç **"veri yetersiz"**.
 
 | Koşul | Sınıf |
 |---|---|
-| qa ≥ 100 | yeterli (yüzeysel temel) |
-| 50 ≤ qa < 100 | radye |
-| qa < 50 | kazıklı (ön öneri, ayrıntılı inceleme gerekir) |
+| qa ≥ 2q | yeterli (yüzeysel temel) |
+| q ≤ qa < 2q | radye |
+| qa < q | kazıklı (ön öneri, ayrıntılı inceleme gerekir) |
 
-- Yeraltı suyu temel tabanının üstündeyse (`yasu_derinligi_m` < `D_m`) sınıf en az radye olur.
-- Derinlik için ayrı eşik yoktur; etkisi qu'nun içindedir.
+- Yeraltı suyu temel tabanının üstündeyse (`yasu` < gerçek D) sınıf en az radye olur.
+- **4 katta eşikler eskisiyle aynı (100 / 50 kPa), ama qa değişebilir:** aralık artık zemin üstünden 6 m değil, D'den D + 6 m. Ankara SK-1'de 6,5 m katmanı aralığa girer ve en düşük qa 215 → 123 kPa olur (D = 0,5–5 m; sınıf yine "yeterli").
+- `sonuclar/ankara_*`, `kontrol_ankara_vaka.md` ve `rapor/faz6_ankara_vaka.md` **eski aralıkla** (≤ 6 m) üretilmiştir; `demo/index.html` de henüz eski kuralı uygular.
+- 116 deneyin temel tipi etiketi değişmedi (ölçülen qu, q = 50).
 
 **Varsayım ve dayanak**
 - Bina 4 katlı, kat yükü 12,5 kPa, toplam yaklaşık 50 kPa ([Structville](https://structville.com/design-of-buoyancy-raft-foundations)).
