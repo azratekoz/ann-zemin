@@ -13,7 +13,14 @@ Kumlu (iri) katman: bugünkü hesap kalır (Ağ 1 phi -> Terzaghi); değer dış
 Ağ: Ağ 1 Taipei'de eğitildi. Killi zeminde en çok N = 21 gördü; daha sert kilde değeri karara girmez,
 yalnız bilgi olarak döner. Kumda N aralığı 1-56; dışındaysa uyarı verilir ama karara girer.
 N en çok 50 alınır. Enerji oranı bilinmiyorsa N60 = N kabul edilir ve bu yazılır.
+
+Kil ağı (ekip kararı, 2027-01-02): Mbarak verisiyle eğitilen ağ (sonuclar/kil_agi_agirlik.json, girdiler N60, PI,
+su içeriği w) kilde ek yöntemdir. İki koşulla karara girer: satırda w var ve girdiler eğitim aralığında
+(N60 1-50 makaleye göre, PI 7-80, w veri setindeki aralık). w varsa ama aralık dışındaysa değer yalnız bilgidir;
+w yoksa hesaplanmaz. cu -> qa formüllerle aynı iki katsayıyla. Ağ formülden "daha iyi" değildir: çapraz
+doğrulamada aynı düzeyde, dış verilerde formülü geçemedi (sonuclar/kil_agi_ozet.md, kil_dis_test.md).
 """
+import json
 import sys
 from pathlib import Path
 
@@ -30,6 +37,34 @@ TURKIYE = (32.639, 2.771)    # cu = a + b x N60
 AG_ARALIK = {"ince": (0.67, 21.0), "iri": (1.0, 56.0)}  # Ağ 1 eğitim verisindeki SPT N aralığı
 MEDYAN = {"ince": {"gama": 18.8352, "pi": 16.0}, "iri": {"gama": 18.8352, "pi": 0.0}}  # sayfayla aynı
 AG = "Ağ"
+KIL_AGI = "Kil ağı"
+KIL_AGI_DOSYA = Path(__file__).resolve().parent.parent / "sonuclar" / "kil_agi_agirlik.json"
+KIL_AGI_ARALIK = {"n60": (1.0, 50.0), "pi": (7.0, 80.0)}   # makaledeki aralık; w JSON'dan
+_kil_agi = None
+
+
+def kil_agi_cu(n60_, pi, w):
+    """Kil ağının cu tahmini (kPa), 5 tohumun ortalaması. Sayfadaki hesapla aynı ileri geçiş."""
+    global _kil_agi
+    if _kil_agi is None:
+        _kil_agi = json.load(open(KIL_AGI_DOSYA))
+    x = np.array([n60_, pi, w], float)
+    out = []
+    for p in _kil_agi["tohumlar"]:
+        a = (x - p["ort"]) / p["std"]
+        for i, (W, b) in enumerate(zip(p["W"], p["b"])):
+            a = np.asarray(W) @ a + b
+            if i < len(p["W"]) - 1:
+                a = np.tanh(a)
+        out.append(np.exp(a[0] * p["sd"] + p["mu"]))
+    return float(np.mean(out))
+
+
+def kil_agi_araligi():
+    global _kil_agi
+    if _kil_agi is None:
+        _kil_agi = json.load(open(KIL_AGI_DOSYA))
+    return {**KIL_AGI_ARALIK, "w": tuple(_kil_agi["aralik"]["w_pct"])}
 
 
 def _yaz(x):
@@ -67,10 +102,10 @@ def kil_qa(n60_, pi, gama, su=None):
             for ad, cu in cu_yontemleri(n60_, pi).items() for k, kat in K.items()}
 
 
-def satir_hesabi(z, n, tur, pi=None, gama=None, su=None, ag_qa=None, enerji=None):
+def satir_hesabi(z, n, tur, pi=None, gama=None, su=None, ag_qa=None, enerji=None, w=None):
     """Bir SPT satırı -> {"z", "qa": {yöntem: kPa}, "karar_disi": {yöntem}, "uyarilar": [...]}.
 
-    tur: "ince" (kil, silt) veya "iri" (kum, çakıl). n None = N okunamadı (qa boş döner;
+    tur: "ince" (kil, silt) veya "iri" (kum, çakıl). w: su içeriği (%), varsa kil ağı denenir. n None = N okunamadı (qa boş döner;
     guvenli_karar bunu "kesin öneri yok" sayar). ag_qa: sayfanın / Ağ 1'in bu satır için qa'sı.
     """
     if tur not in ("ince", "iri"):
@@ -97,9 +132,25 @@ def satir_hesabi(z, n, tur, pi=None, gama=None, su=None, ag_qa=None, enerji=None
     for ad, v in (("PI", pi), ("gama", gama)):
         if v is None:
             c["uyarilar"].append(f"{ad} okunamadı, medyan ({_yaz(MEDYAN[tur][ad.lower()])}) kullanıldı.")
+    pi_okundu = pi is not None
     pi = MEDYAN[tur]["pi"] if pi is None else pi
     gama = MEDYAN[tur]["gama"] if gama is None else gama
     c["qa"].update(kil_qa(n_, pi, gama, su))
+    if w is not None and not (isinstance(w, float) and np.isnan(w)):
+        ar = kil_agi_araligi()
+        deger = {"n60": n_ if n <= N_UST else float(n), "pi": pi, "w": float(w)}
+        disari = [k for k, (lo_, hi_) in ar.items() if not lo_ <= deger[k] <= hi_]
+        if not pi_okundu:
+            disari.append("PI okunamadı")
+        cu = kil_agi_cu(n_, pi, w)
+        g = etkin_gama(gama, su)
+        for k, kat in K.items():
+            ad = f"{KIL_AGI}, K={k}"
+            c["qa"][ad] = (kat * cu + g * HD) / 3
+            if disari:
+                c["karar_disi"].add(ad)
+        if disari:
+            c["uyarilar"].append(f"Kil ağı yalnız bilgi, karara girmedi: {', '.join(disari)} eğitim aralığının dışında.")
     if ag_qa is not None:
         c["qa"][AG] = float(ag_qa)
         if disinda:
