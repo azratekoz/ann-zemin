@@ -10,12 +10,12 @@ KAT_YUKU = 12.5              # kPa / kat (bodrumlar dahil)
 VARSAYILAN_KAT = 4
 PENCERE = 6.0                # temel tabanından aşağı bakılan derinlik (m)
 
-# Kat başına yük (alt, üst; kPa / kat). Ekip kararı, 2027-01-02:
-# konut: 12,5, VARSAYIM (Karar 3'ün eski 4 kat x 12,5 = 50 kPa kabulü). Üst sınır için kaynak yok, bu yüzden
-#        aralık verilmez; onun yerine kararın değiştiği yük yazılır (guvenli_karar "esikler").
-# avm  : 12,5-20,4. Üst sınır tek bir projenin (STA4-CAD) üç bloğundaki en yüksek değer (katlar eşit
-#        sayılınca 14,9 / 16,7 / 20,4); genel bir sınır değildir, yalnız bu üç blokla doğrulanmıştır.
-KAT_YUKU_ARALIGI = {"konut": (12.5, 12.5), "avm": (12.5, 20.4)}
+# Kat başına yük: 12,5 kPa varsayımdır, kaynağı bulunamadı. Aralık kullanılmaz (ekip kararı, 2027-01-02).
+# BASTIM statik raporları yalnız testtir; bu değeri ayarlamak için kullanılmaz. Orada gerçek yük varsayımdan
+# %20-63 fazla çıktı: varsayım güvensiz tarafta olabilir. Bu yüzden sonuçla birlikte kararın değiştiği yük
+# yazılır (guvenli_karar "esikler", "esik_yazi"); kullanıcı kendi binasının yükünü onunla karşılaştırır.
+# Bina türü (konut / avm) sorulur ama artık yükü değiştirmez.
+KAT_YUKU_ARALIGI = {"konut": (12.5, 12.5), "avm": (12.5, 12.5)}
 BODRUM_D = 3.0               # bodrumlu binada denenen en küçük temel derinliği (m)
 
 
@@ -40,8 +40,8 @@ def bina_yuku(rapor_kpa=None, rapor_t_m2=None, kat=None):
 def yuk_araligi(rapor_kpa=None, rapor_t_m2=None, kat=None, tur=None):
     """Bina yükünün alt ve üst değeri (kPa) ve kaynağı: (alt, ust, kaynak).
 
-    Raporda yük yazıyorsa alt = ust = o değer. Yoksa kat sayısı x KAT_YUKU_ARALIGI[tur].
-    tur bilinmiyorsa (None) bütün türleri kapsayan aralık alınır (12,5-20,4). Yük de kat da yoksa (None, None, "eksik"):
+    Raporda yük yazıyorsa alt = ust = o değer. Yoksa kat sayısı x 12,5 kPa (varsayım); bu durumda da alt = ust.
+    tur yükü değiştirmez (KAT_YUKU_ARALIGI'nda bütün türler aynı). Yük de kat da yoksa (None, None, "eksik"):
     bu durumda 4 kat VARSAYILMAZ, karar "Kesin öneri yok" olur.
     """
     if tur is not None and tur not in KAT_YUKU_ARALIGI:

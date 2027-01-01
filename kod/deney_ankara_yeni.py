@@ -10,7 +10,7 @@ Ağ 1, deney_ankara.py ile aynı biçimde Taipei'de 5 tohumla eğitilir; tohum o
 
 Raporda kat sayısı ve temel derinliği YOK. Bu yüzden duyarlılık tablosu üretilir:
   kat 1-12, iki temel derinliği: dolgunun altı (bodrumsuz) ve 3 m (bodrumlu), iki yük kabulü:
-  konut 12,5 kPa/kat (varsayım, ekip kararı 2027-01-02) ve karşılaştırma için eski 12,5-15 (15'in kaynağı yok).
+  12,5 kPa/kat (varsayım, kaynağı yok; ekip kararı 2027-01-02) ve karşılaştırma için eski 12,5-15 (15'in kaynağı yok).
   Ayrıca her sondaj için kararın değiştiği bina yükü (esikler) yazılır.
 Rapor qa'sı: raporun qem değerlerinden, bakılan aralığa (D ... D + 6 m) düşenlerin en küçüğü.
 Yeraltı suyu 5 m (ankara_test.csv; raporun metni "5 m'de rastlanılmamıştır" diyor, loglarla çelişkili,
@@ -116,7 +116,8 @@ def main():
     es = es.assign(kat_radye=es.esik_radye / 12.5, kat_kazikli=es.esik_kazikli / 12.5)[
         ["sondaj", "bodrum", "D", "qa_min", "rapor_qa", "esik_radye", "esik_kazikli", "kat_radye", "kat_kazikli"]]
     md = ["# Ankara vakası, Aşama 1 kuralıyla", "",
-          "Bina sonucu (iki sondajın en olumsuzu). Raporda kat sayısı ve temel derinliği yok. "
+          "Bina sonucu (iki sondajın en olumsuzu). Kat başına yük 12,5 kPa (varsayım, kaynağı yok). "
+          "Raporda kat sayısı ve temel derinliği yok. "
           "`*` = hesaplar aynı sonucu vermiyor (en temkinli olanı yazıldı).", "",
           piv.to_markdown(), "",
           "## Kararın değiştiği bina yükü (kPa)", "",

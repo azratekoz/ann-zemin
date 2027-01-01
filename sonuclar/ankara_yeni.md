@@ -1,6 +1,6 @@
 # Ankara vakası, Aşama 1 kuralıyla
 
-Bina sonucu (iki sondajın en olumsuzu). Raporda kat sayısı ve temel derinliği yok. `*` = hesaplar aynı sonucu vermiyor (en temkinli olanı yazıldı).
+Bina sonucu (iki sondajın en olumsuzu). Kat başına yük 12,5 kPa (varsayım, kaynağı yok). Raporda kat sayısı ve temel derinliği yok. `*` = hesaplar aynı sonucu vermiyor (en temkinli olanı yazıldı).
 
 |   kat | bodrumsuz, 12,5 (varsayım)   | bodrumsuz, 12,5-15 (eski, 15 kaynaksız)   | bodrumlu, 12,5 (varsayım)   | bodrumlu, 12,5-15 (eski, 15 kaynaksız)   |
 |------:|:-----------------------------|:------------------------------------------|:----------------------------|:-----------------------------------------|

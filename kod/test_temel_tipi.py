@@ -62,10 +62,9 @@ def hata_verir(f, *a, **k):
 
 
 def test_yuk_araligi():
-    assert yuk_araligi(kat=10, tur="konut") == (125.0, 125.0, "kat")   # 12,5 varsayım, üst sınır yok
-    alt, ust, _ = yuk_araligi(kat=10, tur="avm")
-    assert alt == 125 and abs(ust - 204) < 1e-9
-    assert yuk_araligi(kat=10)[:2] == (alt, ust)  # tür bilinmiyor: bütün türler
+    assert yuk_araligi(kat=10, tur="konut") == (125.0, 125.0, "kat")
+    assert yuk_araligi(kat=10, tur="avm") == (125.0, 125.0, "kat")
+    assert yuk_araligi(kat=10) == (125.0, 125.0, "kat")  # tür yükü değiştirmez
     assert yuk_araligi(rapor_kpa=332, kat=22, tur="konut") == (332.0, 332.0, "rapor")
     alt, ust, kaynak = yuk_araligi(rapor_t_m2=10)
     assert abs(alt - 98.1) < 1e-9 and alt == ust and kaynak == "rapor"
@@ -83,7 +82,8 @@ def test_temel_derinlikleri():
     assert hata_verir(temel_derinlikleri, -1) and hata_verir(temel_derinlikleri, float("nan"))
 
 
-KONUT10 = (125.0, 150.0, "kat")
+# guvenli_karar'ın iki uçlu yükle çalışmasını sınamak için; yuk_araligi artık aralık üretmez
+ARALIK = (125.0, 150.0, "kat")
 
 
 def satir(z, *qa, disi=()):
@@ -111,7 +111,7 @@ def test_kontrol_ornegi():
         assert [round(v) for v in c["qa"]] == [lo, hi], (ad, c["qa"])
         assert bool(c["uyarilar"]) == (n > 21)   # ağ yalnız N > 21'de karardan çıkar
         # rapor değeri olmadan da aynı
-        assert guvenli_karar([kil(z, n, ag)], KONUT10, [1.0], yasu=6)["sonuc"] == "radye"
+        assert guvenli_karar([kil(z, n, ag)], yuk_araligi(kat=10, tur="konut"), [1.0], yasu=6)["sonuc"] == "radye"
     assert bina_sonucu(k.values()) == ("radye", False)
     # SK-2: en küçük qa raporun 167 kPa'sı; 83,5 kPa'nın üstünde radye, 167'nin üstünde kazıklı
     assert k["SK-2"]["esikler"] == {"radye": 83.5, "kazikli": 167.0}
@@ -119,67 +119,67 @@ def test_kontrol_ornegi():
 
 def test_kesin_sonuc():
     for qa, beklenen in (((300, 400), "yeterli"), ((160, 240), "radye"), ((60, 120), "kazikli")):
-        c = guvenli_karar([satir(3, *qa)], KONUT10, [1.0], yasu=6)
+        c = guvenli_karar([satir(3, *qa)], ARALIK, [1.0], yasu=6)
         assert c["sonuc"] == beklenen and c["kesin"] and c["aciklama"] == "" and c["nedenler"] == [] and c["olasi"] == [beklenen]
     # en zayıf katman belirler; pencere dışındaki ve dolgudaki zayıf satır sayılmaz
     s = [satir(1, 10), satir(3, 400), satir(5, 200), satir(9, 10)]
-    assert guvenli_karar(s, KONUT10, [1.0], yasu=6, dolgu=1.5)["sonuc"] == "radye"
+    assert guvenli_karar(s, ARALIK, [1.0], yasu=6, dolgu=1.5)["sonuc"] == "radye"
 
 
 def test_temkinli_nedenler():
-    c = guvenli_karar([satir(3, 260, 290)], KONUT10, [1.0], yasu=6)
+    c = guvenli_karar([satir(3, 260, 290)], ARALIK, [1.0], yasu=6)
     assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == ["Yük 125 yerine 150 kPa olursa sonuç değişiyor."]
     c = guvenli_karar([satir(3, 167, 253)], (125.0, 125.0, "rapor"), [1.0], yasu=6)
     assert c["sonuc"] == "radye" and not c["kesin"] and len(c["nedenler"]) == 1 and "167 kPa ile radye" in c["nedenler"][0]
 
 
 def test_esikler():
-    c = guvenli_karar([satir(3, 200, 260)], KONUT10, [1.0], yasu=6, kat=10)
+    c = guvenli_karar([satir(3, 200, 260)], ARALIK, [1.0], yasu=6, kat=10)
     assert c["esikler"] == {"radye": 100.0, "kazikli": 200.0}
     assert c["esik_yazi"] == ("Bina yükü 100 kPa'yı geçerse radye, 200 kPa'yı geçerse kazıklı olur "
                               "(kat başına 10 ve 20 kPa).")
     # eşiklerin kuralla tutarlılığı: eşiğin hemen altı ve üstü
     for q, beklenen in ((99, "yeterli"), (101, "radye"), (199, "radye"), (201, "kazikli")):
         assert guvenli_karar([satir(3, 200, 260)], (q, q, "rapor"), [1.0], yasu=6)["sonuc"] == beklenen, q
-    c = guvenli_karar([satir(3, 200)], KONUT10, [1.0], yasu=0.5)   # su tabanın üstünde
+    c = guvenli_karar([satir(3, 200)], ARALIK, [1.0], yasu=0.5)   # su tabanın üstünde
     assert c["esikler"]["radye"] == 0.0 and "her yükte en az radye" in c["esik_yazi"]
-    assert guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=150)["esikler"]["kazikli"] == 150
+    assert guvenli_karar([satir(3, 400)], ARALIK, [1.0], rapor_qa=150)["esikler"]["kazikli"] == 150
 
 
 def test_bodrum():
     # 8 m'deki zayıf katman yalnız D = 3 m penceresine (3-9 m) girer
     s = [satir(3, 400), satir(8, 200)]
-    assert guvenli_karar(s, KONUT10, [1.0], yasu=10)["sonuc"] == "yeterli"
-    c = guvenli_karar(s, KONUT10, [1.0, 3.0], yasu=10)
+    assert guvenli_karar(s, ARALIK, [1.0], yasu=10)["sonuc"] == "yeterli"
+    c = guvenli_karar(s, ARALIK, [1.0, 3.0], yasu=10)
     assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == ["Temel derinliği 1 yerine 3 m olursa sonuç değişiyor."]
     # su 2 m'de: D = 3 m'de temel suyun altında, en az radye
-    assert guvenli_karar([satir(4, 400)], KONUT10, [1.0, 3.0], yasu=2)["sonuc"] == "radye"
+    assert guvenli_karar([satir(4, 400)], ARALIK, [1.0, 3.0], yasu=2)["sonuc"] == "radye"
 
 
 def test_eksik_bilgi():
     iyi = satir(3, 400)
     for c in (guvenli_karar([iyi], yuk_araligi(), [1.0]),                          # kat ve yük yok
-              guvenli_karar([iyi, {"z": 4.5, "qa": {}}], KONUT10, [1.0]),          # N okunamadı
-              guvenli_karar([iyi, satir(None, 300)], KONUT10, [1.0]),              # derinlik okunamadı
-              guvenli_karar([iyi], KONUT10, [5.0]),                                # tabanın altında SPT yok
-              guvenli_karar([satir(3, 400, disi={"y0"})], KONUT10, [1.0]),         # karara giren yöntem yok
-              guvenli_karar([], KONUT10, [1.0])):
+              guvenli_karar([iyi, {"z": 4.5, "qa": {}}], ARALIK, [1.0]),          # N okunamadı
+              guvenli_karar([iyi, satir(None, 300)], ARALIK, [1.0]),              # derinlik okunamadı
+              guvenli_karar([iyi], ARALIK, [5.0]),                                # tabanın altında SPT yok
+              guvenli_karar([satir(3, 400, disi={"y0"})], ARALIK, [1.0]),         # karara giren yöntem yok
+              guvenli_karar([], ARALIK, [1.0])):
         assert c["sonuc"] == KESIN_YOK and c["nedenler"] and c["qa"] is None, c
     # pencerenin dışındaki okunamayan satır sonucu etkilemez
-    assert guvenli_karar([iyi, {"z": 20, "qa": {}}], KONUT10, [1.0])["sonuc"] == "yeterli"
+    assert guvenli_karar([iyi, {"z": 20, "qa": {}}], ARALIK, [1.0])["sonuc"] == "yeterli"
 
 
 def test_rapor_farki():
-    c = guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=167)
+    c = guvenli_karar([satir(3, 400)], ARALIK, [1.0], rapor_qa=167)
     assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == [
         "Raporun kendi qa değeri 167 kPa; aynı kuralla radye çıkıyor."]
-    assert guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=350)["sonuc"] == "yeterli"
+    assert guvenli_karar([satir(3, 400)], ARALIK, [1.0], rapor_qa=350)["sonuc"] == "yeterli"
 
 
 def test_karisik_zemin():
     # kum satırında yalnız bir yöntem var; yine de en zayıf katman olarak belirleyebilir
     kum = {"z": 4, "qa": {"Terzaghi": 200}}
-    c = guvenli_karar([satir(3, 350, 400), kum], KONUT10, [1.0])
+    c = guvenli_karar([satir(3, 350, 400), kum], ARALIK, [1.0])
     assert c["sonuc"] == "radye" and c["qa"] == (200.0, 200.0)
 
 

@@ -9,7 +9,7 @@ Kurallar (her biri "uyumlu", "çelişki" veya "bilgi" döner):
  2. Gerilme      : statikteki en yüksek zemin gerilmesi, iki qa'dan küçüğünü aşıyorsa çelişki.
                    (Hangi yük birleşiminde olduğu ve yönetmeliğin izin verdiği artış statik raporda kontrol edilmeli.)
  3. Ortalama     : ortalama taban basıncı qa'yı aşıyorsa çelişki.
- 4. Kat yükü     : ortalama basınç / kat, sayfanın varsaydığı aralığın (temel_tipi.KAT_YUKU_ARALIGI) dışındaysa
+ 4. Kat yükü     : ortalama basınç / kat, sayfanın varsaydığı yükten (temel_tipi.KAT_YUKU_ARALIGI) farklıysa
                    bilgi: bizim yük varsayımımız bu binaya uymuyor.
  5. Temel tipi   : statikteki temel tipi bizim önerimizden daha hafifse (ör. biz radye, statik tekil) çelişki;
                    daha ağırsa bilgi.
@@ -66,11 +66,11 @@ def karsilastir(statik, zemin, oneri=None, tur=None):
         kb = s["ort_basinc"] / s["kat"]
         ar = KAT_YUKU_ARALIGI.values() if tur is None else [KAT_YUKU_ARALIGI[tur]]
         alt, ust = min(a for a, _ in ar), max(u for _, u in ar)
-        var = f"varsayılan {_y(alt)}" if alt == ust else f"varsayılan aralık {_y(alt)}-{_y(ust)}"
+        varsayim = _y(alt) if alt == ust else f"{_y(alt)}-{_y(ust)}"
         if alt - 1e-9 <= kb <= ust + 1e-9:
-            ekle("kat yükü", "uyumlu", f"Kat başına {_y(kb)} kPa, {var} ile uyumlu.")
+            ekle("kat yükü", "uyumlu", f"Kat başına {_y(kb)} kPa, varsayımla ({varsayim}) aynı.")
         else:
-            ekle("kat yükü", "bilgi", f"Kat başına {_y(kb)} kPa, {var} kPa'dan farklı; "
+            ekle("kat yükü", "bilgi", f"Kat başına {_y(kb)} kPa, varsayım {varsayim} kPa; "
                                       "bu bina için statikteki yük kullanılmalı.")
     if s.get("temel") and oneri in SINIFLAR:
         t = TEMEL_AD.get(str(s["temel"]).strip().lower())
