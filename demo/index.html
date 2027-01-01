@@ -49,6 +49,12 @@ table{border-collapse:collapse;width:100%}th{text-align:start;font-weight:400;co
 #alt{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#alt #engel{flex:1 1 260px}
 @media(max-width:820px){.g2{display:none}}
 
+/* eşleştirme, yapıştırma */
+#yapKutu{display:grid;gap:8px}textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px;width:100%;white-space:pre}
+#esle .in{display:grid;gap:10px;padding-top:12px}#esleTablolar{display:grid;gap:10px}.scroll{overflow-x:auto}
+#esle th{vertical-align:top;min-width:120px}#esle th select{width:100%;padding:0 4px;color:var(--ink)}#esle th div{margin-top:4px}#esle td{white-space:nowrap}
+#esleAlt{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 0}
+
 /* sonuç */
 #ust{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-top:8px;padding-bottom:4px}#ust h2{flex:1 1 300px}
 #ana{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,6.5fr) minmax(0,6.5fr);grid-template-areas:"ayar ayar ayar" "kesit guc rapor" "kesit sec sec";grid-template-rows:auto auto 1fr;column-gap:24px;row-gap:10px}
@@ -97,12 +103,14 @@ button,input,select{min-height:44px}button.bag{min-height:36px}.in{padding-left:
 <button id="sec" class="ana">PDF dosyası seç</button><input id="dosya" type="file" accept="application/pdf,.pdf" tabindex="-1" aria-label="PDF dosyası">
 <p class="s">PDF yalnız bu tarayıcıda okunur; hiçbir yere gönderilmez ve saklanmaz.</p><div id="mesaj" role="status"></div></div>
 <div id="diger"><h3>Örnekle dene</h3><div id="ornekler" class="row"></div><small>Ankara: eğitimde kullanılmayan sondajlar. Taipei: eğitim verisinden zayıf zemin örnekleri.</small>
-<h3>Elle gir</h3><div><button id="elle">Elle gir</button></div></div></div></section>
+<h3>Elle gir</h3><div><button id="elle">Elle gir</button> <button id="yapAc" aria-expanded="false">Tablo yapıştır</button></div><div id="yapKutu" hidden><label for="yapMetin">Excel'den kopyaladığın satırları, başlıklarıyla birlikte yapıştır.</label><textarea id="yapMetin" rows="7" spellcheck="false"></textarea><div class="row"><button id="yapOku" class="ana">Sütunları eşleştir</button><small id="yapMesaj" role="status"></small></div></div></div></div></section>
+
+<section id="esle" hidden><div class="in"><h2>Sütunları eşleştir</h2><p class="s" id="esleAciklama"></p><div id="esleTablolar"></div><div id="esleAlt" class="row"><button id="esleOku" class="ana">Oku</button><button id="esleGeri">Vazgeç</button><small id="esleMesaj" role="status"></small></div></div></section>
 
 <section id="kontrol" hidden><div class="in">
 <div class="row" style="justify-content:space-between"><h2>Okunan değerleri kontrol et</h2><small id="kaynak"></small></div>
 <div id="ozet" role="status"></div>
-<div class="row"><div class="row" id="sekmeK" role="group" aria-label="Sondaj"></div><label for="suK">Yeraltı suyu (m)</label><input id="suK" type="number" inputmode="decimal" step="any" min="0" max="60"><small id="suKaynak"></small><small id="katmanlar"></small></div>
+<div class="row"><div class="row" id="sekmeK" role="group" aria-label="Sondaj"></div><label for="suK">Yeraltı suyu (m)</label><input id="suK" type="number" inputmode="decimal" step="any" min="0" max="60"><small id="suKaynak"></small><small id="katmanlar"></small><button id="esleAc" class="bag">Sütunları eşleştir (düzeltmeler silinir)</button></div>
 <small>Düzenlemek için satıra tıkla. <i>Soluk değerler</i> medyan veya rapor ortalamasıdır.</small>
 <table id="giris"><thead><tr><th>Derinlik</th><th>Darbe</th><th>N</th><th class="g2" style="width:28%">Katman tarifi</th><th>Zemin</th><th class="g2">γ (kN/m³)</th><th class="g2">PI</th><th>Kaynak</th></tr></thead><tbody id="tb"></tbody></table>
 <div id="alt"><button id="onayla" class="ana">Değerleri onayla</button><button id="ekle">Katman ekle</button><button id="geri">Geri al</button><small id="engel" role="status"></small><small id="durum" role="status"></small></div>
@@ -128,7 +136,7 @@ button,input,select{min-height:44px}button.bag{min-height:36px}.in{padding-left:
 <div id="p-ag" role="tabpanel" hidden><h3>φ ve cu'da sinir ağı önde, taşıma gücünde formül</h3><div id="cubuk"></div></div>
 <div id="p-sinir" role="tabpanel" hidden><ul id="sinir">
 <li>Bu bir ders projesi demosudur, zemin etüdünün yerine geçmez. Oturma ve sıvılaşma hesabı yapmaz; yalnız raporda yazanı gösterir.</li>
-<li>PDF okuma, denenen rapor biçimine göre yazıldı. Başka biçimde bir raporda değer eksik veya yanlış okunabilir; onaylamadan önce raporla karşılaştır.</li>
+<li>PDF okuma sütun başlıklarını tanımaya dayanır ve sınırlı sayıda düzenle denendi. Başka biçimde bir raporda değer eksik veya yanlış okunabilir; onaylamadan önce raporla karşılaştır.</li>
 <li>φ ve cu etiketleri ölçüm değil, korelasyonla üretilmiş zayıf etiketlerdir. Ağ 1 bu korelasyonu geri öğrenir.</li>
 <li>Ankara'da ölçülmüş taşıma gücü yok, bu yüzden oradaki sonucun doğruluğu ölçülmedi.</li>
 <li>Temel tipi kuralı 4 katlı bina ve yaklaşık 50 kPa yük varsayar. 50 kPa'nın altı için kazık önerisi ekibin çıkarımıdır.</li>
@@ -222,6 +230,133 @@ function raporOku(sayfalar){
   if(oturma&&!asim&&!(oturma.sinir!=null&&oturma.cm.some(c=>c>oturma.sinir)))oturma.asmiyor=true;
   return{sondaj:Object.values(sondaj).sort((a,b)=>a.ad.localeCompare(b.ad,'tr',{numeric:true})),su:var_?{v:var_.v,s:var_.s,celiski:su.filter(x=>!x.var).map(x=>x.s)}:null,
     piOrt:pi&&sayi(pi.m[3])<=100?{v:sayi(pi.m[3]),s:pi.s}:null,qem,oturma,sivilasma:siv||null,spt:adet?{n:+adet.m[1],s:adet.s}:null}}
+/* ---- başlıktan tablo tanıma (farklı rapor düzenleri) ---- */
+const KISISEL=/\b\d{11}\b|@|\b0\d{3}[ .]?\d{3}[ .]?\d{2}[ .]?\d{2}\b|T\.?\s?C\.?\s?Kimlik|Sicil|Ad[ıi]\s*-?\s*Soyad|Telefon|\bGSM\b|E-?mail|e-posta/i;
+const duz=s=>String(s).toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/\s+/g,' ').trim();
+// satır = aynı y; hücre = aralarında 5 pt'den az boşluk olan parçalar
+function hucrele(parcalar){
+  const rs=[];
+  for(const p of parcalar){if(!p.str||!p.str.trim())continue;const x=p.transform[4],y=p.transform[5];let r=rs.find(r=>Math.abs(r.y-y)<=3);if(!r)rs.push(r={y,a:[]});r.a.push({x,w:p.width,s:p.str})}
+  return rs.sort((a,b)=>b.y-a.y).map(r=>{const h=[];for(const p of r.a.sort((a,b)=>a.x-b.x)){const son=h[h.length-1];
+      if(son&&p.x-son.x1<=5){son.s+=(p.x-son.x1>1.2?' ':'')+p.s;son.x1=p.x+p.w}else h.push({x0:p.x,x1:p.x+p.w,s:p.s})}
+    for(const c of h)c.s=c.s.replace(/\s+/g,' ').trim();return{y:r.y,h:h.filter(c=>c.s)}}).filter(r=>r.h.length)}
+const SAYISAL=/^(\d+([.,]\d+)?\+?(\s*[-–]\s*\d+([.,]\d+)?)?(\s*m)?|RF|R|REF|REFÜ|NP|50\s*\/\s*\d+|\d+\s*[\/-]\s*\d+\s*[\/-]\s*\d+|[-–—])$/i;
+const DARBE_BASLIGI=/^(0\s*[-–]\s*15|15\s*[-–]\s*30|30\s*[-–]\s*45)(\s*cm)?$/i;
+const sayisalSayi=h=>h.filter(c=>SAYISAL.test(c.s)&&!DARBE_BASLIGI.test(c.s)).length;
+const veriSatiri=h=>h.length>=2&&sayisalSayi(h)>=2&&!h.some(c=>DARBE_BASLIGI.test(c.s));
+const KIMLIK=/(?:^|[^A-Za-zÇĞİÖŞÜçğıöşü])(SK|BH|S|B)\s*[-–]?\s*(\d{1,3})(?![\d.,])/;
+const KIMLIK_SATIRI=/sondaj|kuyu|bore\s?hole|boring|\blog\b|^\s*(SK|BH|S|B)\s*[-–]?\s*\d{1,3}\s*$/i;
+function kimlik(s){const m=KIMLIK.exec(s);return m?`${m[1]}-${+m[2]}`:null}
+
+function rolBul(baslik){
+  const b=duz(baslik);if(!b)return null;
+  if(/0\s*[-–]\s*15(?!\d)|\bn1\b|1\.\s*15/.test(b))return'd1';
+  if(/15\s*[-–]\s*30|\bn2\b|2\.\s*15/.test(b))return'd2';
+  if(/30\s*[-–]\s*45|\bn3\b|3\.\s*15/.test(b))return'd3';
+  if(/yass|yer ?alti su|y\.a\.s|ground ?water|water (level|table|depth)|\bgwl\b|\bgwt\b/.test(b))return'su';
+  if(/derinli[kg]|depth/.test(b))return'z';
+  if(/birim hacim|unit w(eigh)?t|gamma|γ|\bbha\b/.test(b))return'g';
+  if(/plastisite (indisi|indeksi)|plasticity index|(^| )(pi|ip)( |$|\()/.test(b))return'pi';
+  if(/uscs|zemin (sinifi|grubu)|soil (class|group)|group symbol|\bsymbol\b|\bsinif|^class\b/.test(b))return'zemin';
+  if(/tanim|description|litoloji|litholog|zemin (cinsi|turu)|soil type|^zemin$/.test(b))return'tarif';
+  if(/darbe sayilari|darbeler|blows|blow counts?/.test(b)&&!/\bn\b/.test(b))return'darbeler';
+  if(/\bn ?30\b|\bspt[ -]*\(?n\b|^n\b|\bn[ -]?(degeri|value)|^spt$|\(n\)/.test(b))return'n';
+  if(/sondaj|kuyu|bore ?hole|boring|^(bh|sk)( no)?$/.test(b))return'sondaj';
+  return null}
+const yeterli=rol=>rol.includes('z')&&(rol.includes('n')||(rol.includes('d2')&&rol.includes('d3'))||rol.includes('darbeler'));
+function rolleriKoy(basliklar){
+  const rol=basliklar.map(rolBul);
+  // aynı rol iki sütunda çıkarsa emin değiliz: ikisini de boş bırak (derinlik: "bitiş" sütunu atılır)
+  const z=rol.map((r,i)=>r==='z'?i:-1).filter(i=>i>=0);
+  if(z.length===2&&/bitis|bottom|\bto\b|\bson\b|alt/.test(duz(basliklar[z[1]])))rol[z[1]]=null;
+  for(const r of new Set(rol))if(r&&rol.filter(x=>x===r).length>1)rol.forEach((x,i)=>{if(x===r)rol[i]=null});
+  return rol}
+
+// sayfalar: her sayfa için hucrele() çıktısı -> tablolar
+function tablolar(sayfalar){
+  const T=[];let sonKimlik=null;
+  sayfalar.forEach((R,p)=>{
+    let i=0,baslangic=0;
+    const kimlikAra=(a,b)=>{for(let k=a;k<b;k++){const s=R[k].h.map(c=>c.s).join(' ');if(KIMLIK_SATIRI.test(s)){const id=kimlik(s);if(id)sonKimlik=id}}};
+    while(i<R.length){
+      if(!veriSatiri(R[i].h)){i++;continue}
+      let j=i+1;while(j<R.length&&(veriSatiri(R[j].h)||(R[j].h.length>=3&&sayisalSayi(R[j].h)>=1))&&R[j-1].y-R[j].y<60)j++;
+      if(j-i<2){i=j;continue}
+      const veri=R.slice(i,j);kimlikAra(baslangic,i);
+      // sütunlar: veri hücrelerinin x aralıklarının birleşimi
+      const sut=[];for(const c of veri.flatMap(r=>r.h).sort((a,b)=>a.x0-b.x0)){const s=sut[sut.length-1];if(s&&c.x0<s.x1)s.x1=Math.max(s.x1,c.x1);else sut.push({x0:c.x0,x1:c.x1})}
+      const mer=sut.map(s=>(s.x0+s.x1)/2),yakin=x=>mer.reduce((en,m,k)=>Math.abs(m-x)<Math.abs(mer[en]-x)?k:en,0);
+      const bas=sut.map(()=>[]);
+      for(let k=i-1,alt=R[i].y,n=0;k>=baslangic&&n<6&&alt-R[k].y<40&&!veriSatiri(R[k].h);alt=R[k].y,k--,n++)
+        for(const c of R[k].h){if(mer.filter(m=>m>c.x0&&m<c.x1).length>1||KISISEL.test(c.s))continue;
+          // tablo üstündeki yazılar başlık değildir: "Sondaj No: S-1", "BOREHOLE LOG BH-1", uzun cümleler
+          if(/:\s*\S/.test(c.s)||c.s.length>40||(R[k].h.length===1&&(c.s.length>20||(KIMLIK_SATIRI.test(c.s)&&kimlik(c.s)))))continue;const s=yakin((c.x0+c.x1)/2);
+          if(c.x0<sut[s].x1+30&&c.x1>sut[s].x0-30)bas[s].unshift(c.s)}
+      const basliklar=bas.map(b=>b.join(' '));
+      const satirlar=veri.map(r=>{const o=sut.map(()=>'');for(const c of r.h){const k=yakin((c.x0+c.x1)/2);o[k]+=(o[k]?' ':'')+c.s}return o.map(s=>KISISEL.test(s)?'':s)});
+      T.push({s:p+1,ad:sonKimlik,basliklar,satirlar,mer,rol:rolleriKoy(basliklar),eski:veri.filter(r=>/^SK\s*-\s*\d+\s+SPT\s+\d+[.,]\d+\s*-/i.test(r.h.map(c=>c.s).join(' '))).length});
+      i=baslangic=j}
+    kimlikAra(baslangic,R.length)});
+  // başlıksız devam tablosu, aynı sütun yerleşimindeki önceki tablonun eşlemesini alır
+  let onceki=null;for(const t of T){if(yeterli(t.rol))onceki=t;else if(onceki&&!t.basliklar.some(Boolean)&&t.mer.length===onceki.mer.length&&t.mer.every((m,k)=>Math.abs(m-onceki.mer[k])<15)){t.rol=onceki.rol;t.basliklar=onceki.basliklar}}
+  return T}
+
+const USCS=/^([GSMC])([WPMCLHI])?(?:\s*-\s*([GSMC])([WPMCLHI]))?$/;
+function zeminSinifi(s){
+  const m=USCS.exec(String(s).trim().toUpperCase());
+  if(m&&(m[2]||String(s).trim()===m[1])){const a='GS'.includes(m[1])?'iri':'ince';return{t:m[3]&&('GS'.includes(m[3])?'iri':'ince')!==a?null:a,kod:m[0]}}
+  for(const k of String(s).toLocaleLowerCase('tr').split(/[^a-zçğıöşü]+/)){const e=k.replace(/ı/g,'i');
+    if(k==='kil'||k==='silt'||e==='clay'||e==='silt')return{t:'ince'};if(k==='kum'||k==='çakıl'||e==='sand'||e==='gravel')return{t:'iri'};if(k==='dolgu'||e==='fill')return{t:null,dolgu:true}}
+  return{t:null}}
+const ondalik=s=>{const m=/^\s*(\d+(?:[.,]\d+)?)\s*(m)?\s*$/i.exec(s||'');return m?+m[1].replace(',','.'):null};
+// eşlemesi yapılmış tablolar -> sondajlar. Okunamayan alan boş kalır ve işaretlenir.
+function satirlariOku(T,kaynak){
+  const sondaj={},notlar=[],su={};let adsiz=false;
+  for(const t of T){
+    const k=r=>t.rol.indexOf(r),al=(s,r)=>k(r)<0?'':(s[k(r)]||'').trim();
+    const bg=k('g')<0?'':duz(t.basliklar[k('g')]||''),ton=/t\/m|g\/cm|gr\/cm/.test(bg);
+    let ad=null;
+    for(const s of t.satirlar){
+      if(k('sondaj')>=0&&al(s,'sondaj'))ad=kimlik(al(s,'sondaj'))||kimlik('SK-'+al(s,'sondaj'))||ad;
+      const uyari=[],zh=al(s,'z'),zm=/^\s*(\d+(?:[.,]\d+)?)\s*(?:m)?\s*(?:[-–]\s*\d+(?:[.,]\d+)?\s*(?:m)?)?\s*$/i.exec(zh);
+      let z=zm?+zm[1].replace(',','.'):null;if(z!=null&&z>60)z=null;
+      let d=['d1','d2','d3'].map(r=>al(s,r));
+      if(al(s,'darbeler')){const p=al(s,'darbeler').split(/\s*[\/+–-]\s*|\s+/);if(p.length===3)d=p;else uyari.push('Darbe sayıları okunamadı.')}
+      const ref=v=>/^(RF|R|REF|REFÜ|50\s*\/\s*\d+)$/i.test(v),tam=v=>/^\d{1,3}$/.test(v)?+v:null,dn=d.map(tam),rn=al(s,'n').replace(/^50\s*\+$/,'50');
+      let n=null,not='';
+      if(ref(rn)||d.some(ref)){n=50;not='refü, N = 50'}
+      else if(dn[1]!=null&&dn[2]!=null){const top=dn[1]+dn[2];n=Math.min(top,50);if(top>50)not=`toplam ${top}, 50 ile sınırlandı`;
+        if(k('n')>=0&&tam(rn)!=null&&tam(rn)!==top)uyari.push(`N uyumsuz: raporda ${rn}, darbe toplamı ${top}. Toplam kullanıldı${top>50?' (50 ile sınırlandı)':''}.`)}
+      else if(tam(rn)!=null){n=Math.min(tam(rn),50);if(tam(rn)>50)not=`raporda ${rn}, 50 ile sınırlandı`}
+      else uyari.push('SPT N okunamadı.');
+      const zem=al(s,'zemin'),tr=al(s,'tarif');let c=zeminSinifi(zem);if(!c.t&&!c.dolgu&&tr)c=zeminSinifi(tr);
+      if(z==null&&n==null&&!zem&&!tr)continue;
+      if(z==null)uyari.push('Derinlik okunamadı.');
+      if(!c.t)uyari.push(c.dolgu?'Dolgu katmanı: sınıfı sen seç ya da satırı sil.':'Zemin sınıfı okunamadı.');
+      let g=null,pi=null;const gh=al(s,'g'),ph=al(s,'pi');
+      if(gh&&!/^[-–—]$/.test(gh)){let v=ondalik(gh);if(v!=null&&ton)v=Math.round(v*981)/100;if(v!=null&&v>=10&&v<=26)g=v;else uyari.push('γ okunamadı veya birimi belirsiz; boş bırakıldı.')}
+      if(ph&&!/^[-–—]$/.test(ph)){const v=/^NP$/i.test(ph)?0:ondalik(ph);if(v!=null&&v<=100)pi=v;else uyari.push('PI okunamadı; boş bırakıldı.')}
+      const sad=ad||t.ad||(adsiz=true,'SK-1'),S=sondaj[sad]||(sondaj[sad]={ad:sad,satir:[],katman:[]});
+      const ayni=z!=null&&S.satir.find(r=>r.z===z);
+      if(ayni){if(ayni.n!==n&&!ayni.uyari.some(u=>u.startsWith('Aynı derinlik')))ayni.uyari.push('Aynı derinlik başka tabloda farklı N ile geçiyor; kontrol et.');continue}
+      const ky=v=>v?kaynak(t):'okunamadı';
+      S.satir.push({z,d:dn,n,not,uyari,t:c.t,tarif:tr||zem,g,pi,k:{z:ky(z!=null),d:ky(dn.some(x=>x!=null)),n:ky(n!=null),t:c.t?kaynak(t):'okunamadı',tarif:ky(tr||zem),g:g!=null?kaynak(t):'medyan',pi:pi!=null?kaynak(t):'medyan'}});
+      const w=ondalik(al(s,'su'));if(w!=null)(su[sad]||(su[sad]=new Set())).add(w)}}
+  if(adsiz)notlar.push('Bazı satırlarda sondaj adı okunamadı; SK-1 altında toplandı. Kontrol et.');
+  for(const S of Object.values(sondaj))S.satir.sort((a,b)=>(a.z??99)-(b.z??99));
+  return{sondaj:Object.values(sondaj).sort((a,b)=>a.ad.localeCompare(b.ad,'tr',{numeric:true})),su,notlar}}
+
+// metinde yeraltı suyu: sondaj adının altında geçiyorsa o sondaja, değilse geneline yazılır
+function suBul(sayfalar){
+  const re=/(?:yer\s*altı\s*su(?:yu)?(?:\s*(?:seviyesi|derinliği))?|Y\.?A\.?S\.?S\.?|ground\s*water(?:\s*(?:level|table|depth))?|water\s*(?:level|table|depth)|\bGW[LT]\b)\s*(?:\(m\))?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(?:m(?![a-zçğıöşü])|$)/i,bul=[];
+  sayfalar.forEach((satirlar,p)=>{let id=null;for(const l of satirlar){if(KIMLIK_SATIRI.test(l)&&kimlik(l))id=kimlik(l);const m=re.exec(l);if(m)bul.push({v:+m[1].replace(',','.'),id,s:p+1})}});
+  return bul}
+
+// farklı düzen mi? Başlığı tanınan tablo Ankara düzeninden farklıysa başlıktan okunur.
+function baslikKullan(T){
+  const iyi=T.filter(t=>yeterli(t.rol));if(!iyi.length)return false;
+  if(!T.some(t=>t.eski))return true;
+  return iyi.some(t=>t.eski&&(['zemin','g','pi','tarif','darbeler'].some(r=>t.rol.includes(r))||['z','d1','d2','d3','n'].map(r=>t.rol.indexOf(r)).some((v,i,a)=>v>=0&&a.slice(0,i).some(u=>u>v))))}
 /*OKU SON*/
 {
 const $=i=>document.getElementById(i),M=JSON.parse($('model').textContent),H=hesapla(M),f=(x,n=0)=>x.toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}),fz=x=>x.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:2});
@@ -262,30 +397,86 @@ function pdften(R){
   if(R.spt&&R.spt.n!==top)s.notlar.push(`Rapor metni ${R.spt.n} SPT diyor (s.${R.spt.s}), tablodan ${top} satır okundu.`);
   return s}
 
+/* ---- eşleştirme ve yapıştırma ---- */
+const ROLLER=[['','Yok say'],['sondaj','Sondaj adı'],['z','Derinlik'],['n','SPT N'],['d1','Darbe 1'],['d2','Darbe 2'],['d3','Darbe 3'],['darbeler','Darbeler (2/6/8)'],['zemin','Zemin sınıfı'],['tarif','Zemin tarifi'],['g','γ'],['pi','PI'],['su','Yeraltı suyu']];
+let E=null; // {tur, tablolar, meta}
+const gruplar=()=>{const m=new Map();for(const t of E.tablolar){const a=t.rol.length+'|'+t.basliklar.join('|');if(!m.has(a))m.set(a,[]);m.get(a).push(t)}return[...m.values()].sort((a,b)=>b.reduce((n,t)=>n+t.satirlar.length,0)-a.reduce((n,t)=>n+t.satirlar.length,0)).slice(0,8)};
+function esle(){
+  $('esleMesaj').textContent='';
+  $('esleAciklama').textContent=(E.tur==='pdf'?'Tablodaki sütunlar başlıktan tam tanınamadıysa ':'Yapıştırılan ')+(E.tur==='pdf'?'her sütunun ne olduğunu seç.':'tablonun her sütununun ne olduğunu seç.')+' Derinlik ile SPT N (ya da Darbe 2 ve 3) gerekli. Kullanmayacağın tabloda sütunları "Yok say" bırak.';
+  $('esleTablolar').innerHTML=gruplar().map((g,i)=>{const t=g[0],n=g.reduce((a,x)=>a+x.satirlar.length,0);
+    return`<h3>${E.tur==='pdf'?`Tablo ${i+1}, sayfa ${[...new Set(g.map(x=>x.s))].join(', ')}`:'Yapıştırılan tablo'} (${n} satır)</h3><div class="scroll"><table><thead><tr>${t.rol.map((r,k)=>`<th><select data-g="${i}" data-k="${k}" aria-label="Sütun ${k+1}">${ROLLER.map(([a,b])=>`<option value="${a}"${a===(r||'')?' selected':''}>${b}</option>`).join('')}</select><div>${esc(t.basliklar[k]||'başlık yok')}</div></th>`).join('')}</tr></thead><tbody>${t.satirlar.slice(0,8).map(s=>`<tr>${s.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${n>8?`<small>İlk 8 satır gösteriliyor.</small>`:''}`}).join('')}
+function eslemeUygula(){
+  const g=gruplar(),sec=[...$('esleTablolar').querySelectorAll('select')];
+  g.forEach((grup,i)=>{const rol=sec.filter(x=>+x.dataset.g===i).map(x=>x.value||null);for(const t of grup)t.rol=rol.slice()});
+  const cift=g.some(x=>x[0].rol.some((r,k)=>r&&x[0].rol.indexOf(r)!==k)),T=g.flat().filter(t=>yeterli(t.rol));
+  if(cift){$('esleMesaj').textContent='Aynı alanı iki sütuna verme.';return}
+  if(!T.length){$('esleMesaj').textContent='En az bir tabloda Derinlik ile SPT N (ya da Darbe 2 ve 3) seçilmeli.';return}
+  if(!tablodan(T,true))$('esleMesaj').textContent='Seçilen sütunlardan hiç satır okunamadı.'}
+// eşlemesi belli tablolardan kontrol ekranını kur
+function tablodan(T,elle){
+  const pdf=E.tur==='pdf',R=E.meta,O=satirlariOku(T,t=>pdf?`rapor s.${t.s}`:'yapıştırma');
+  if(!O.sondaj.length)return false;
+  const s=yeni(E.tur,{baslik:pdf?`PDF'ten ${elle?'senin seçtiğin sütunlarla':'sütun başlıklarından'} okundu. s. = PDF sayfası.`:'Yapıştırılan tablodan okundu.',
+    rapor:pdf?{oturma:R.oturma,sivilasma:R.sivilasma,qem:R.qem}:null,notlar:O.notlar,esleme:true});
+  s.sondaj=O.sondaj.map(B=>{
+    const w=O.su[B.ad],m=R?R.sular.filter(x=>x.id===B.ad):[],genel=R?R.sular.filter(x=>!x.id):[],tek=a=>new Set(a.map(x=>x.v)).size===1?a[0]:null;
+    let su=null,suK='okunamadı';
+    if(w&&w.size===1){su=[...w][0];suK=pdf?'tablodan':'yapıştırma'}
+    else if(tek(m)){su=tek(m).v;suK=`rapor s.${tek(m).s}`}
+    else if(!m.length&&tek(genel)){su=tek(genel).v;suK=`rapor s.${tek(genel).s}`}
+    else if(!m.length&&!genel.length&&R?.su){su=R.su.v;suK=`rapor s.${R.su.s}`}
+    if(su==null)s.notlar.push(`${B.ad}: yeraltı suyu derinliği okunamadı; elle gir.`);
+    // zemin sütunu yoksa raporun katman cümlesi kullanılır (üst sınır katmana dahil)
+    const K=R?.sondaj.find(x=>x.ad===B.ad)?.katman||[];
+    return{ad:B.ad,su,suK,katman:K,satir:B.satir.map(r=>{
+      const kt=!r.t&&!r.tarif&&r.z!=null?K.filter(k=>r.z>=k.ust&&r.z<=k.alt).pop():null;
+      if(kt&&kt.t&&kt.t!=='dolgu'){r.t=kt.t;r.tarif=kt.tarif;r.k.t='tariften';r.k.tarif=`rapor s.${kt.s}`;r.uyari=r.uyari.filter(u=>u!=='Zemin sınıfı okunamadı.')}
+      const ort=r.pi==null&&r.t==='ince'&&R?.piOrt;
+      if(ort){r.pi=R.piOrt.v;r.k.pi=`rapor ortalaması, s.${R.piOrt.s}`}
+      return{...r,piOrt:!!ort,piOzel:!ort&&r.pi!=null}})}});
+  S=s;gec=[];git('kontrol');return true}
+function yapistirOku(){
+  const m=$('yapMetin').value.replace(/\r/g,''),msj=$('yapMesaj'),satir=m.split('\n').filter(l=>l.trim()).slice(0,2000);
+  const ayrac=satir.some(l=>l.includes('\t'))?'\t':satir.some(l=>l.includes(';'))?';':/\s{2,}/;
+  const h=satir.map(l=>l.split(ayrac).map(c=>{c=c.trim();return KISISEL.test(c)?'':c})),en=Math.max(0,...h.map(r=>r.length));
+  let i=0;while(i<Math.min(h.length,6)&&!veriSatiri(h[i].filter(Boolean).map(s=>({s}))))i++;
+  if(i===Math.min(h.length,6))i=0;
+  if(en<2||h.length-i<1){msj.textContent='En az iki sütunlu satırlar yapıştır (Excel\'den kopyala).';return}
+  const dol=r=>Array.from({length:en},(_,k)=>r[k]||''),basliklar=Array.from({length:en},(_,k)=>h.slice(0,i).map(r=>r[k]||'').filter(Boolean).join(' '));
+  E={tur:'yapistir',meta:null,tablolar:[{s:1,ad:null,basliklar,rol:rolleriKoy(basliklar),satirlar:h.slice(i).map(dol)}]};
+  msj.textContent='';S=null;git('esle')}
+
 async function pdfOku(dosya){
   const no=++okumaNo,msj=$('mesaj');
-  const hata=()=>{if(no!==okumaNo)return;msj.innerHTML=`<p class="hata">${OKUNAMADI}</p>`};
+  const hata=m=>{if(no!==okumaNo)return;msj.innerHTML=`<p class="hata">${m||OKUNAMADI}</p>`};
   msj.textContent='Okunuyor…';let gorev;
   try{
     if(!dosya||!dosya.size||dosya.size>60e6)return hata();
-    const lib=globalThis.pdfjsLib;if(!lib)throw 0;
+    const lib=globalThis.pdfjsLib;if(!lib)return hata('Bu tarayıcı PDF okuyamıyor. Tarayıcıyı güncelle, tabloyu yapıştır ya da elle gir.');
     gorev=lib.getDocument({data:new Uint8Array(await dosya.arrayBuffer()),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0});
-    const pdf=await gorev.promise,sayfalar=[];
-    for(let p=1;p<=Math.min(pdf.numPages,300);p++)sayfalar.push(satirla((await(await pdf.getPage(p)).getTextContent()).items));
-    const R=raporOku(sayfalar);
+    const pdf=await gorev.promise,sayfalar=[],hucreler=[];let bos=0,harf=0;
+    for(let p=1;p<=Math.min(pdf.numPages,300);p++){const it=(await(await pdf.getPage(p)).getTextContent()).items,n=it.reduce((a,x)=>a+(x.str||'').trim().length,0);
+      harf+=n;if(n<20)bos++;sayfalar.push(satirla(it));hucreler.push(hucrele(it))}
     if(no!==okumaNo)return;
-    if(!R.sondaj.length)return hata();
-    S=pdften(R);gec=[];msj.textContent='';git('kontrol')
+    if(harf<50)return hata('Bu PDF taranmış görünüyor (seçilebilir metin yok). Sayfa görüntüden yazı okumaz; değerleri elle gir ya da tabloyu yapıştır.');
+    const R=raporOku(sayfalar),T=tablolar(hucreler);R.sular=suBul(sayfalar);
+    E={tur:'pdf',meta:R,tablolar:T};
+    if(!baslikKullan(T)&&R.sondaj.length){E=null;S=pdften(R);gec=[];msj.textContent='';git('kontrol');return}
+    if(baslikKullan(T)&&tablodan(T.filter(t=>yeterli(t.rol)))){msj.textContent='';return}
+    E.tablolar=T.filter(t=>t.satirlar.length>=3);
+    if(E.tablolar.length){S=null;msj.textContent='';git('esle');return}
+    E=null;hata(bos*2>pdf.numPages?`${OKUNAMADI} Bazı sayfalar taranmış görünüyor; tablolar görüntü olabilir.`:'')
   }catch{hata()}finally{gorev?.destroy()}}
 
 /* ---- ekranlar ---- */
 function git(e){
-  if(e!=='yukle'&&!S)return;if(e==='sonucE'&&!S.onay)return;
-  ekran=e;for(const x of['yukle','kontrol','sonucE'])$(x).hidden=x!==e;
+  if(e==='esle'?!E:e!=='yukle'&&!S)return;if(e==='sonucE'&&!S.onay)return;
+  ekran=e;for(const x of['yukle','esle','kontrol','sonucE'])$(x).hidden=x!==e;
   ciz();scrollTo(0,0)}
 function ciz(tabloyu=true){
-  for(const b of $('adimlar').children){const e=b.dataset.e;b.disabled=(e!=='yukle'&&!S)||(e==='sonucE'&&!S?.onay);b.toggleAttribute('aria-current',false);if(e===ekran)b.setAttribute('aria-current','step')}
-  if(ekran==='kontrol')kontrol(tabloyu);if(ekran==='sonucE')sonucCiz()}
+  for(const b of $('adimlar').children){const e=b.dataset.e;b.disabled=(e!=='yukle'&&!S)||(e==='sonucE'&&!S?.onay);if(ekran==='esle'&&e==='kontrol')b.disabled=false;b.toggleAttribute('aria-current',false);if(e===(ekran==='esle'?'kontrol':ekran))b.setAttribute('aria-current','step')}
+  if(ekran==='esle')esle();if(ekran==='kontrol')kontrol(tabloyu);if(ekran==='sonucE')sonucCiz()}
 
 function eksikler(){
   const e=[];
@@ -299,9 +490,9 @@ function eksikler(){
   return e}
 
 const KISA=k=>{const m=/s\.(\d+)/.exec(k||'');return m?`s.${m[1]}`:null};
-function etiket(r){const k=Object.values(r.k);if(r.z==null||r.n==null||!r.t)return'eksik';if(k.some(x=>String(x).startsWith('elle')))return'elle';return KISA(r.k.n)||KISA(r.k.z)||(k.includes('örnek veri')?'örnek':'elle')}
+function etiket(r){const k=Object.values(r.k);if(r.z==null||r.n==null||!r.t)return'eksik';if(k.some(x=>String(x).startsWith('elle')))return'elle';if(k.includes('yapıştırma'))return'yapıştırma';return KISA(r.k.n)||KISA(r.k.z)||(k.includes('örnek veri')?'örnek':'elle')}
 function kontrol(tabloyu){
-  $('kaynak').textContent=S.baslik;
+  $('kaynak').textContent=S.baslik;$('esleAc').hidden=!(S.esleme&&E);
   const sup=[];S.sondaj.forEach(B=>B.satir.forEach(r=>r.uyari.forEach(u=>sup.push(`${B.ad}, ${r.z==null?'?':fz(r.z)} m: ${u}`))));
   const liste=[...sup,...S.notlar];
   $('ozet').hidden=!liste.length;
@@ -400,9 +591,9 @@ function raporBlok(){
   if(!R){e.innerHTML=h+'<div class="big">Rapor yok</div><p>Oturma ve sıvılaşma bilinmiyor.</p>';return}
   const o=R.oturma,v=R.sivilasma;let x='';
   if(o)x+=`<div class="${o.asmiyor?'':'uyar'}"><b>${o.asmiyor?'Oturma':'⚠ Oturma sınırı aşılıyor'}</b>${o.cm.length?`<div class="big">${o.cm.map(c=>f(c,1)).join(' / ')} cm</div>${o.sinir!=null?`<div>Sınır ${f(o.sinir,1)} cm</div>`:''}${o.basinc?`<small>${o.basinc.map(c=>f(c)).join(' ve ')} kg/cm² basınçta</small>`:''}`:'<div>İzin verilen sınır aşılıyor.</div>'}<small>rapor s.${o.s}${o.sSinir?`, s.${o.sSinir}`:''}</small></div>`;
-  else x+='<p><b>Oturma:</b> okunamadı. Uyarı yok anlamına gelmez.</p>';
+  else x+='<p><b>Oturma:</b> rapordan okunamadı, uyarı yok anlamına gelmez.</p>';
   if(v)x+=`<div class="uyar"><b>⚠ Sıvılaşma riski</b><div class="big">Muhtemel</div><small>rapor s.${v.s}</small></div>`;
-  else x+='<p><b>Sıvılaşma:</b> okunamadı. Uyarı yok anlamına gelmez.</p>';
+  else x+='<p><b>Sıvılaşma:</b> rapordan okunamadı, uyarı yok anlamına gelmez.</p>';
   e.innerHTML=h+x}
 function kiyas(){
   const e=$('kiyas'),q=(S.rapor?.qem||[]).filter(q=>q.sondaj===A().ad);if(!q.length){e.innerHTML='<p>Bu sondaj için raporda qem değeri yok.</p>';return}
@@ -446,12 +637,16 @@ function katmanSec(i){S.sec=i;secili();kesit();
 /* ---- olaylar ---- */
 $('adimlar').onclick=e=>{const b=e.target.closest('[data-e]');if(b)git(b.dataset.e)};
 $('ornekler').innerHTML=M.ornek.map((x,i)=>`<button data-o="${i}">${esc(x.ad)}</button>`).join('');
-const basla=s=>{okumaNo++;S=s;gec=[];$('mesaj').textContent='';git('kontrol')};
+const basla=s=>{okumaNo++;E=null;S=s;gec=[];$('mesaj').textContent='';git('kontrol')};
 $('ornekler').onclick=e=>{const b=e.target.closest('[data-o]');if(b)basla(ornekten(+b.dataset.o))};
 $('elle').onclick=()=>basla(elle());
+$('yapAc').onclick=()=>{const k=$('yapKutu');k.hidden=!k.hidden;$('yapAc').setAttribute('aria-expanded',!k.hidden);if(!k.hidden)$('yapMetin').focus()};
+$('yapOku').onclick=()=>{okumaNo++;yapistirOku()};
+$('esleOku').onclick=eslemeUygula;$('esleAc').onclick=()=>git('esle');
+$('esleGeri').onclick=()=>git(S?'kontrol':'yukle');
 $('sec').onclick=()=>$('dosya').click();
 $('dosya').onchange=e=>{const d=e.target.files[0];if(d)pdfOku(d);e.target.value=''};
-for(const ad of['dragenter','dragover','dragleave','drop'])addEventListener(ad,e=>{e.preventDefault();if(ekran!=='yukle')return;
+for(const ad of['dragenter','dragover','dragleave','drop'])addEventListener(ad,e=>{if(e.target.closest?.('textarea'))return;e.preventDefault();if(ekran!=='yukle')return;
   $('birak').classList.toggle('ustunde',ad==='dragenter'||ad==='dragover');if(ad==='drop'){const d=e.dataTransfer?.files[0];if(d)pdfOku(d)}});
 const sekme=e=>{const b=e.target.closest('[data-b]');if(b){S.akt=+b.dataset.b;S.sec=-1;S.acik=-1;ciz()}};
 $('sekmeK').onclick=sekme;$('sekmeS').onclick=sekme;
@@ -475,7 +670,7 @@ $('tb').onchange=e=>{const el=e.target,{i,k}=el.dataset;if(k==null)return;const 
   setTimeout(()=>{const a=document.activeElement?.id;degisti(true);const h=$(k==='z'?odak:a);h?.focus()},0)};
 $('tb').onclick=e=>{const i=e.target.dataset.sil;if(i!=null){sakla();A().satir.splice(+i,1);S.sec=-1;S.acik=-1;degisti(true);return}
   const t=e.target.closest('[data-ac]');if(t){const n=+t.dataset.ac;S.acik=S.acik===n?-1:n;kontrol(true);$('tb').querySelector(`[data-ac="${n}"] button`)?.focus({preventScroll:true})}};
-$('ekle').onclick=()=>{sakla();const l=A().satir.at(-1);A().satir.push(bosSatir(l?.z!=null?Math.min(l.z+1.5,60):null));S.acik=A().satir.length-1;degisti(true);$('z_'+S.acik).focus()};
+$('ekle').onclick=()=>{sakla();const l=A().satir[A().satir.length-1];A().satir.push(bosSatir(l?.z!=null?Math.min(l.z+1.5,60):null));S.acik=A().satir.length-1;degisti(true);$('z_'+S.acik).focus()};
 $('geri').onclick=()=>{if(gec.length){S=JSON.parse(gec.pop());S.onay=false;ciz()}};
 $('onayla').onclick=()=>{if(eksikler().length)return;S.onay=true;S.sec=-1;S.acik=-1;git('sonucE')};
 
