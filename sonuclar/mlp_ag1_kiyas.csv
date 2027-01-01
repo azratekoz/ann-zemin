@@ -1,0 +1,13 @@
+gorev,girdi_seti,model,en_iyi_baseline,rmse_mlp,rmse_baseline,fark_ort,fark_std,mlp_iyi_kat,sonuc
+phi_tumu,A,MLP,GB,2.0595,2.3683,-0.3088,0.08,5/5,"MLP iyi, std'yi aşıyor"
+phi_tumu,A,MLP_erken_durdurma,GB,2.6228,2.3683,0.2545,0.3639,2/5,"baseline iyi, std içinde"
+phi_tumu,B,MLP,GB,1.691,1.9073,-0.2164,0.0165,4/5,"MLP iyi, std'yi aşıyor"
+phi_tumu,B,MLP_erken_durdurma,GB,1.8808,1.9073,-0.0265,0.1521,4/5,"MLP iyi, std içinde"
+phi_aralik_ici,A,MLP,RF,1.9175,1.9017,0.0158,0.0454,3/5,"baseline iyi, std içinde"
+phi_aralik_ici,A,MLP_erken_durdurma,RF,1.9106,1.9017,0.0089,0.1309,4/5,"baseline iyi, std içinde"
+phi_aralik_ici,B,MLP,Ridge,1.4522,1.5896,-0.1374,0.0096,5/5,"MLP iyi, std'yi aşıyor"
+phi_aralik_ici,B,MLP_erken_durdurma,Ridge,1.4446,1.5896,-0.145,0.0175,5/5,"MLP iyi, std'yi aşıyor"
+cu,A,MLP,RF,7.0678,7.6698,-0.602,0.1637,4/5,"MLP iyi, std'yi aşıyor"
+cu,A,MLP_erken_durdurma,RF,7.7056,7.6698,0.0357,0.4875,3/5,"baseline iyi, std içinde"
+cu,B,MLP,GB,5.6608,5.9026,-0.2418,0.2241,4/5,"MLP iyi, std'yi aşıyor"
+cu,B,MLP_erken_durdurma,GB,5.4714,5.9026,-0.4312,0.1897,4/5,"MLP iyi, std'yi aşıyor"
