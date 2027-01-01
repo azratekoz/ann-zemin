@@ -2,9 +2,10 @@
 
 Çalıştırma: python kod/demo_disa_aktar.py
 Ayarlar deney_ankara.py ile aynıdır (Ağ 1: tanh 8, L2 1e-2, tüm Taipei; Ağ 2: 116 deney, mimari iç
-doğrulamayla). Zemin sınıfı ağı deney_zemin_sinifi.py'nin 'saha' ayarıdır; burada kat ayrılmaz,
+doğrulamayla). Zemin sınıfı ağı deney_zemin_sinifi.py'nin 'saha_pi' ayarıdır; burada kat ayrılmaz,
 tüm sahaların yaklaşık %80'iyle eğitilir, kalanı erken durdurma içindir. Yeni deney veya skor üretmez.
 Örnek sondajlar: Ankara SK-1 ve SK-2 (test verisi), Taipei'den iki sondaj (eğitim verisi).
+Zemin sınıfı ağı PI'li settir ('saha_pi'): sayfa tahmini yalnız PI o satıra özel ölçülmüş veya elle girilmişse gösterir.
 """
 import json
 import re
@@ -67,12 +68,12 @@ def main():
 
     df = pd.read_csv(KOK / "veri" / "islenmis" / "asama1_hazir.csv")
     s = df[df.iri_ince.notna()].dropna(subset=SETLER["saha_pi"]).reset_index(drop=True)
-    X, y = s[SETLER["saha"]].to_numpy(float), (s.iri_ince == "ince").to_numpy(int)
+    X, y = s[SETLER["saha_pi"]].to_numpy(float), (s.iri_ince == "ince").to_numpy(int)
     m["sinif"] = []
     for t in TOHUMLAR:
         ie, iv = ic_dogrulama_ayir(s["saha"], np.arange(len(y)), t)
         o = StandardScaler().fit(X[ie])
-        ag = IkiliMLP([4, 8, 1], w=sinif_agirligi(y[ie], 2), gizli="tanh", tohum=t)
+        ag = IkiliMLP([X.shape[1], 8, 1], w=sinif_agirligi(y[ie], 2), gizli="tanh", tohum=t)
         ag.egit(o.transform(X[ie]).T, y[ie][None], o.transform(X[iv]).T, y[iv][None],
                 optimizer="adam", eta=1e-2, batch=16, epoch=500, sabir=50)
         m["sinif"].append(paket(ag, o))
