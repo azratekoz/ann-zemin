@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from temel_tipi import (KESIN_YOK, SINIRDA, VERI_YETERSIZ, bina_karari, bina_sonucu, bina_yuku,  # noqa: E402
+from temel_tipi import (KESIN_YOK, VERI_YETERSIZ, bina_karari, bina_sonucu, bina_yuku,  # noqa: E402
                         guvenli_karar, temel_derinlikleri, temel_tipi, yuk_araligi)
 from korelasyon import cu_stroud  # noqa: E402
 
@@ -106,29 +106,30 @@ def test_kontrol_ornegi():
     k = {}
     for ad, (z, n, ag, lo, hi) in KONTROL.items():
         c = k[ad] = guvenli_karar([kil(z, n, ag)], yuk_araligi(kat=10, tur="konut"), D, yasu=6, rapor_qa=167)
-        assert c["sonuc"] == SINIRDA and c["olasi"] == ["yeterli", "radye"], (ad, c)
+        assert c["sonuc"] == "radye" and not c["kesin"] and c["olasi"] == ["yeterli", "radye"], (ad, c)
+        assert c["aciklama"] == "Bazı hesaplarda yeterli çıkıyor."
         hi = max(hi, ag) if n <= 21 else hi
         assert [round(v) for v in c["qa"]] == [lo, hi], (ad, c["qa"])
         assert bool(c["uyarilar"]) == (n > 21)   # ağ yalnız N > 21'de karardan çıkar
-        # rapor değeri olmadan da sınırda
-        assert guvenli_karar([kil(z, n, ag)], KONUT10, [1.0], yasu=6)["sonuc"] == SINIRDA
-    assert bina_sonucu(k.values()) == SINIRDA
+        # rapor değeri olmadan da aynı
+        assert guvenli_karar([kil(z, n, ag)], KONUT10, [1.0], yasu=6)["sonuc"] == "radye"
+    assert bina_sonucu(k.values()) == ("radye", False)
 
 
 def test_kesin_sonuc():
     for qa, beklenen in (((300, 400), "yeterli"), ((160, 240), "radye"), ((60, 120), "kazikli")):
         c = guvenli_karar([satir(3, *qa)], KONUT10, [1.0], yasu=6)
-        assert c["sonuc"] == beklenen and c["nedenler"] == [] and c["olasi"] == [beklenen]
+        assert c["sonuc"] == beklenen and c["kesin"] and c["aciklama"] == "" and c["nedenler"] == [] and c["olasi"] == [beklenen]
     # en zayıf katman belirler; pencere dışındaki ve dolgudaki zayıf satır sayılmaz
     s = [satir(1, 10), satir(3, 400), satir(5, 200), satir(9, 10)]
     assert guvenli_karar(s, KONUT10, [1.0], yasu=6, dolgu=1.5)["sonuc"] == "radye"
 
 
-def test_sinirda_nedenler():
+def test_temkinli_nedenler():
     c = guvenli_karar([satir(3, 260, 290)], KONUT10, [1.0], yasu=6)
-    assert c["sonuc"] == SINIRDA and c["nedenler"] == ["Yük 125 yerine 150 kPa olursa sonuç değişiyor."]
+    assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == ["Yük 125 yerine 150 kPa olursa sonuç değişiyor."]
     c = guvenli_karar([satir(3, 167, 253)], (125.0, 125.0, "rapor"), [1.0], yasu=6)
-    assert c["sonuc"] == SINIRDA and len(c["nedenler"]) == 1 and "167 kPa ile radye" in c["nedenler"][0]
+    assert c["sonuc"] == "radye" and not c["kesin"] and len(c["nedenler"]) == 1 and "167 kPa ile radye" in c["nedenler"][0]
 
 
 def test_bodrum():
@@ -136,9 +137,9 @@ def test_bodrum():
     s = [satir(3, 400), satir(8, 200)]
     assert guvenli_karar(s, KONUT10, [1.0], yasu=10)["sonuc"] == "yeterli"
     c = guvenli_karar(s, KONUT10, [1.0, 3.0], yasu=10)
-    assert c["sonuc"] == SINIRDA and c["nedenler"] == ["Temel derinliği 1 yerine 3 m olursa sonuç değişiyor."]
+    assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == ["Temel derinliği 1 yerine 3 m olursa sonuç değişiyor."]
     # su 2 m'de: D = 3 m'de temel suyun altında, en az radye
-    assert guvenli_karar([satir(4, 400)], KONUT10, [1.0, 3.0], yasu=2)["sonuc"] == SINIRDA
+    assert guvenli_karar([satir(4, 400)], KONUT10, [1.0, 3.0], yasu=2)["sonuc"] == "radye"
 
 
 def test_eksik_bilgi():
@@ -156,7 +157,7 @@ def test_eksik_bilgi():
 
 def test_rapor_farki():
     c = guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=167)
-    assert c["sonuc"] == SINIRDA and c["nedenler"] == [
+    assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == [
         "Raporun kendi qa değeri 167 kPa; aynı kuralla radye çıkıyor."]
     assert guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=350)["sonuc"] == "yeterli"
 
@@ -169,11 +170,12 @@ def test_karisik_zemin():
 
 
 def test_bina_sonucu():
-    k = lambda *s: [{"sonuc": x} for x in s]  # noqa: E731
-    assert bina_sonucu(k("yeterli", "radye", "yeterli")) == "radye"
-    assert bina_sonucu(k("kazikli", SINIRDA)) == SINIRDA
-    assert bina_sonucu(k("yeterli", SINIRDA, KESIN_YOK)) == KESIN_YOK
-    assert bina_sonucu([]) == KESIN_YOK
+    k = lambda *s: [{"sonuc": x, "kesin": e} for x, e in s]  # noqa: E731
+    assert bina_sonucu(k(("yeterli", True), ("radye", True))) == ("radye", True)
+    assert bina_sonucu(k(("yeterli", True), ("radye", False))) == ("radye", False)
+    assert bina_sonucu(k(("radye", False), ("kazikli", True))) == ("kazikli", True)
+    assert bina_sonucu(k(("yeterli", True), (KESIN_YOK, False))) == (KESIN_YOK, False)
+    assert bina_sonucu([]) == (KESIN_YOK, False)
 
 
 if __name__ == "__main__":

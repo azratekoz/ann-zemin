@@ -4,7 +4,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_f
 
 SINIFLAR = ("yeterli", "radye", "kazikli")
 VERI_YETERSIZ = "veri yetersiz"
-SINIRDA, KESIN_YOK = "sınırda", "kesin öneri yok"  # Aşama 1 sonuçları (guvenli_karar)
+KESIN_YOK = "kesin öneri yok"  # yalnız gerekli bilgi eksikse (guvenli_karar)
 B_HESAP, D_HESAP = 1.0, 0.5  # qa her zaman bu temel boyutuyla hesaplanır (kumda qa B ve D ile büyür)
 KAT_YUKU = 12.5              # kPa / kat (bodrumlar dahil)
 VARSAYILAN_KAT = 4
@@ -96,7 +96,10 @@ def _var(x):
 
 
 def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=None):
-    """Bir sondajın kararı: bütün yöntem, yük ve temel derinliği denemeleri aynıysa o sınıf, değilse SINIRDA.
+    """Bir sondajın kararı: bütün yöntem, yük ve temel derinliği denemelerinin EN TEMKİNLİ sonucu.
+
+    Bilgi tamsa her zaman tek bir sınıf önerilir. Denemeler aynı sonucu vermiyorsa kesin = False olur ve
+    "aciklama" öteki sonucu da yazar (ör. "Bazı hesaplarda yeterli çıkıyor.").
 
     satirlar    : SPT satırları, her biri {"z": m, "qa": {yöntem: kPa}, "karar_disi": {yöntem, ...}}.
                   N'si okunamayan satırın qa'sı boş verilir. karar_disi'ndeki yöntem yalnız bilgidir.
@@ -104,11 +107,11 @@ def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=Non
     yuk         : yuk_araligi(...) çıktısı. derinlikler: temel_derinlikleri(...)[0].
     yasu        : yeraltı suyu derinliği (m), None = su yok. rapor_qa: raporun kendi qa'sı (kPa).
     Her denemede bugünkü kural (temel_tipi) uygulanır; qa = D ... D + 6 m arasındaki en zayıf satır.
-    Dönen sözlük: sonuc, olasi (çıkan sınıflar), nedenler, qa (en düşük, en yüksek), yuk, uyarilar,
+    Dönen sözlük: sonuc, kesin, aciklama, olasi (çıkan sınıflar), nedenler, qa (en düşük, en yüksek), yuk, uyarilar,
     yontem_qa ({yöntem: en zayıf katman qa'sı}, ilk derinlik için).
     """
     alt, ust, kaynak = yuk
-    c = {"sonuc": KESIN_YOK, "olasi": [], "nedenler": [], "qa": None, "yuk": (alt, ust, kaynak),
+    c = {"sonuc": KESIN_YOK, "kesin": False, "aciklama": "", "olasi": [], "nedenler": [], "qa": None, "yuk": (alt, ust, kaynak),
          "uyarilar": [], "yontem_qa": {}}
     eksik = []
     if alt is None:
@@ -150,10 +153,8 @@ def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=Non
     yukler = list(dict.fromkeys((alt, ust)))
     tip = {(*k, q): int(temel_tipi(3 * v, k[0], yasu, q)) for k, v in qa.items() for q in yukler}
     olasi = sorted(set(tip.values()))
-    c["olasi"] = [SINIFLAR[i] for i in olasi]
     c["qa"] = (min(qa.values()), max(qa.values()))
     c["yontem_qa"] = {ad: v for (D, ad, uc), v in qa.items() if D == derinlikler[0] and uc is min}
-    c["sonuc"] = SINIFLAR[olasi[0]] if len(olasi) == 1 else SINIRDA
 
     # Nedenler: diğerleri sabitken tek başına sonucu değiştiren etkenler
     for D in derinlikler:
@@ -179,21 +180,26 @@ def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=Non
             raise ValueError("raporun qa değeri pozitif olmalı")
         r = sorted({int(temel_tipi(3 * rapor_qa, D, yasu, q)) for D in derinlikler for q in yukler})
         if r != olasi:
-            c["sonuc"] = SINIRDA
-            c["olasi"] = [SINIFLAR[i] for i in sorted({*olasi, *r})]
+            olasi = sorted({*olasi, *r})
             c["nedenler"].append(f"Raporun kendi qa değeri {_yaz(rapor_qa)} kPa; aynı kuralla "
                                  f"{' veya '.join(SINIFLAR[i] for i in r)} çıkıyor.")
+    c["olasi"] = [SINIFLAR[i] for i in olasi]
+    c["sonuc"], c["kesin"] = SINIFLAR[olasi[-1]], len(olasi) == 1
+    if not c["kesin"]:
+        c["aciklama"] = f"Bazı hesaplarda {' veya '.join(SINIFLAR[i] for i in olasi[:-1])} çıkıyor."
     return c
 
 
 def bina_sonucu(kararlar):
-    """Sondaj kararlarından bina sonucu: eksik varsa KESIN_YOK, sınırda varsa SINIRDA, yoksa en olumsuz."""
+    """Bina sonucu (sonuc, kesin): bir sondajda bilgi eksikse KESIN_YOK, yoksa en olumsuz sondaj.
+
+    kesin: en olumsuz sınıf en az bir sondajda bütün hesaplarda çıkıyorsa True.
+    """
     s = [k["sonuc"] for k in kararlar]
     if not s or KESIN_YOK in s:
-        return KESIN_YOK
-    if SINIRDA in s:
-        return SINIRDA
-    return max(s, key=SINIFLAR.index)
+        return KESIN_YOK, False
+    en = max(s, key=SINIFLAR.index)
+    return en, any(k["kesin"] for k in kararlar if k["sonuc"] == en)
 
 
 def temel_tipi(qu, D=None, yasu=None, q=50.0):
