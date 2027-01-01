@@ -8,6 +8,8 @@ Zemin raporunda binanın kat sayısı ve temel derinliği bulunmadığından son
 
 Bu sınırları belirleyen, SK-1'de 6,5 m'deki zayıf kil katmanıdır (N = 8). Bu katmanda hesaplar 89-139 kPa arasında dağılmaktadır. Eski kural aynı sondajlar için 4 katlı binada "yeterli" demekteydi; çünkü zayıf katmanın bakılan aralığa girmemesi ve tek hesap kullanılması sonucu iyimser yapıyordu. Raporun kendi değerleri (SK-1 için 102 kPa, SK-2 için 113 kPa) de aynı kurala konduğunda 4 katlı konutta yeterli ile radye arasında kalmaktadır; yeni kuralın sonucu raporla çelişmemektedir.
 
+**Yerel zemin sınıfı ve yatak katsayısı (ön değer, `kod/yatak_sinif.py`).** Temel tabanından aşağı katman ağırlıklı (N60)30 SK-1'de 12,7 (ZE), SK-2'de 16,0 (ZD) bulunmuştur. Sondajlar 25 m olduğundan tabanın altında yalnız 23,5-24 m kapsanmakta, TBDY'nin istediği 30 m'ye ulaşılamamaktadır; sınıflar bu yüzden yalnız ön değerdir. Rapor sınıfı eski yönetmeliğe göre Z3 olarak vermektedir; iki sınıflandırma birebir karşılaştırılamaz. 4 katlı konut için en zayıf katmanın qa'sıyla bulunan yatak katsayısı (ks = 40 × 3 × qa) SK-1'de yaklaşık 1090, SK-2'de 1640 t/m³'tür; rapordaki 1500-3000 t/m³ aralığının alt ucundadır.
+
 Sonuçlar yalnız taşıma gücüne dayanır. Rapordaki oturma ve sıvılaşma uyarıları (aşağıda) geçerliliğini korur.
 
 
