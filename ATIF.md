@@ -48,3 +48,6 @@
 - Mbarak, W. K., Cinicioglu, E. N., Cinicioglu, O. (2020). SPT based determination of undrained shear strength: Regression models and machine learning. Frontiers of Structural and Civil Engineering 14(1), 185-198. DOI: 10.1007/s11709-019-0591-x
 - Kullanım: `kod/kil_hesabi.py` içinde "Türkiye" formülü, cu = 32,639 + 2,771 × N60 (basit doğrusal regresyon). Katsayılar ekip planından alındı, makaleden ayrıca okunmadı.
 - Veri: Khalid, W., Cinicioglu, E. N., Cinicioglu, O. (2018). Undrained shear strength, SPT, water content, Atterberg limits-2018. Mendeley Data v1, DOI 10.17632/yhg2zmxyzm.1, CC BY 4.0.
+- Dönüştürme: `veri/kil_mbarak_uret.py` → `veri/islenmis/kil_mbarak.csv` (230 satır, 6 PDF sayfası; her satırda PI = LL − PL tutuyor). PDF repoya girmez.
+- Gözlenen aralıklar: N60 1–53, cu 8–353 kPa, PI 7–80, su içeriği %9–96. Ekip planında cu 8–200 ve N60 1–50 yazıyordu; veride cu > 200 olan 16 satır ve N60 = 53 olan 1 satır var, değiştirilmeden bırakıldı. Birebir aynı 2 satır çifti var, aynı kata konur.
+- Gözle kontrol: rastgele 20 satır (tohum 481) PDF ile karşılaştırıldı, hepsi doğru (Ceren, 2027-01-01).
