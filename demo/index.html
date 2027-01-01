@@ -4,11 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sondajdan temel önerisi</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15100c);--ink:light-dark(#1d1510,#f4ece4);--soft:light-dark(#66574b,#b6a695);--line:light-dark(#ddd2c6,#3d3128);--field:light-dark(#f7f2ec,#221a14);
---ince:light-dark(#cf8a6c,#9a553a);--iri:light-dark(#e3bb72,#96722f);--dolgu:light-dark(#b7b3ac,#6a655e);--vurgu:light-dark(#1c6fb0,#6db4ea);--yeterli:#0d5966;--radye:#8a4900;--kazikli:#a3231b;--dikkat:light-dark(#9a5200,#f0a648)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#1d1510;--soft:#66574b;--line:#ddd2c6;--field:#f7f2ec;
+--ince:#cf8a6c;--iri:#e3bb72;--dolgu:#b7b3ac;--vurgu:#1c6fb0;--yeterli:#0d5966;--radye:#8a4900;--kazikli:#a3231b;--dikkat:#9a5200;--supheli:rgba(154,82,0,.2);--ustunde:rgba(28,111,176,.14);--secili:rgba(28,111,176,.28)}
+@media (prefers-color-scheme:dark){:root{--bg:#15100c;--ink:#f4ece4;--soft:#b6a695;--line:#3d3128;--field:#221a14;--ince:#9a553a;--iri:#96722f;--dolgu:#6a655e;--vurgu:#6db4ea;--dikkat:#f0a648;--supheli:rgba(240,166,72,.2);--ustunde:rgba(109,180,234,.14);--secili:rgba(109,180,234,.28)}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;overflow-x:clip}
 .in{max-width:1280px;margin:auto;padding:0 20px}
 h1,h2,h3{font-size:22px;line-height:1.2;margin:0}
 .big{font-size:34px;line-height:1.1;font-weight:700}
@@ -41,7 +42,7 @@ table{border-collapse:collapse;width:100%}th{text-align:start;font-weight:400;co
 #giris tr.satir td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:0;padding-bottom:0}
 #giris td:first-child button{min-height:32px;border:0;background:none;padding:0}
 #giris .yaklasik{color:var(--soft);font-style:italic}
-#giris tr.supheli,#giris tr.supheli:hover{background:color-mix(in srgb,var(--dikkat) 20%,transparent)}#giris tr.supheli td:first-child{box-shadow:inset 5px 0 var(--dikkat)}
+#giris tr.supheli,#giris tr.supheli:hover{background:var(--supheli)}#giris tr.supheli td:first-child{box-shadow:inset 5px 0 var(--dikkat)}
 #giris tr.acik{background:var(--field);font-weight:700}
 #giris tr.duzen>td{background:var(--field);padding:10px 12px 12px}
 .alanlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px 12px;align-items:start}.alanlar label{display:grid;gap:2px}.alanlar .gen{grid-column:span 2}.alanlar input,.alanlar select{width:100%;padding:0 8px}
@@ -64,8 +65,8 @@ summary{cursor:pointer;color:var(--vurgu);min-height:28px}
 #secili dd .et{font-size:15px}
 #kesit{display:flex;flex-direction:column;gap:6px}#svg{display:block;width:100%}#kap{overflow-y:auto}
 #svg g.satir{cursor:pointer;outline:none}#svg .sat{fill:transparent}
-@media (hover:hover){#svg g.satir:hover .sat{fill:color-mix(in srgb,var(--vurgu) 14%,transparent);stroke:var(--vurgu)}}
-#svg g.satir[aria-pressed=true] .sat{fill:color-mix(in srgb,var(--vurgu) 28%,transparent);stroke:var(--vurgu);stroke-width:2}
+@media (hover:hover){#svg g.satir:hover .sat{fill:var(--ustunde);stroke:var(--vurgu)}}
+#svg g.satir[aria-pressed=true] .sat{fill:var(--secili);stroke:var(--vurgu);stroke-width:2}
 #svg g.satir:focus-visible .sat{stroke:var(--vurgu);stroke-width:3}
 #svg g.satir[aria-pressed=true] text{font-weight:700}
 #ayarlar summary span{color:var(--soft)}
