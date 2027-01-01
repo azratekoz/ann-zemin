@@ -39,3 +39,7 @@
 - Lisans: ücretsiz, kullanım kapsamında sınır yok (sayfaya göre)
 - İndirme tarihi: 2026-12-08
 - Not: dosya kesilmiş olabilir (200.000 satır), ayrıntı veri/islenmis/kore_db_inceleme.md içinde.
+
+## Arayüzde gömülü yazılımlar
+- pdf.js 4.10.38 (Mozilla, Apache-2.0): PDF okuma.
+- tesseract.js-core 6.1.2 (Apache-2.0) ve Türkçe dil verisi `@tesseract.js-data/tur` 4.0.0_best_int (Tesseract, Apache-2.0): taranmış sayfada yazı tanıma. `demo/index.html` içine gömülüdür, internete çıkmaz.

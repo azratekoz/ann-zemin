@@ -98,7 +98,7 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 - Yeraltı suyu temel tabanının üstündeyse (`yasu` < gerçek D) sınıf en az radye olur.
 - **4 katta eşikler eskisiyle aynı (100 / 50 kPa), ama qa değişebilir:** aralık artık zemin üstünden 6 m değil, D'den D + 6 m. Ankara SK-1'de 6,5 m katmanı aralığa girer ve en düşük qa 215 → 123 kPa olur (D = 0,5–5 m; sınıf yine "yeterli").
-- `sonuclar/ankara_*`, `kontrol_ankara_vaka.md` ve `rapor/faz6_ankara_vaka.md` **eski aralıkla** (≤ 6 m) üretilmiştir; `demo/index.html` de henüz eski kuralı uygular.
+- `sonuclar/ankara_*`, `kontrol_ankara_vaka.md` ve `rapor/faz6_ankara_vaka.md` **eski aralıkla** (≤ 6 m) üretilmiştir. `demo/index.html` yeni kuralı uygular.
 - 116 deneyin temel tipi etiketi değişmedi (ölçülen qu, q = 50).
 
 **Varsayım ve dayanak**
