@@ -15,24 +15,44 @@ secildi, onceden kilitlenmedi, Ag 1'e ayni sekilde uygulanir):
   3. asiri:    son dogrulama kaybi > 1,25 x en iyi dogrulama kaybi
   4. iyi:      digerleri
 Atlanan: 5B "aralik" deneyi (ogrenme orani her epoch artar, egitim kosusu degil), iki agda da.
-Ek sutun taban_alti: son egitim kaybi etiket gurultusu tabaninin altinda kalan kosu sayisi.
-Tabanlar dogrulanamadigi icin TABAN bos, sutun simdilik NaN (teyit bekliyor). Etiket degildir.
+Ek sutun taban_alti (yalniz Ag 1): son egitim kaybi etiket gurultusu tabaninin altinda kalan kosu
+sayisi. Taban, kosunun kendi ic egitim satirlarindan hesaplanir: 0,5 x sigma^2 / var(hedef); sigma,
+s2_s3_etiket.py'de etikete eklenen gurultu (phi 1,5 derece; ln(cu) 0,15). Etiket degildir.
 5B/5C/5D'de erken durdurma yok (500 epoch); "asiri" tam egri icindir.
 """
 import argparse
 import platform
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 KOK = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from baseline_ag1 import GOREVLER, VERI, gorev_verisi  # noqa: E402
+from degerlendirme import TOHUMLAR, ic_dogrulama_ayir, kat_ayir  # noqa: E402
 SIGRAMA, SICRAMA_ADET, SICRAMA_MUTLAK = 1.5, 3, 0.1
 EKSIK_ESIK, ASIRI_ORAN = 0.25, 1.25
 SIRA = ["iyi", "asiri", "eksik", "kararsiz"]
-# Ag 1 gurultu tabanlari (phi_tumu ~0,044, cu ~0,018) Kisi 2 tarafindan soylendi ama hicbir
-# kontrol notunda dogrulanamadi; teyit gelene kadar bos, taban_alti sutunu NaN kalir.
-TABAN = {}
+SIGMA = {"phi_tumu": 1.5, "cu": 0.15}  # s2_s3_etiket.py: SIGMA_PHI, SIGMA_LN_CU
+
+
+def gurultu_tabanlari():
+    """{(gorev, kat, tohum): olcekli 1/2 MSE biriminde beklenen gurultu tabani}.
+    Bolme ve olcekleme deney_5b_ag1.py ile aynidir."""
+    veri = pd.read_csv(VERI)
+    taban = {}
+    for gorev, sigma in SIGMA.items():
+        d = gorev_verisi(veri, gorev)
+        y = d[GOREVLER[gorev]["hedef"]].to_numpy(float)
+        if gorev == "cu":
+            y = np.log(y)
+        for tohum in TOHUMLAR:
+            for kat, egitim, _ in kat_ayir(d["fold"]):
+                ie, _ = ic_dogrulama_ayir(d["saha"], egitim, tohum)
+                taban[(gorev, int(kat), int(tohum))] = 0.5 * sigma ** 2 / y[ie].var()
+    return taban
 
 # (ag, gorev, kaynak, dosya, ayar kimligi sutunlari)
 KAYNAKLAR = [
@@ -62,7 +82,7 @@ def tani(egitim, dogrulama):
     return "iyi"
 
 
-def kaynak_tablosu(df, ag, gorev, kaynak, anahtar):
+def kaynak_tablosu(df, ag, gorev, kaynak, anahtar, taban):
     if "deney" in df.columns:
         df = df[df.deney != "aralik"]
     satirlar = []
@@ -72,7 +92,8 @@ def kaynak_tablosu(df, ag, gorev, kaynak, anahtar):
         satirlar.append({**dict(zip(anahtar, k[:len(anahtar)])), "tani": tani(e, d), "epoch": len(g),
                          "son_egitim": e[-1], "son_dogrulama": d[-1],
                          "en_iyi_dogrulama": np.nanmin(d), "en_iyi_epoch": int(np.nanargmin(d)) + 1,
-                         "taban_alti": float(e[-1] < TABAN[gorev]) if gorev in TABAN else np.nan})
+                         "taban_alti": (float(e[-1] < taban[(gorev, int(k[-2]), int(k[-1]))])
+                                        if ag == "ag1" else np.nan)})
     r = pd.DataFrame(satirlar)
     ozet = r.groupby(anahtar, sort=False).agg(
         n_calisma=("tani", "size"), epoch_maks=("epoch", "max"),
@@ -113,12 +134,16 @@ def main():
     ap.add_argument("--ag1", default=str(KOK / "sonuclar"))
     ag1_klasor = Path(ap.parse_args().ag1)
     parcalar = []
+    taban = gurultu_tabanlari()
+    for g in SIGMA:
+        v = [t for (gorev, _, _), t in taban.items() if gorev == g]
+        print(f"Gurultu tabani {g}: ortalama {np.mean(v):.4f} (en az {min(v):.4f}, en cok {max(v):.4f})")
     for ag, gorev, kaynak, dosya, anahtar in KAYNAKLAR:
         yol = (ag1_klasor if ag == "ag1" else KOK / "sonuclar") / dosya
         if not yol.exists():
             print("ATLANDI (dosya yok):", yol)
             continue
-        parcalar.append(kaynak_tablosu(pd.read_csv(yol), ag, gorev, kaynak, anahtar))
+        parcalar.append(kaynak_tablosu(pd.read_csv(yol), ag, gorev, kaynak, anahtar, taban))
     tablo = pd.concat(parcalar, ignore_index=True)
     on = [c for c in ON if c in tablo.columns]
     tablo = tablo[on + [c for c in tablo.columns if c not in on]]
