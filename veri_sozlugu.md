@@ -84,9 +84,9 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 **Aşama 1 güncellemesi (ekip, 2027-01-01 akşam): tek ve temkinli öneri.** Kod: `kod/temel_tipi.py` (`yuk_araligi`, `temel_derinlikleri`, `guvenli_karar`, `bina_sonucu`), testler: `kod/test_temel_tipi.py`.
 
-- **Yük aralığı:** kat sayısı (bodrum dahil) × kat başına yük. Konut 12,5–15, AVM 12,5–20 kPa/kat; tür bilinmiyorsa 12,5–20. Raporda yük yazıyorsa yalnız o. AVM üst sınırı gerçek bir AVM'nin üç statik raporundan (14,9–20,4); **konut üst sınırının (15) kaynağı yok, hocaya sorulacak.** Kat da yük de yoksa 4 kat varsayılmaz.
+- **Yük:** raporda yük yazıyorsa o. Yoksa her bina türü için kat sayısı (bodrum dahil) × **12,5 kPa**; aralık yok. Bu bir **varsayımdır, kaynağı bulunamadı**; ekranda ve belgelerde böyle yazılır. Bina türü sorulur ama yükü değiştirmez. Kat da yük de yoksa 4 kat varsayılmaz. BASTIM statik raporları yalnız testtir. Bu raporlarda gerçek yük, kat × 12,5 varsayımından %20-63 fazla çıktı (A1-A 1,20; A1-B 1,34; A2-A 1,63 kat). Bu bir bulgudur; varsayımı ayarlamak için kullanılmaz.
 - **Temel derinliği:** bina bodrumluysa ve D < 3 m ise uyarı verilir, hesap D = 3 m ile de yapılır.
-- **Karar:** her sondajda bütün hesap yöntemleri (karara girmeyenler hariç), yükün alt ve üst değeri ve denenen temel derinlikleri için aşağıdaki kural uygulanır. **Sonuç, denemelerin en temkinlisidir** (kazıklı > radye > yeterli). Raporun kendi qa değeri varsa o da bir deneme sayılır.
+- **Karar:** her sondajda bütün hesap yöntemleri (karara girmeyenler hariç) ve denenen temel derinlikleri için aşağıdaki kural uygulanır. **Sonuç, denemelerin en temkinlisidir** (kazıklı > radye > yeterli). Raporun kendi qa değeri varsa o da bir deneme sayılır.
 - Denemeler aynı sonucu vermiyorsa sonucun altına not düşülür (ör. "Bazı hesaplarda yeterli çıkıyor.") ve sonucu değiştiren etkenler cümleyle yazılır (yöntem, yük, temel derinliği, rapor değeri).
 - **"Kesin öneri yok"** yalnız gerekli bilgi okunamadığında: kat sayısı/yük, bakılan aralıktaki bir satırın derinliği veya SPT N'si, ya da tabanın altında kullanılabilir SPT yoksa.
 - **Bina sonucu:** bir sondajda bilgi eksikse "kesin öneri yok"; yoksa en olumsuz sondajın sonucu.

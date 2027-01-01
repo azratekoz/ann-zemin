@@ -9,7 +9,7 @@ Her SPT satırı için yöntemler (kil_hesabi.satir_hesabi):
 Ağ 1, deney_ankara.py ile aynı biçimde Taipei'de 5 tohumla eğitilir; tohum ortalaması alınır.
 
 Raporda kat sayısı ve temel derinliği YOK. Bu yüzden duyarlılık tablosu üretilir:
-  kat 1-12 (konut, 12,5-15 kPa/kat), iki temel derinliği: dolgunun altı (bodrumsuz) ve 3 m (bodrumlu).
+  kat 1-12 (konut, 12,5 kPa/kat, varsayım), iki temel derinliği: dolgunun altı (bodrumsuz) ve 3 m (bodrumlu).
 Rapor qa'sı: raporun qem değerlerinden, bakılan aralığa (D ... D + 6 m) düşenlerin en küçüğü.
 Yeraltı suyu 5 m (ankara_test.csv; raporun metni "5 m'de rastlanılmamıştır" diyor, loglarla çelişkili,
 Faz 1'deki karar korunur).
@@ -105,7 +105,7 @@ def main():
     piv.columns = [f"{'bodrumlu, D = 3 m' if b else 'bodrumsuz, D = dolgu altı'}: {s}" for b, s in piv.columns]
     ornek = karar[(karar.kat == 4) & (~karar.bodrum) & (karar.sondaj != "BİNA")]
     md = ["# Ankara vakası, Aşama 1 kuralıyla", "",
-          "Konut, 12,5-15 kPa/kat. Raporda kat sayısı ve temel derinliği yok; iki temel derinliği denendi. "
+          "Konut, 12,5 kPa/kat (varsayım, kaynağı yok). Raporda kat sayısı ve temel derinliği yok; iki temel derinliği denendi. "
           "`*` = hesaplar aynı sonucu vermiyor (en temkinli olanı yazıldı).", "",
           piv.to_markdown(), "",
           "## Örnek: 4 kat, bodrumsuz", "",

@@ -121,7 +121,7 @@ button,input,select{min-height:44px}button.bag{min-height:36px}.in{padding-left:
 <section id="kontrol" hidden><div class="in">
 <div class="row" style="justify-content:space-between"><h2>Okunan değerleri kontrol et</h2><small id="kaynak"></small></div>
 <div id="ozet" role="status"></div>
-<div id="bina"><b>Bina</b><label>Tür<select id="turK"><option value="">bilmiyorum</option><option value="konut">konut</option><option value="avm">AVM</option></select></label><label>Kat sayısı (bodrum dahil)<input id="katK" type="number" inputmode="numeric" step="1" min="1" max="80"></label><small id="katKaynak"></small><label><input id="bodrumK" type="checkbox"> bodrum var</label><label>Bina yükü (kPa)<input id="yukK" type="number" inputmode="decimal" step="any" min="1" max="2000"></label><small id="yukKaynak"></small><label>Raporun qa değeri (kPa)<input id="rqaK" type="number" inputmode="decimal" step="any" min="1" max="3000"></label><small id="rqaKaynak"></small><div class="not" id="binaNot"></div></div>
+<div id="bina"><b>Bina</b><label>Tür (yükü değiştirmez)<select id="turK"><option value="">bilmiyorum</option><option value="konut">konut</option><option value="avm">AVM</option></select></label><label>Kat sayısı (bodrum dahil)<input id="katK" type="number" inputmode="numeric" step="1" min="1" max="80"></label><small id="katKaynak"></small><label><input id="bodrumK" type="checkbox"> bodrum var</label><label>Bina yükü (kPa)<input id="yukK" type="number" inputmode="decimal" step="any" min="1" max="2000"></label><small id="yukKaynak"></small><label>Raporun qa değeri (kPa)<input id="rqaK" type="number" inputmode="decimal" step="any" min="1" max="3000"></label><small id="rqaKaynak"></small><div class="not" id="binaNot"></div></div>
 <div class="row"><div class="row" id="sekmeK" role="group" aria-label="Sondaj"></div><label for="suK">Yeraltı suyu (m)</label><input id="suK" type="number" inputmode="decimal" step="any" min="0" max="60"><label class="row" for="suYok"><input id="suYok" type="checkbox"> su bulunmamış</label><small id="suKaynak"></small><label for="dK">Temel derinliği (m)</label><input id="dK" type="number" inputmode="decimal" step="any" min="0" max="60" style="width:6em"><small id="dKaynak"></small><small id="katmanlar"></small><button id="esleAc" class="bag">Sütunları eşleştir (düzeltmeler silinir)</button></div>
 <small>Her kutu değiştirilebilir; boşaltırsan eski kaynağına ya da varsayıma döner. Düzenlemek için satıra tıkla. <i>Soluk değerler</i> medyan veya rapor ortalamasıdır.</small>
 <table id="giris"><thead><tr><th>Derinlik</th><th>Darbe</th><th>N</th><th class="g2" style="width:28%">Katman tarifi</th><th>Zemin</th><th class="g2">γ (kN/m³)</th><th class="g2">PI</th><th>Kaynak</th></tr></thead><tbody id="tb"></tbody></table>
@@ -150,9 +150,9 @@ button,input,select{min-height:44px}button.bag{min-height:36px}.in{padding-left:
 <li>PDF okuma sütun başlıklarını tanımaya dayanır ve sınırlı sayıda düzenle denendi. Başka biçimde bir raporda değer eksik veya yanlış okunabilir; onaylamadan önce raporla karşılaştır.</li>
 <li>φ ve cu etiketleri ölçüm değil, korelasyonla üretilmiş zayıf etiketlerdir. Ağ 1 bu korelasyonu geri öğrenir.</li>
 <li>Ankara'da ölçülmüş taşıma gücü yok, bu yüzden oradaki sonucun doğruluğu ölçülmedi.</li>
-<li>Kural: qa bina yükünün 2 katı veya fazlasıysa yeterli, 1-2 katı arasındaysa radye, altındaysa kazıklı (ön öneri). Bütün hesap yöntemleri, yükün alt ve üst değeri ve gerekiyorsa 3 m temel derinliği denenir; en temkinli sonuç yazılır. Hesaplar ayrışıyorsa bu not edilir.</li>
-<li>Yük raporda yoksa kat sayısı × kat başına yük alınır: konut 12,5-15, AVM 12,5-20 kPa (tür bilinmiyorsa 12,5-20). Konut için 15 üst sınırının kaynağı yoktur. Kat sayısı da yük de yoksa öneri verilmez.</li>
-<li>Karar, temel tabanından 6 m aşağıya kadar doğal zemindeki en zayıf katmana göre verilir; dolgu sayılmaz. O aralıkta SPT yoksa veya bir satırın N'si okunamadıysa "Kesin öneri yok" yazar. Güvenlik katsayısı 3'tür.</li>
+<li>Kural: qa bina yükünün 2 katı veya fazlasıysa yeterli, 1-2 katı arasındaysa radye, altındaysa kazıklı (ön öneri). Bütün hesap yöntemleri ve gerekiyorsa 3 m temel derinliği denenir; en temkinli sonuç yazılır. Hesaplar ayrışıyorsa bu not edilir.</li>
+<li>Yük raporda yoksa kat sayısı × 12,5 kPa alınır. Bu bir varsayımdır, kaynağı bulunamadı. Gerçek yükü biliyorsanız elle girin.</li>
+<li>Karar, temel tabanından 6 m aşağıya kadar doğal zemindeki en zayıf katmana göre verilir; dolgu sayılmaz. O aralıkta SPT yoksa veya bir satırın N'si okunamadıysa "Kesin öneri yok" yazar. Kat sayısı da yük de yoksa öneri verilmez. Güvenlik katsayısı 3'tür.</li>
 <li>Killi katmanda dört formül (iki cu bağıntısı × iki taşıma gücü katsayısı) ve sinir ağı kullanılır. Enerji oranı bilinmediği için N60 = N alınır. Kumlu katmanda yalnız ağ + Terzaghi vardır.</li>
 <li>5 ağın benzer sonuç vermesi yalnız eğitim rastgeleliğini gösterir; doğru olduğunun kanıtı değildir.</li>
 <li>qa her zaman B = 1 m, D = 0,5 m'lik küçük temele göre hesaplanır. Geniş ve derin radyenin gerçek kapasitesi bundan yüksek olabilir.</li>
@@ -205,7 +205,7 @@ function hesapla(M){
     return{k,zi,tip:son,ayni}}
   /* ---- Aşama 1 kuralı: kod/kil_hesabi.py ve kod/temel_tipi.py ile bire bir; test: kod/test_sayfa_karari.py ---- */
   const SINIFLAR=['yeterli','radye','kazikli'],KESIN_YOK='kesin öneri yok',AG='Ağ',BODRUM_D=3;
-  const KAT_YUKU_ARALIGI={konut:[12.5,15],avm:[12.5,20]},TURKIYE=[32.639,2.771],KLAR={'5,7×1,3':5.7*1.3,'5,14×1,2':5.14*1.2};
+  const KAT_YUKU_ARALIGI={konut:[12.5,12.5],avm:[12.5,12.5]},TURKIYE=[32.639,2.771],KLAR={'5,7×1,3':5.7*1.3,'5,14×1,2':5.14*1.2};
   const AG_ARALIK={ince:[.67,21],iri:[1,56]};
   const vr=x=>x!=null&&!Number.isNaN(x);
   const yaz=x=>{let s=x.toFixed(1);if((x*4)%1===0&&(x*10)%1!==0){const a=Math.floor(x*10);s=((a%2?a+1:a)/10).toFixed(1)}return s.replace(/0+$/,'').replace(/\.$/,'').replace('.',',')};
@@ -274,7 +274,7 @@ function hesapla(M){
     const s=kararlar.map(k=>k.sonuc);if(!s.length||s.includes(KESIN_YOK))return[KESIN_YOK,false];
     const en=s.reduce((a,b)=>SINIFLAR.indexOf(b)>SINIFLAR.indexOf(a)?b:a);
     return[en,kararlar.some(k=>k.sonuc===en&&k.kesin)]}
-  return{katman,sondaj,yukAraligi,temelDerinlikleri,kilQa,satirHesabi,guvenliKarar,binaSonucu,yaz,SINIFLAR,KESIN_YOK,AG}}
+  return{katman,sondaj,KAT_YUKU_ARALIGI,yukAraligi,temelDerinlikleri,kilQa,satirHesabi,guvenliKarar,binaSonucu,yaz,SINIFLAR,KESIN_YOK,AG}}
 /*HESAP SON*/
 
 /*OKU*/
@@ -766,13 +766,13 @@ const A=()=>S.sondaj[S.akt];
 // yüzeyden başlayan, art arda dolgu katmanlarının tamamı
 const dolguAlt=B=>{let a=0;for(const k of B.katman){if(k.t!=='dolgu'||k.ust>a+.01)break;a=k.alt}return a};
 const dolgu=()=>{const a=dolguAlt(A());return a?{alt:a}:undefined};
-const katAralik=()=>(S.bina.tur?[S.bina.tur]:['konut','avm']).map(t=>t==='avm'?[12.5,20]:[12.5,15]).reduce((a,b)=>[Math.min(a[0],b[0]),Math.max(a[1],b[1])]);
+const katAralik=()=>(S.bina.tur?[S.bina.tur]:['konut','avm']).map(t=>H.KAT_YUKU_ARALIGI[t]).reduce((a,b)=>[Math.min(a[0],b[0]),Math.max(a[1],b[1])]);
 const aralik=(a,b,h=0)=>f(a,h)===f(b,h)?f(a,h):`${f(a,h)}-${f(b,h)}`,ond=x=>x%1?1:0;
 // q: yükün alt ucu, ust: üst ucu; ikisi de null = kat sayısı ve yük yok
 const yuk=()=>{const[alt,ust,kaynak]=H.yukAraligi(S.bina.kpa,S.bina.kat,S.bina.tur||null);
   if(kaynak==='eksik')return{q:null,ust:null,eksik:true,dizi:[null,null,kaynak],yazi:'bilinmiyor (kat sayısı ve yük yok)'};
   const[a,b]=kaynak==='kat'?katAralik():[0,0],y=`${aralik(alt,ust,Math.max(ond(alt),ond(ust)))} kPa`;
-  return{q:alt,ust,dizi:[alt,ust,kaynak],kisa:y,yazi:kaynak==='rapor'?`${y} (${S.bina.yukElle?'elle girildi':'rapordaki yük'})`:`${y} (${S.bina.kat} kat × ${aralik(a,b,1).replace(/,0/g,'')}${S.bina.tur?`, ${S.bina.tur==='avm'?'AVM':'konut'}`:', bina türü bilinmiyor'})`}};
+  return{q:alt,ust,dizi:[alt,ust,kaynak],kisa:y,yazi:kaynak==='rapor'?`${y} (${S.bina.yukElle?'elle girildi':'rapordaki yük'})`:`${S.bina.kat} kat × ${aralik(a,b,1).replace(/,0/g,'')} = ${y} (varsayım)`}};
 // Raporda bulunamayan değer boş bırakılmaz; yerine açıkça etiketlenen bir varsayım konur.
 const KAT_BOY=3,derinTahmin=()=>{const n=S.bina.bodrum,d=S.bilgi?.Dar;if(!n)return{v:.5,yazi:'varsayım: bodrumsuz, sığ temel'};const v=n*KAT_BOY;return d?{v:Math.min(Math.max(v,d.a),d.b),yazi:`varsayım: ${n} bodrum × ${KAT_BOY} m`}:{v,yazi:`varsayım: ${n} bodrum × ${KAT_BOY} m`}};
 const derin=B=>B.D??derinTahmin().v,suH=B=>B.suYok?null:B.su??derin(B);
@@ -1033,7 +1033,7 @@ function kontrol(tabloyu){
   $('dK').value=derin(B);$('dKaynak').textContent=B.D==null?derinTahmin().yazi:B.DK||'elle';
   $('turK').value=S.bina.tur;$('bodrumK').checked=S.bina.bodrum>0;
   $('katK').value=S.bina.kat??'';$('katKaynak').textContent=S.bina.kat==null?'raporda bulunamadı, sen gir':S.bina.katK||'elle';
-  const y=yuk();$('yukK').value=S.bina.kpa??'';$('yukK').placeholder=y.eksik?'':y.kisa.replace(' kPa','');$('yukKaynak').textContent=S.bina.kpa!=null?S.bina.yukK||'elle':y.eksik?'yok':`kat sayısından: ${y.kisa}`;
+  const y=yuk();$('yukK').value=S.bina.kpa??'';$('yukK').placeholder=y.eksik?'':y.kisa.replace(' kPa','');$('yukKaynak').textContent=S.bina.kpa!=null?S.bina.yukK||'elle':y.eksik?'yok':`kat sayısından: ${y.kisa} (varsayım)`;
   const rq=raporQa(B,H.temelDerinlikleri(derin(B),S.bina.bodrum>0)[0]);$('rqaK').value=S.bina.rqa??(rq?Math.round(rq.v):'');$('rqaKaynak').textContent=rq?rq.yazi:'raporda bulunamadı';
   const notlar=[yukKusku(),y.eksik&&S.bina.kpa==null?'Kat sayısı yok: girmezsen sonuç "Kesin öneri yok" olur.':'',...H.temelDerinlikleri(derin(B),S.bina.bodrum>0)[1]].filter(Boolean);
   $('binaNot').hidden=!notlar.length;$('binaNot').innerHTML=notlar.map(x=>`<p><b>⚠ ${esc(x)}</b></p>`).join('');$('katmanlar').textContent=dol?`Dolgu: 0 - ${fz(dol.alt)} m`:'';

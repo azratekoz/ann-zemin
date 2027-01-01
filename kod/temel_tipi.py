@@ -10,10 +10,10 @@ KAT_YUKU = 12.5              # kPa / kat (bodrumlar dahil)
 VARSAYILAN_KAT = 4
 PENCERE = 6.0                # temel tabanından aşağı bakılan derinlik (m)
 
-# Aşama 1: kat başına yük tek sayı değil, aralık (alt, üst; kPa / kat).
-# avm üst sınırı: gerçek bir AVM'nin üç statik raporu (katlar eşit sayılınca 14,9-20,4).
-# konut üst sınırının KAYNAĞI YOK, öneridir; hocaya sorulacak.
-KAT_YUKU_ARALIGI = {"konut": (12.5, 15.0), "avm": (12.5, 20.0)}
+# Kat başına yük: 12,5 kPa varsayımdır, kaynağı bulunamadı. Aralık kullanılmaz.
+# BASTIM statik raporları yalnız testtir; bu değeri ayarlamak için kullanılmaz.
+# Bina türü (konut / avm) sorulur ama artık yükü değiştirmez.
+KAT_YUKU_ARALIGI = {"konut": (12.5, 12.5), "avm": (12.5, 12.5)}
 BODRUM_D = 3.0               # bodrumlu binada denenen en küçük temel derinliği (m)
 
 
@@ -38,8 +38,8 @@ def bina_yuku(rapor_kpa=None, rapor_t_m2=None, kat=None):
 def yuk_araligi(rapor_kpa=None, rapor_t_m2=None, kat=None, tur=None):
     """Bina yükünün alt ve üst değeri (kPa) ve kaynağı: (alt, ust, kaynak).
 
-    Raporda yük yazıyorsa alt = ust = o değer. Yoksa kat sayısı x KAT_YUKU_ARALIGI[tur].
-    tur bilinmiyorsa (None) en geniş aralık alınır. Yük de kat da yoksa (None, None, "eksik"):
+    Raporda yük yazıyorsa alt = ust = o değer. Yoksa kat sayısı x 12,5 kPa (varsayım); bu durumda da alt = ust.
+    tur yükü değiştirmez (KAT_YUKU_ARALIGI'nda bütün türler aynı). Yük de kat da yoksa (None, None, "eksik"):
     bu durumda 4 kat VARSAYILMAZ, karar "Kesin öneri yok" olur.
     """
     if tur is not None and tur not in KAT_YUKU_ARALIGI:

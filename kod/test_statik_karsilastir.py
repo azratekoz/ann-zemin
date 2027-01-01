@@ -16,18 +16,20 @@ def durum(liste):
 
 
 def test_uc_blok():
+    # kat başına gerçek yük 14,9 / 16,7 / 20,4 kPa: üçü de 12,5 varsayımından farklı
     for ad, s in BLOK.items():
         d = durum(karsilastir(s, {"qa": 245, "ks_aralik": (1500, 3000)}, oneri="radye", tur="avm"))
-        # A2-A: 122,2 / 6 = 20,4 kPa/kat; AVM üst sınırı 20'ye yuvarlandığı için kaynak binanın kendisi dışarıda
-        kat = "bilgi" if ad == "A2-A" else "uyumlu"
-        assert d == {"qa": "uyumlu", "gerilme": "uyumlu", "ortalama": "uyumlu", "kat yükü": kat,
+        assert d == {"qa": "uyumlu", "gerilme": "uyumlu", "ortalama": "uyumlu", "kat yükü": "bilgi",
                      "temel tipi": "uyumlu", "yatak katsayısı": "uyumlu"}, (ad, d)
 
 
-def test_kat_yuku_konutta_disarida():
-    # kat başına 14,9 / 16,7 / 20,4 kPa: konut aralığının (12,5-15) dışında ikisi
-    d = {ad: durum(karsilastir(s, {}, tur="konut"))["kat yükü"] for ad, s in BLOK.items()}
-    assert d == {"A1-A": "uyumlu", "A1-B": "bilgi", "A2-A": "bilgi"}
+def test_kat_yuku():
+    # varsayımı tutan (uydurma) bina "uyumlu", tutmayan "bilgi"; tür sonucu değiştirmez
+    for tur in (None, "konut", "avm"):
+        assert durum(karsilastir({"kat": 4, "ort_basinc": 50}, {}, tur=tur)) == {"kat yükü": "uyumlu"}
+        assert durum(karsilastir({"kat": 4, "ort_basinc": 49}, {}, tur=tur)) == {"kat yükü": "bilgi"}
+    yazi = karsilastir(BLOK["A2-A"], {}, tur="avm")[-1]["aciklama"]
+    assert "20,4 kPa" in yazi and "varsayım 12,5 kPa" in yazi
 
 
 def test_qa_farki_ve_gerilme():

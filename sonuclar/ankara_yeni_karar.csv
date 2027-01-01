@@ -11,58 +11,58 @@ kat,bodrum,sondaj,D,sonuc,kesin,qa_min,qa_max,rapor_qa,nedenler
 2,True,SK-1,3.0,yeterli,True,88.8,138.5,102.0,
 2,True,SK-2,3.0,yeterli,True,134.2,134.2,112.8,
 2,True,BİNA,,yeterli,True,,,,
-3,False,SK-1,1.5,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 45 kPa). | Yük 37,5 yerine 45 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla yeterli çıkıyor."
+3,False,SK-1,1.5,yeterli,True,88.8,138.5,102.0,
 3,False,SK-2,1.0,yeterli,True,134.2,134.2,112.8,
-3,False,BİNA,,radye,False,,,,
-3,True,SK-1,3.0,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 45 kPa). | Yük 37,5 yerine 45 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla yeterli çıkıyor."
+3,False,BİNA,,yeterli,True,,,,
+3,True,SK-1,3.0,yeterli,True,88.8,138.5,102.0,
 3,True,SK-2,3.0,yeterli,True,134.2,134.2,112.8,
-3,True,BİNA,,radye,False,,,,
-4,False,SK-1,1.5,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 50 kPa). | Yük 50 yerine 60 kPa olursa sonuç değişiyor."
-4,False,SK-2,1.0,radye,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla yeterli veya radye çıkıyor."
+3,True,BİNA,,yeterli,True,,,,
+4,False,SK-1,1.5,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 50 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla yeterli çıkıyor."
+4,False,SK-2,1.0,yeterli,True,134.2,134.2,112.8,
 4,False,BİNA,,radye,False,,,,
-4,True,SK-1,3.0,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 50 kPa). | Yük 50 yerine 60 kPa olursa sonuç değişiyor."
-4,True,SK-2,3.0,radye,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla yeterli veya radye çıkıyor."
+4,True,SK-1,3.0,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 50 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla yeterli çıkıyor."
+4,True,SK-2,3.0,yeterli,True,134.2,134.2,112.8,
 4,True,BİNA,,radye,False,,,,
-5,False,SK-1,1.5,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 62,5 kPa). | Yük 62,5 yerine 75 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
-5,False,SK-2,1.0,radye,False,134.2,134.2,112.8,"Yük 62,5 yerine 75 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 112,8 kPa; aynı kuralla radye çıkıyor."
+5,False,SK-1,1.5,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 62,5 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
+5,False,SK-2,1.0,radye,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla radye çıkıyor."
 5,False,BİNA,,radye,False,,,,
-5,True,SK-1,3.0,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 62,5 kPa). | Yük 62,5 yerine 75 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
-5,True,SK-2,3.0,radye,False,134.2,134.2,112.8,"Yük 62,5 yerine 75 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 112,8 kPa; aynı kuralla radye çıkıyor."
+5,True,SK-1,3.0,radye,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile radye, Türkiye, K=5,7×1,3 138,5 kPa ile yeterli (yük 62,5 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
+5,True,SK-2,3.0,radye,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla radye çıkıyor."
 5,True,BİNA,,radye,False,,,,
-6,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 90 kPa). | Yük 75 yerine 90 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
+6,False,SK-1,1.5,radye,True,88.8,138.5,102.0,
 6,False,SK-2,1.0,radye,True,134.2,134.2,112.8,
-6,False,BİNA,,kazikli,False,,,,
-6,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 90 kPa). | Yük 75 yerine 90 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
+6,False,BİNA,,radye,True,,,,
+6,True,SK-1,3.0,radye,True,88.8,138.5,102.0,
 6,True,SK-2,3.0,radye,True,134.2,134.2,112.8,
-6,True,BİNA,,kazikli,False,,,,
-7,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 105 kPa). | Yük 87,5 yerine 105 kPa olursa sonuç değişiyor."
+6,True,BİNA,,radye,True,,,,
+7,False,SK-1,1.5,radye,True,88.8,138.5,102.0,
 7,False,SK-2,1.0,radye,True,134.2,134.2,112.8,
-7,False,BİNA,,kazikli,False,,,,
-7,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 105 kPa). | Yük 87,5 yerine 105 kPa olursa sonuç değişiyor."
+7,False,BİNA,,radye,True,,,,
+7,True,SK-1,3.0,radye,True,88.8,138.5,102.0,
 7,True,SK-2,3.0,radye,True,134.2,134.2,112.8,
-7,True,BİNA,,kazikli,False,,,,
-8,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 100 kPa). | Yük 100 yerine 120 kPa olursa sonuç değişiyor."
-8,False,SK-2,1.0,kazikli,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla radye veya kazikli çıkıyor."
+7,True,BİNA,,radye,True,,,,
+8,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 100 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
+8,False,SK-2,1.0,radye,True,134.2,134.2,112.8,
 8,False,BİNA,,kazikli,False,,,,
-8,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 100 kPa). | Yük 100 yerine 120 kPa olursa sonuç değişiyor."
-8,True,SK-2,3.0,kazikli,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla radye veya kazikli çıkıyor."
+8,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 100 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla radye çıkıyor."
+8,True,SK-2,3.0,radye,True,134.2,134.2,112.8,
 8,True,BİNA,,kazikli,False,,,,
-9,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 112,5 kPa). | Yük 112,5 yerine 135 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
-9,False,SK-2,1.0,kazikli,False,134.2,134.2,112.8,"Yük 112,5 yerine 135 kPa olursa sonuç değişiyor."
+9,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 112,5 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
+9,False,SK-2,1.0,radye,True,134.2,134.2,112.8,
 9,False,BİNA,,kazikli,False,,,,
-9,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 112,5 kPa). | Yük 112,5 yerine 135 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
-9,True,SK-2,3.0,kazikli,False,134.2,134.2,112.8,"Yük 112,5 yerine 135 kPa olursa sonuç değişiyor."
+9,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 112,5 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
+9,True,SK-2,3.0,radye,True,134.2,134.2,112.8,
 9,True,BİNA,,kazikli,False,,,,
-10,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 125 kPa). | Yük 125 yerine 150 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
-10,False,SK-2,1.0,kazikli,False,134.2,134.2,112.8,"Yük 125 yerine 150 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 112,8 kPa; aynı kuralla kazikli çıkıyor."
+10,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 125 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
+10,False,SK-2,1.0,kazikli,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla kazikli çıkıyor."
 10,False,BİNA,,kazikli,False,,,,
-10,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 125 kPa). | Yük 125 yerine 150 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
-10,True,SK-2,3.0,kazikli,False,134.2,134.2,112.8,"Yük 125 yerine 150 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 112,8 kPa; aynı kuralla kazikli çıkıyor."
+10,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 125 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
+10,True,SK-2,3.0,kazikli,False,134.2,134.2,112.8,"Raporun kendi qa değeri 112,8 kPa; aynı kuralla kazikli çıkıyor."
 10,True,BİNA,,kazikli,False,,,,
-11,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 137,5 kPa). | Yük 137,5 yerine 165 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
+11,False,SK-1,1.5,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 137,5 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
 11,False,SK-2,1.0,kazikli,True,134.2,134.2,112.8,
 11,False,BİNA,,kazikli,True,,,,
-11,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 137,5 kPa). | Yük 137,5 yerine 165 kPa olursa sonuç değişiyor. | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
+11,True,SK-1,3.0,kazikli,False,88.8,138.5,102.0,"Hesap yöntemi sonucu değiştiriyor: Stroud, K=5,14×1,2 88,8 kPa ile kazikli, Türkiye, K=5,7×1,3 138,5 kPa ile radye (yük 137,5 kPa). | Raporun kendi qa değeri 102 kPa; aynı kuralla kazikli çıkıyor."
 11,True,SK-2,3.0,kazikli,True,134.2,134.2,112.8,
 11,True,BİNA,,kazikli,True,,,,
 12,False,SK-1,1.5,kazikli,True,88.8,138.5,102.0,
