@@ -9,7 +9,9 @@ Her SPT satırı için yöntemler (kil_hesabi.satir_hesabi):
 Ağ 1, deney_ankara.py ile aynı biçimde Taipei'de 5 tohumla eğitilir; tohum ortalaması alınır.
 
 Raporda kat sayısı ve temel derinliği YOK. Bu yüzden duyarlılık tablosu üretilir:
-  kat 1-12 (konut, 12,5-15 kPa/kat), iki temel derinliği: dolgunun altı (bodrumsuz) ve 3 m (bodrumlu).
+  kat 1-12, iki temel derinliği: dolgunun altı (bodrumsuz) ve 3 m (bodrumlu), iki yük kabulü:
+  konut 12,5 kPa/kat (varsayım, ekip kararı 2027-01-02) ve karşılaştırma için eski 12,5-15 (15'in kaynağı yok).
+  Ayrıca her sondaj için kararın değiştiği bina yükü (esikler) yazılır.
 Rapor qa'sı: raporun qem değerlerinden, bakılan aralığa (D ... D + 6 m) düşenlerin en küçüğü.
 Yeraltı suyu 5 m (ankara_test.csv; raporun metni "5 m'de rastlanılmamıştır" diyor, loglarla çelişkili,
 Faz 1'deki karar korunur).
@@ -81,35 +83,46 @@ def main():
                           "karar_disi": ",".join(sorted(r["karar_disi"]))})
     pd.DataFrame(tablo).to_csv(KOK / "sonuclar" / "ankara_yeni_satir.csv", index=False)
 
+    YUKLER = {"12,5 (varsayım)": (12.5, 12.5), "12,5-15 (eski, 15 kaynaksız)": (12.5, 15.0)}
     karar = []
-    for kat in KATLAR:
-        for bodrum in (False, True):
-            ks = []
-            for s, rs in S.items():
-                D0 = DOLGU[s] if not bodrum else 3.0
-                Ds, uyari = temel_derinlikleri(D0, bodrum=bodrum)
-                c = guvenli_karar(rs, yuk_araligi(kat=kat, tur="konut"), Ds, yasu=yasu, dolgu=DOLGU[s],
-                                  rapor_qa=rapor_qa(s, D0))
-                ks.append(c)
-                karar.append({"kat": kat, "bodrum": bodrum, "sondaj": s, "D": D0, "sonuc": c["sonuc"],
-                              "kesin": c["kesin"], "qa_min": round(c["qa"][0], 1), "qa_max": round(c["qa"][1], 1),
-                              "rapor_qa": rapor_qa(s, D0) and round(rapor_qa(s, D0), 1),
-                              "nedenler": " | ".join(c["nedenler"])})
-            b, k = bina_sonucu(ks)
-            karar.append({"kat": kat, "bodrum": bodrum, "sondaj": "BİNA", "sonuc": b, "kesin": k})
+    for yad, (a1, a2) in YUKLER.items():
+        for kat in KATLAR:
+            for bodrum in (False, True):
+                ks = []
+                for s, rs in S.items():
+                    D0 = DOLGU[s] if not bodrum else 3.0
+                    Ds, uyari = temel_derinlikleri(D0, bodrum=bodrum)
+                    c = guvenli_karar(rs, (kat * a1, kat * a2, "kat"), Ds, yasu=yasu, dolgu=DOLGU[s],
+                                      rapor_qa=rapor_qa(s, D0), kat=kat)
+                    ks.append(c)
+                    karar.append({"yuk": yad, "kat": kat, "bodrum": bodrum, "sondaj": s, "D": D0,
+                                  "sonuc": c["sonuc"], "kesin": c["kesin"], "qa_min": round(c["qa"][0], 1),
+                                  "qa_max": round(c["qa"][1], 1),
+                                  "rapor_qa": rapor_qa(s, D0) and round(rapor_qa(s, D0), 1),
+                                  "esik_radye": round(c["esikler"]["radye"], 1),
+                                  "esik_kazikli": round(c["esikler"]["kazikli"], 1),
+                                  "nedenler": " | ".join(c["nedenler"])})
+                b, k = bina_sonucu(ks)
+                karar.append({"yuk": yad, "kat": kat, "bodrum": bodrum, "sondaj": "BİNA", "sonuc": b, "kesin": k})
     karar = pd.DataFrame(karar)
     karar.to_csv(KOK / "sonuclar" / "ankara_yeni_karar.csv", index=False)
 
-    piv = karar.assign(s=np.where(karar.kesin.fillna(False).astype(bool), karar.sonuc, karar.sonuc + "*"))
-    piv = piv.pivot_table(index="kat", columns=["bodrum", "sondaj"], values="s", aggfunc="first")
-    piv.columns = [f"{'bodrumlu, D = 3 m' if b else 'bodrumsuz, D = dolgu altı'}: {s}" for b, s in piv.columns]
-    ornek = karar[(karar.kat == 4) & (~karar.bodrum) & (karar.sondaj != "BİNA")]
+    bina = karar[karar.sondaj == "BİNA"].assign(
+        s=lambda d: np.where(d.kesin.fillna(False).astype(bool), d.sonuc, d.sonuc + "*"))
+    piv = bina.pivot_table(index="kat", columns=["bodrum", "yuk"], values="s", aggfunc="first")
+    piv = piv[[(b, y) for b in (False, True) for y in YUKLER]]
+    piv.columns = [f"{'bodrumlu' if b else 'bodrumsuz'}, {y}" for b, y in piv.columns]
+    es = karar[(karar.sondaj != "BİNA") & (karar.kat == 1) & (karar.yuk == next(iter(YUKLER)))]
+    es = es.assign(kat_radye=es.esik_radye / 12.5, kat_kazikli=es.esik_kazikli / 12.5)[
+        ["sondaj", "bodrum", "D", "qa_min", "rapor_qa", "esik_radye", "esik_kazikli", "kat_radye", "kat_kazikli"]]
     md = ["# Ankara vakası, Aşama 1 kuralıyla", "",
-          "Konut, 12,5-15 kPa/kat. Raporda kat sayısı ve temel derinliği yok; iki temel derinliği denendi. "
+          "Bina sonucu (iki sondajın en olumsuzu). Raporda kat sayısı ve temel derinliği yok. "
           "`*` = hesaplar aynı sonucu vermiyor (en temkinli olanı yazıldı).", "",
           piv.to_markdown(), "",
-          "## Örnek: 4 kat, bodrumsuz", "",
-          ornek[["sondaj", "D", "sonuc", "qa_min", "qa_max", "rapor_qa", "nedenler"]].to_markdown(index=False), ""]
+          "## Kararın değiştiği bina yükü (kPa)", "",
+          "Bina yükü esik_radye'yi geçerse radye, esik_kazikli'yi geçerse kazıklı. kat_* = 12,5 kPa/kat ile "
+          "karşılık gelen kat sayısı (yalnız varsayım altında).", "",
+          es.round(1).to_markdown(index=False), ""]
     (KOK / "sonuclar" / "ankara_yeni.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
