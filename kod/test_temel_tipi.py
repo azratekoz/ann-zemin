@@ -5,8 +5,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from temel_tipi import (VERI_YETERSIZ, bina_karari, bina_yuku, temel_derinlikleri, temel_tipi,  # noqa: E402
-                        yuk_araligi)
+from temel_tipi import (KESIN_YOK, SINIRDA, VERI_YETERSIZ, bina_karari, bina_sonucu, bina_yuku,  # noqa: E402
+                        guvenli_karar, temel_derinlikleri, temel_tipi, yuk_araligi)
+from korelasyon import cu_stroud  # noqa: E402
 
 
 def test_dort_kat_eski_esikler():
@@ -79,6 +80,100 @@ def test_temel_derinlikleri():
     assert temel_derinlikleri(3, bodrum=True) == ([3.0], [])
     assert temel_derinlikleri(6, bodrum=True) == ([6.0], [])
     assert hata_verir(temel_derinlikleri, -1) and hata_verir(temel_derinlikleri, float("nan"))
+
+
+KONUT10 = (125.0, 150.0, "kat")
+
+
+def satir(z, *qa, disi=()):
+    return {"z": z, "qa": {f"y{i}": v for i, v in enumerate(qa)}, "karar_disi": set(disi)}
+
+
+def kil(z, n, ag, pi=16, gama=18.84):
+    """Kontrol örneği satırı. Beren'in kil_hesabi.py dosyası gelince onunla değiştirilecek."""
+    cu = {"Stroud": float(cu_stroud(n, pi)), "Türkiye": 32.639 + 2.771 * n}
+    qa = {f"{a} K={k}": (k * v + gama * 0.5) / 3 for a, v in cu.items() for k in (7.41, 6.168)}
+    return {"z": z, "qa": {**qa, "Ağ": ag}, "karar_disi": {"Ağ"} if n > 21 else set()}
+
+
+# sondaj: (derinlik, N, ağ, en düşük ve en yüksek formül qa'sı)
+KONTROL = {"SK-1": (4.5, 30, 311, 241, 409), "SK-2": (4.5, 17, 253, 167, 233), "SK-3": (3.0, 24, 297, 207, 327),
+           "SK-4": (6.0, 24, 297, 207, 327), "SK-5": (4.5, 27, 305, 224, 368)}
+
+
+def test_kontrol_ornegi():
+    D, _ = temel_derinlikleri(1, bodrum=True)
+    k = {}
+    for ad, (z, n, ag, lo, hi) in KONTROL.items():
+        c = k[ad] = guvenli_karar([kil(z, n, ag)], yuk_araligi(kat=10, tur="konut"), D, yasu=6, rapor_qa=167)
+        assert c["sonuc"] == SINIRDA and c["olasi"] == ["yeterli", "radye"], (ad, c)
+        hi = max(hi, ag) if n <= 21 else hi
+        assert [round(v) for v in c["qa"]] == [lo, hi], (ad, c["qa"])
+        assert bool(c["uyarilar"]) == (n > 21)   # ağ yalnız N > 21'de karardan çıkar
+        # rapor değeri olmadan da sınırda
+        assert guvenli_karar([kil(z, n, ag)], KONUT10, [1.0], yasu=6)["sonuc"] == SINIRDA
+    assert bina_sonucu(k.values()) == SINIRDA
+
+
+def test_kesin_sonuc():
+    for qa, beklenen in (((300, 400), "yeterli"), ((160, 240), "radye"), ((60, 120), "kazikli")):
+        c = guvenli_karar([satir(3, *qa)], KONUT10, [1.0], yasu=6)
+        assert c["sonuc"] == beklenen and c["nedenler"] == [] and c["olasi"] == [beklenen]
+    # en zayıf katman belirler; pencere dışındaki ve dolgudaki zayıf satır sayılmaz
+    s = [satir(1, 10), satir(3, 400), satir(5, 200), satir(9, 10)]
+    assert guvenli_karar(s, KONUT10, [1.0], yasu=6, dolgu=1.5)["sonuc"] == "radye"
+
+
+def test_sinirda_nedenler():
+    c = guvenli_karar([satir(3, 260, 290)], KONUT10, [1.0], yasu=6)
+    assert c["sonuc"] == SINIRDA and c["nedenler"] == ["Yük 125 yerine 150 kPa olursa sonuç değişiyor."]
+    c = guvenli_karar([satir(3, 167, 253)], (125.0, 125.0, "rapor"), [1.0], yasu=6)
+    assert c["sonuc"] == SINIRDA and len(c["nedenler"]) == 1 and "167 kPa ile radye" in c["nedenler"][0]
+
+
+def test_bodrum():
+    # 8 m'deki zayıf katman yalnız D = 3 m penceresine (3-9 m) girer
+    s = [satir(3, 400), satir(8, 200)]
+    assert guvenli_karar(s, KONUT10, [1.0], yasu=10)["sonuc"] == "yeterli"
+    c = guvenli_karar(s, KONUT10, [1.0, 3.0], yasu=10)
+    assert c["sonuc"] == SINIRDA and c["nedenler"] == ["Temel derinliği 1 yerine 3 m olursa sonuç değişiyor."]
+    # su 2 m'de: D = 3 m'de temel suyun altında, en az radye
+    assert guvenli_karar([satir(4, 400)], KONUT10, [1.0, 3.0], yasu=2)["sonuc"] == SINIRDA
+
+
+def test_eksik_bilgi():
+    iyi = satir(3, 400)
+    for c in (guvenli_karar([iyi], yuk_araligi(), [1.0]),                          # kat ve yük yok
+              guvenli_karar([iyi, {"z": 4.5, "qa": {}}], KONUT10, [1.0]),          # N okunamadı
+              guvenli_karar([iyi, satir(None, 300)], KONUT10, [1.0]),              # derinlik okunamadı
+              guvenli_karar([iyi], KONUT10, [5.0]),                                # tabanın altında SPT yok
+              guvenli_karar([satir(3, 400, disi={"y0"})], KONUT10, [1.0]),         # karara giren yöntem yok
+              guvenli_karar([], KONUT10, [1.0])):
+        assert c["sonuc"] == KESIN_YOK and c["nedenler"] and c["qa"] is None, c
+    # pencerenin dışındaki okunamayan satır sonucu etkilemez
+    assert guvenli_karar([iyi, {"z": 20, "qa": {}}], KONUT10, [1.0])["sonuc"] == "yeterli"
+
+
+def test_rapor_farki():
+    c = guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=167)
+    assert c["sonuc"] == SINIRDA and c["nedenler"] == [
+        "Raporun kendi qa değeri 167 kPa; aynı kuralla radye çıkıyor."]
+    assert guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=350)["sonuc"] == "yeterli"
+
+
+def test_karisik_zemin():
+    # kum satırında yalnız bir yöntem var; yine de en zayıf katman olarak belirleyebilir
+    kum = {"z": 4, "qa": {"Terzaghi": 200}}
+    c = guvenli_karar([satir(3, 350, 400), kum], KONUT10, [1.0])
+    assert c["sonuc"] == "radye" and c["qa"] == (200.0, 200.0)
+
+
+def test_bina_sonucu():
+    k = lambda *s: [{"sonuc": x} for x in s]  # noqa: E731
+    assert bina_sonucu(k("yeterli", "radye", "yeterli")) == "radye"
+    assert bina_sonucu(k("kazikli", SINIRDA)) == SINIRDA
+    assert bina_sonucu(k("yeterli", SINIRDA, KESIN_YOK)) == KESIN_YOK
+    assert bina_sonucu([]) == KESIN_YOK
 
 
 if __name__ == "__main__":

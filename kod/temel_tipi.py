@@ -4,6 +4,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_f
 
 SINIFLAR = ("yeterli", "radye", "kazikli")
 VERI_YETERSIZ = "veri yetersiz"
+SINIRDA, KESIN_YOK = "sınırda", "kesin öneri yok"  # Aşama 1 sonuçları (guvenli_karar)
 B_HESAP, D_HESAP = 1.0, 0.5  # qa her zaman bu temel boyutuyla hesaplanır (kumda qa B ve D ile büyür)
 KAT_YUKU = 12.5              # kPa / kat (bodrumlar dahil)
 VARSAYILAN_KAT = 4
@@ -84,6 +85,115 @@ def bina_karari(z, qa, D, yasu, q=VARSAYILAN_KAT * KAT_YUKU, dolgu=0.0):
     i = np.flatnonzero(al)[np.argmin(qa[al])]
     sinif = int(temel_tipi(3 * qa[i], D, yasu, q))
     return SINIFLAR[sinif], float(qa[i]), float(z[i])
+
+
+def _yaz(x):
+    return f"{x:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def _var(x):
+    return x is not None and not np.isnan(x)
+
+
+def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=None):
+    """Bir sondajın kararı: bütün yöntem, yük ve temel derinliği denemeleri aynıysa o sınıf, değilse SINIRDA.
+
+    satirlar    : SPT satırları, her biri {"z": m, "qa": {yöntem: kPa}, "karar_disi": {yöntem, ...}}.
+                  N'si okunamayan satırın qa'sı boş verilir. karar_disi'ndeki yöntem yalnız bilgidir.
+                  SPT yapılmamış numune (UD, karot) satırı verilmez.
+    yuk         : yuk_araligi(...) çıktısı. derinlikler: temel_derinlikleri(...)[0].
+    yasu        : yeraltı suyu derinliği (m), None = su yok. rapor_qa: raporun kendi qa'sı (kPa).
+    Her denemede bugünkü kural (temel_tipi) uygulanır; qa = D ... D + 6 m arasındaki en zayıf satır.
+    Dönen sözlük: sonuc, olasi (çıkan sınıflar), nedenler, qa (en düşük, en yüksek), yuk, uyarilar,
+    yontem_qa ({yöntem: en zayıf katman qa'sı}, ilk derinlik için).
+    """
+    alt, ust, kaynak = yuk
+    c = {"sonuc": KESIN_YOK, "olasi": [], "nedenler": [], "qa": None, "yuk": (alt, ust, kaynak),
+         "uyarilar": [], "yontem_qa": {}}
+    eksik = []
+    if alt is None:
+        eksik.append("Kat sayısı ve bina yükü okunamadı.")
+    if any(not _var(r.get("z")) for r in satirlar):
+        eksik.append("En az bir SPT satırının derinliği okunamadı.")
+
+    pencere = {}
+    for D in derinlikler:
+        al = []
+        for r in satirlar:
+            if not _var(r.get("z")) or not max(D, dolgu) <= r["z"] <= D + PENCERE:
+                continue
+            disi = set(r.get("karar_disi") or ())
+            qa = {ad: float(v) for ad, v in (r.get("qa") or {}).items() if _var(v) and ad not in disi}
+            if qa:
+                al.append(qa)
+            elif f"{_yaz(r['z'])} m derinlikte SPT N okunamadı." not in eksik:
+                eksik.append(f"{_yaz(r['z'])} m derinlikte SPT N okunamadı.")
+            for ad in sorted(disi):
+                u = f"{ad}: {_yaz(r['z'])} m derinlikteki değer eğitim aralığının dışında, karara girmedi."
+                if u not in c["uyarilar"]:
+                    c["uyarilar"].append(u)
+        pencere[D] = al
+        if not al:
+            eksik.append(f"Temel derinliği {_yaz(D)} m iken tabanın altındaki {_yaz(PENCERE)} m içinde "
+                         "kullanılabilir SPT yok.")
+    if eksik:
+        c["nedenler"] = eksik
+        return c
+
+    # Her yöntem bütün satırlara uygulanır. Yöntemin olmadığı satırda (ör. kum) o satırın kendi
+    # değerlerinin hem en küçüğü hem en büyüğü denenir.
+    qa = {}
+    for D, al in pencere.items():
+        for ad in dict.fromkeys(a for r in al for a in r):
+            for uc in (min, max):
+                qa[D, ad, uc] = min(r.get(ad, uc(r.values())) for r in al)
+    yukler = list(dict.fromkeys((alt, ust)))
+    tip = {(*k, q): int(temel_tipi(3 * v, k[0], yasu, q)) for k, v in qa.items() for q in yukler}
+    olasi = sorted(set(tip.values()))
+    c["olasi"] = [SINIFLAR[i] for i in olasi]
+    c["qa"] = (min(qa.values()), max(qa.values()))
+    c["yontem_qa"] = {ad: v for (D, ad, uc), v in qa.items() if D == derinlikler[0] and uc is min}
+    c["sonuc"] = SINIFLAR[olasi[0]] if len(olasi) == 1 else SINIRDA
+
+    # Nedenler: diğerleri sabitken tek başına sonucu değiştiren etkenler
+    for D in derinlikler:
+        for q in yukler:
+            d = sorted((v, ad, tip[D, ad, uc, q]) for (D_, ad, uc), v in qa.items() if D_ == D)
+            (v1, a1, t1), (v2, a2, t2) = d[0], d[-1]
+            if t1 != t2 and not any(n.startswith("Hesap yöntemi") for n in c["nedenler"]):
+                c["nedenler"].append(f"Hesap yöntemi sonucu değiştiriyor: {a1} {_yaz(v1)} kPa ile {SINIFLAR[t1]}, "
+                                     f"{a2} {_yaz(v2)} kPa ile {SINIFLAR[t2]} (yük {_yaz(q)} kPa).")
+    if len(yukler) == 2 and any(tip[(*k, alt)] != tip[(*k, ust)] for k in qa):
+        c["nedenler"].append(f"Yük {_yaz(alt)} yerine {_yaz(ust)} kPa olursa sonuç değişiyor.")
+    for D in derinlikler[1:]:
+        D0 = derinlikler[0]
+        # iki derinlikte yöntem kümesi farklı olabilir; ortak yöntemlere, yoksa uç değerlere bakılır
+        ortak = [(ad, uc) for (d, ad, uc) in qa if d == D and (D0, ad, uc) in qa]
+        farkli = any(tip[D, *o, q] != tip[D0, *o, q] for o in ortak for q in yukler) or (
+            {t for k, t in tip.items() if k[0] == D} != {t for k, t in tip.items() if k[0] == D0})
+        if farkli:
+            c["nedenler"].append(f"Temel derinliği {_yaz(D0)} yerine {_yaz(D)} m olursa sonuç değişiyor.")
+
+    if _var(rapor_qa):
+        if not rapor_qa > 0:
+            raise ValueError("raporun qa değeri pozitif olmalı")
+        r = sorted({int(temel_tipi(3 * rapor_qa, D, yasu, q)) for D in derinlikler for q in yukler})
+        if r != olasi:
+            c["sonuc"] = SINIRDA
+            c["olasi"] = [SINIFLAR[i] for i in sorted({*olasi, *r})]
+            c["nedenler"].append(f"Raporun kendi qa değeri {_yaz(rapor_qa)} kPa; aynı kuralla "
+                                 f"{' veya '.join(SINIFLAR[i] for i in r)} çıkıyor.")
+    return c
+
+
+def bina_sonucu(kararlar):
+    """Sondaj kararlarından bina sonucu: eksik varsa KESIN_YOK, sınırda varsa SINIRDA, yoksa en olumsuz."""
+    s = [k["sonuc"] for k in kararlar]
+    if not s or KESIN_YOK in s:
+        return KESIN_YOK
+    if SINIRDA in s:
+        return SINIRDA
+    return max(s, key=SINIFLAR.index)
 
 
 def temel_tipi(qu, D=None, yasu=None, q=50.0):
