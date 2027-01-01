@@ -42,6 +42,25 @@ SK-2 5,5 m'de Terzaghi yerine ölçülen cu = 43,1 ile formül kullanılırsa qu
 - Ağ 1 Taipei'nin zayıf etiketleriyle (korelasyon) eğitildi; Ankara kili ve çakılı farklı zeminlerdir.
 - Ağ 2 için 16 iri satırın hepsinde γ eğitim aralığının (en çok 17,2) dışında.
 - Terzaghi yüksek φ'de çok hızlı büyür; derin çakıllarda 3000 kPa üstü değerler güvenilir sayılmaz.
-- Raporun kendi taşıma gücü hesabı (B = 20-30 m) ile karşılaştırma yapılmadı.
+- Zemin raporunun taşıma gücü değerleriyle karşılaştırma birebir değildir (aşağıda).
+
+## Zemin raporuyla karşılaştırma (sonuçlar görüldükten sonra eklendi)
+
+Kaynak: 63049 Ada 1-3 Parsel sondaja dayalı ön zemin raporu (Şubat 2015), Bölüm 3.2, 4.2.2 ve 5. Dosya git'e girmez (`veri/ham/ankara/`).
+
+| nokta | rapor qem (kg/cm²) | rapor (kPa) | rapor B / derinlik (m) | bu çalışma qa (kPa) |
+|---|---|---|---|---|
+| SK-1 3,0-3,5 m | 1,04 | 102 | 30 / 3 | 229 (3,5 m satırı) |
+| SK-1 6,0-6,5 m | 1,33 | 130 | 30 / 6 | 123 (6,5 m satırı) |
+| SK-2 5,0-5,5 m | 1,15 | 113 | 20 / 5 | 136 (5,5 m satırı) |
+| SK-2 10,0-10,5 m | 1,57 | 154 | 20 / 10 | 151 (10,5 m satırı) |
+
+1 kg/cm² = 98,07 kPa. Rapor değerleri su düzeltmesi uygulanmış hâlidir.
+
+- Raporun dört değeri de 100 kPa'nın üstündedir; Karar 3 eşiğine göre taşıma gücü açısından "yeterli" bandındadır.
+- Rapor B = 20-30 m, üç eksenli deneyden c ve φ (5-9°) ile Terzaghi kullanır. Bu çalışma B = 1 m, D = 0,5 m ve Ağ 1 tahminlerini kullanır. Yakın çıkan değerler doğruluk kanıtı sayılmaz.
+- Rapor tek bir temel tipi seçmez.
+- Rapor, sıkışabilir tabaka 5 m alındığında 1 ve 2 kg/cm² basınç artışı için 8,2 ve 14,2 cm oturma hesaplar (sınır 7,5 cm); 0,5 kg/cm² artışta oturmayı kabul edilebilir bulur.
+- Rapor sıvılaşmayı "muhtemel" görür; önlemler arasında kazıklı ve radye temel de sayılır.
 
 Ortam: Python 3.13.18, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, Linux x86_64. Colab'da değil.
