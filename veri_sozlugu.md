@@ -84,7 +84,8 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 
 **Aşama 1 güncellemesi (ekip, 2027-01-01 akşam): tek ve temkinli öneri.** Kod: `kod/temel_tipi.py` (`yuk_araligi`, `temel_derinlikleri`, `guvenli_karar`, `bina_sonucu`), testler: `kod/test_temel_tipi.py`.
 
-- **Yük aralığı:** kat sayısı (bodrum dahil) × kat başına yük. Konut 12,5–15, AVM 12,5–20 kPa/kat; tür bilinmiyorsa 12,5–20. Raporda yük yazıyorsa yalnız o. AVM üst sınırı gerçek bir AVM'nin üç statik raporundan (14,9–20,4); **konut üst sınırının (15) kaynağı yok, hocaya sorulacak.** Kat da yük de yoksa 4 kat varsayılmaz.
+- **Kat başına yük (ekip, 2027-01-02):** kat sayısı (bodrum dahil) × kat başına yük. **Konut 12,5 kPa/kat, varsayım** (eski 4 kat × 12,5 = 50 kPa kabulü); üst sınır için kaynak olmadığından aralık verilmez (önceki 15 kaldırıldı). **AVM 12,5–20,4**: üst sınır tek bir projenin üç statik blokundaki en yüksek değer (14,9 / 16,7 / 20,4), genel bir sınır değildir. Tür bilinmiyorsa 12,5–20,4. Raporda yük yazıyorsa yalnız o. Kat da yük de yoksa 4 kat varsayılmaz.
+- **Kararın değiştiği yük:** sonuçla birlikte bina yükünün hangi değerde radyeye ve kazıklıya döndüğü yazılır (en küçük qa'nın yarısı ve kendisi; ör. "Bina yükü 83,5 kPa'yı geçerse radye, 167 kPa'yı geçerse kazıklı olur"). Kullanıcı kendi binasının yükünü bununla karşılaştırır; varsayılan 12,5 kPa'ya bağlı kalınmaz.
 - **Temel derinliği:** bina bodrumluysa ve D < 3 m ise uyarı verilir, hesap D = 3 m ile de yapılır.
 - **Karar:** her sondajda bütün hesap yöntemleri (karara girmeyenler hariç), yükün alt ve üst değeri ve denenen temel derinlikleri için aşağıdaki kural uygulanır. **Sonuç, denemelerin en temkinlisidir** (kazıklı > radye > yeterli). Raporun kendi qa değeri varsa o da bir deneme sayılır.
 - Denemeler aynı sonucu vermiyorsa sonucun altına not düşülür (ör. "Bazı hesaplarda yeterli çıkıyor.") ve sonucu değiştiren etkenler cümleyle yazılır (yöntem, yük, temel derinliği, rapor değeri).
@@ -92,6 +93,7 @@ Bu bölüm Faz 1 ara dosyalarının (`taipei_spt.csv`, `ankara_ayrintili.csv`, `
 - **Bina sonucu:** bir sondajda bilgi eksikse "kesin öneri yok"; yoksa en olumsuz sondajın sonucu.
 - Denenip bırakılan: "Sınırda" sonucu (hesaplar ayrışınca sonuç vermemek). Killi zeminde dört formül çok ayrıştığı için çoğu bina "Sınırda" kalıyordu; ekip bunu kullanıcı için fazla belirsiz buldu. Ortadaki hesabı almak da denendi: kontrol örneğinde beş sondajın ikisine "yeterli" diyor, raporun kendi değeri ise radye veriyor.
 - Bedeli: araç bazen gereğinden ağır temel önerebilir; yüksek bina ve AVM'de "kazıklı" daha sık çıkar.
+- **Kil ağı (ekip, 2027-01-02):** yeni kil ağı (`sonuclar/kil_agi_agirlik.json`) kilde ek bir yöntem olarak karara girer, iki koşulla: satırda su içeriği var ve N60, PI, su içeriği ağın eğitim aralığında. Değilse yalnız bilgi olarak gösterilir. Karar en temkinli hesabı aldığı için ağ sonucu yalnız düşürebilir. Sayfada "formülden daha iyi" diye sunulmaz: çapraz doğrulamada formülle aynı düzeyde, dış verilerde (İngiltere, Ankara) formülü geçemedi (`sonuclar/kil_agi_ozet.md`, `kil_dis_test.md`).
 - Kontrol örneği (10 kat konut, D = 1 m, bodrumlu, su 6 m, rapor qa 167 kPa): beş sondajın beşi de "radye", notu "Bazı hesaplarda yeterli çıkıyor."
 
 Aşağıdaki tek deneme kuralı (2q / q eşikleri, D…D + 6 m aralığı, su kuralı) her denemede aynen uygulanır.

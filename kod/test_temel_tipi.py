@@ -62,9 +62,10 @@ def hata_verir(f, *a, **k):
 
 
 def test_yuk_araligi():
-    assert yuk_araligi(kat=10, tur="konut") == (125.0, 150.0, "kat")
-    assert yuk_araligi(kat=10, tur="avm") == (125.0, 200.0, "kat")
-    assert yuk_araligi(kat=10) == (125.0, 200.0, "kat")  # tür bilinmiyor: en geniş aralık
+    assert yuk_araligi(kat=10, tur="konut") == (125.0, 125.0, "kat")   # 12,5 varsayım, üst sınır yok
+    alt, ust, _ = yuk_araligi(kat=10, tur="avm")
+    assert alt == 125 and abs(ust - 204) < 1e-9
+    assert yuk_araligi(kat=10)[:2] == (alt, ust)  # tür bilinmiyor: bütün türler
     assert yuk_araligi(rapor_kpa=332, kat=22, tur="konut") == (332.0, 332.0, "rapor")
     alt, ust, kaynak = yuk_araligi(rapor_t_m2=10)
     assert abs(alt - 98.1) < 1e-9 and alt == ust and kaynak == "rapor"
@@ -112,6 +113,8 @@ def test_kontrol_ornegi():
         # rapor değeri olmadan da aynı
         assert guvenli_karar([kil(z, n, ag)], KONUT10, [1.0], yasu=6)["sonuc"] == "radye"
     assert bina_sonucu(k.values()) == ("radye", False)
+    # SK-2: en küçük qa raporun 167 kPa'sı; 83,5 kPa'nın üstünde radye, 167'nin üstünde kazıklı
+    assert k["SK-2"]["esikler"] == {"radye": 83.5, "kazikli": 167.0}
 
 
 def test_kesin_sonuc():
@@ -128,6 +131,19 @@ def test_temkinli_nedenler():
     assert c["sonuc"] == "radye" and not c["kesin"] and c["nedenler"] == ["Yük 125 yerine 150 kPa olursa sonuç değişiyor."]
     c = guvenli_karar([satir(3, 167, 253)], (125.0, 125.0, "rapor"), [1.0], yasu=6)
     assert c["sonuc"] == "radye" and not c["kesin"] and len(c["nedenler"]) == 1 and "167 kPa ile radye" in c["nedenler"][0]
+
+
+def test_esikler():
+    c = guvenli_karar([satir(3, 200, 260)], KONUT10, [1.0], yasu=6, kat=10)
+    assert c["esikler"] == {"radye": 100.0, "kazikli": 200.0}
+    assert c["esik_yazi"] == ("Bina yükü 100 kPa'yı geçerse radye, 200 kPa'yı geçerse kazıklı olur "
+                              "(kat başına 10 ve 20 kPa).")
+    # eşiklerin kuralla tutarlılığı: eşiğin hemen altı ve üstü
+    for q, beklenen in ((99, "yeterli"), (101, "radye"), (199, "radye"), (201, "kazikli")):
+        assert guvenli_karar([satir(3, 200, 260)], (q, q, "rapor"), [1.0], yasu=6)["sonuc"] == beklenen, q
+    c = guvenli_karar([satir(3, 200)], KONUT10, [1.0], yasu=0.5)   # su tabanın üstünde
+    assert c["esikler"]["radye"] == 0.0 and "her yükte en az radye" in c["esik_yazi"]
+    assert guvenli_karar([satir(3, 400)], KONUT10, [1.0], rapor_qa=150)["esikler"]["kazikli"] == 150
 
 
 def test_bodrum():

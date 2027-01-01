@@ -66,10 +66,11 @@ def karsilastir(statik, zemin, oneri=None, tur=None):
         kb = s["ort_basinc"] / s["kat"]
         ar = KAT_YUKU_ARALIGI.values() if tur is None else [KAT_YUKU_ARALIGI[tur]]
         alt, ust = min(a for a, _ in ar), max(u for _, u in ar)
+        var = f"varsayılan {_y(alt)}" if alt == ust else f"varsayılan aralık {_y(alt)}-{_y(ust)}"
         if alt - 1e-9 <= kb <= ust + 1e-9:
-            ekle("kat yükü", "uyumlu", f"Kat başına {_y(kb)} kPa, varsayılan aralıkta ({_y(alt)}-{_y(ust)}).")
+            ekle("kat yükü", "uyumlu", f"Kat başına {_y(kb)} kPa, {var} ile uyumlu.")
         else:
-            ekle("kat yükü", "bilgi", f"Kat başına {_y(kb)} kPa, varsayılan aralığın ({_y(alt)}-{_y(ust)}) dışında; "
+            ekle("kat yükü", "bilgi", f"Kat başına {_y(kb)} kPa, {var} kPa'dan farklı; "
                                       "bu bina için statikteki yük kullanılmalı.")
     if s.get("temel") and oneri in SINIFLAR:
         t = TEMEL_AD.get(str(s["temel"]).strip().lower())

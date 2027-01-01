@@ -18,16 +18,15 @@ def durum(liste):
 def test_uc_blok():
     for ad, s in BLOK.items():
         d = durum(karsilastir(s, {"qa": 245, "ks_aralik": (1500, 3000)}, oneri="radye", tur="avm"))
-        # A2-A: 122,2 / 6 = 20,4 kPa/kat; AVM üst sınırı 20'ye yuvarlandığı için kaynak binanın kendisi dışarıda
-        kat = "bilgi" if ad == "A2-A" else "uyumlu"
-        assert d == {"qa": "uyumlu", "gerilme": "uyumlu", "ortalama": "uyumlu", "kat yükü": kat,
+        # AVM üst sınırı 20,4: kaynak olan üç blokun hepsi aralıkta (A2-A 122,2 / 6 = 20,37)
+        assert d == {"qa": "uyumlu", "gerilme": "uyumlu", "ortalama": "uyumlu", "kat yükü": "uyumlu",
                      "temel tipi": "uyumlu", "yatak katsayısı": "uyumlu"}, (ad, d)
 
 
 def test_kat_yuku_konutta_disarida():
-    # kat başına 14,9 / 16,7 / 20,4 kPa: konut aralığının (12,5-15) dışında ikisi
+    # konutta yalnız 12,5 varsayılır; üç blokun yükü (14,9 / 16,7 / 20,4) bunun üstünde
     d = {ad: durum(karsilastir(s, {}, tur="konut"))["kat yükü"] for ad, s in BLOK.items()}
-    assert d == {"A1-A": "uyumlu", "A1-B": "bilgi", "A2-A": "bilgi"}
+    assert d == {"A1-A": "bilgi", "A1-B": "bilgi", "A2-A": "bilgi"}
 
 
 def test_qa_farki_ve_gerilme():

@@ -10,10 +10,12 @@ KAT_YUKU = 12.5              # kPa / kat (bodrumlar dahil)
 VARSAYILAN_KAT = 4
 PENCERE = 6.0                # temel tabanından aşağı bakılan derinlik (m)
 
-# Aşama 1: kat başına yük tek sayı değil, aralık (alt, üst; kPa / kat).
-# avm üst sınırı: gerçek bir AVM'nin üç statik raporu (katlar eşit sayılınca 14,9-20,4).
-# konut üst sınırının KAYNAĞI YOK, öneridir; hocaya sorulacak.
-KAT_YUKU_ARALIGI = {"konut": (12.5, 15.0), "avm": (12.5, 20.0)}
+# Kat başına yük (alt, üst; kPa / kat). Ekip kararı, 2027-01-02:
+# konut: 12,5, VARSAYIM (Karar 3'ün eski 4 kat x 12,5 = 50 kPa kabulü). Üst sınır için kaynak yok, bu yüzden
+#        aralık verilmez; onun yerine kararın değiştiği yük yazılır (guvenli_karar "esikler").
+# avm  : 12,5-20,4. Üst sınır tek bir projenin (STA4-CAD) üç bloğundaki en yüksek değer (katlar eşit
+#        sayılınca 14,9 / 16,7 / 20,4); genel bir sınır değildir, yalnız bu üç blokla doğrulanmıştır.
+KAT_YUKU_ARALIGI = {"konut": (12.5, 12.5), "avm": (12.5, 20.4)}
 BODRUM_D = 3.0               # bodrumlu binada denenen en küçük temel derinliği (m)
 
 
@@ -39,7 +41,7 @@ def yuk_araligi(rapor_kpa=None, rapor_t_m2=None, kat=None, tur=None):
     """Bina yükünün alt ve üst değeri (kPa) ve kaynağı: (alt, ust, kaynak).
 
     Raporda yük yazıyorsa alt = ust = o değer. Yoksa kat sayısı x KAT_YUKU_ARALIGI[tur].
-    tur bilinmiyorsa (None) en geniş aralık alınır. Yük de kat da yoksa (None, None, "eksik"):
+    tur bilinmiyorsa (None) bütün türleri kapsayan aralık alınır (12,5-20,4). Yük de kat da yoksa (None, None, "eksik"):
     bu durumda 4 kat VARSAYILMAZ, karar "Kesin öneri yok" olur.
     """
     if tur is not None and tur not in KAT_YUKU_ARALIGI:
@@ -95,7 +97,7 @@ def _var(x):
     return x is not None and not np.isnan(x)
 
 
-def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=None):
+def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=None, kat=None):
     """Bir sondajın kararı: bütün yöntem, yük ve temel derinliği denemelerinin EN TEMKİNLİ sonucu.
 
     Bilgi tamsa her zaman tek bir sınıf önerilir. Denemeler aynı sonucu vermiyorsa kesin = False olur ve
@@ -107,11 +109,14 @@ def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=Non
     yuk         : yuk_araligi(...) çıktısı. derinlikler: temel_derinlikleri(...)[0].
     yasu        : yeraltı suyu derinliği (m), None = su yok. rapor_qa: raporun kendi qa'sı (kPa).
     Her denemede bugünkü kural (temel_tipi) uygulanır; qa = D ... D + 6 m arasındaki en zayıf satır.
-    Dönen sözlük: sonuc, kesin, aciklama, olasi (çıkan sınıflar), nedenler, qa (en düşük, en yüksek), yuk, uyarilar,
+    kat         : verilirse eşikler kat başına yük olarak da yazılır.
+    Dönen sözlük: sonuc, kesin, aciklama, esikler ({"radye": q, "kazikli": q}, kPa; bina yükü bunları
+                  geçerse sonuç o sınıfa döner; su nedeniyle her yükte en az radye ise "radye": 0), esik_yazi,
+                  olasi (çıkan sınıflar), nedenler, qa (en düşük, en yüksek), yuk, uyarilar,
     yontem_qa ({yöntem: en zayıf katman qa'sı}, ilk derinlik için).
     """
     alt, ust, kaynak = yuk
-    c = {"sonuc": KESIN_YOK, "kesin": False, "aciklama": "", "olasi": [], "nedenler": [], "qa": None, "yuk": (alt, ust, kaynak),
+    c = {"sonuc": KESIN_YOK, "kesin": False, "aciklama": "", "esikler": None, "esik_yazi": "", "olasi": [], "nedenler": [], "qa": None, "yuk": (alt, ust, kaynak),
          "uyarilar": [], "yontem_qa": {}}
     eksik = []
     if alt is None:
@@ -183,6 +188,17 @@ def guvenli_karar(satirlar, yuk, derinlikler, yasu=None, dolgu=0.0, rapor_qa=Non
             olasi = sorted({*olasi, *r})
             c["nedenler"].append(f"Raporun kendi qa değeri {_yaz(rapor_qa)} kPa; aynı kuralla "
                                  f"{' veya '.join(SINIFLAR[i] for i in r)} çıkıyor.")
+    # Kararın değiştiği bina yükü: en temkinli kural, bütün denemelerin en küçük qa'sına bağlıdır.
+    v_min = min([*qa.values(), *([rapor_qa] if _var(rapor_qa) else [])])
+    su_radye = yasu is not None and any(yasu < D for D in derinlikler)
+    c["esikler"] = {"radye": 0.0 if su_radye else v_min / 2, "kazikli": v_min}
+    parca = [] if su_radye else [f"{_yaz(v_min / 2)} kPa'yı geçerse radye"]
+    parca.append(f"{_yaz(v_min)} kPa'yı geçerse kazıklı")
+    c["esik_yazi"] = "Bina yükü " + ", ".join(parca) + " olur"
+    if kat:
+        kb = ([] if su_radye else [_yaz(v_min / 2 / kat)]) + [_yaz(v_min / kat)]
+        c["esik_yazi"] += f" (kat başına {' ve '.join(kb)} kPa)"
+    c["esik_yazi"] += "." + (" Su temel tabanının üstünde: her yükte en az radye." if su_radye else "")
     c["olasi"] = [SINIFLAR[i] for i in olasi]
     c["sonuc"], c["kesin"] = SINIFLAR[olasi[-1]], len(olasi) == 1
     if not c["kesin"]:
