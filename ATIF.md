@@ -43,3 +43,8 @@
 ## Arayüzde gömülü yazılımlar
 - pdf.js 4.10.38 (Mozilla, Apache-2.0): PDF okuma.
 - tesseract.js-core 6.1.2 (Apache-2.0) ve Türkçe dil verisi `@tesseract.js-data/tur` 4.0.0_best_int (Tesseract, Apache-2.0): taranmış sayfada yazı tanıma. `demo/index.html` içine gömülüdür, internete çıkmaz.
+
+## Kil formülü ve kil verisi (Faz 6)
+- Mbarak, W. K., Cinicioglu, E. N., Cinicioglu, O. (2020). SPT based determination of undrained shear strength: Regression models and machine learning. Frontiers of Structural and Civil Engineering 14(1), 185-198. DOI: 10.1007/s11709-019-0591-x
+- Kullanım: `kod/kil_hesabi.py` içinde "Türkiye" formülü, cu = 32,639 + 2,771 × N60 (basit doğrusal regresyon). Katsayılar ekip planından alındı, makaleden ayrıca okunmadı.
+- Veri: Khalid, W., Cinicioglu, E. N., Cinicioglu, O. (2018). Undrained shear strength, SPT, water content, Atterberg limits-2018. Mendeley Data v1, DOI 10.17632/yhg2zmxyzm.1, CC BY 4.0.

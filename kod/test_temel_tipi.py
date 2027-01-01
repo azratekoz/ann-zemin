@@ -7,7 +7,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from temel_tipi import (KESIN_YOK, VERI_YETERSIZ, bina_karari, bina_sonucu, bina_yuku,  # noqa: E402
                         guvenli_karar, temel_derinlikleri, temel_tipi, yuk_araligi)
-from korelasyon import cu_stroud  # noqa: E402
+from kil_hesabi import satir_hesabi  # noqa: E402
 
 
 def test_dort_kat_eski_esikler():
@@ -90,10 +90,8 @@ def satir(z, *qa, disi=()):
 
 
 def kil(z, n, ag, pi=16, gama=18.84):
-    """Kontrol örneği satırı. Beren'in kil_hesabi.py dosyası gelince onunla değiştirilecek."""
-    cu = {"Stroud": float(cu_stroud(n, pi)), "Türkiye": 32.639 + 2.771 * n}
-    qa = {f"{a} K={k}": (k * v + gama * 0.5) / 3 for a, v in cu.items() for k in (7.41, 6.168)}
-    return {"z": z, "qa": {**qa, "Ağ": ag}, "karar_disi": {"Ağ"} if n > 21 else set()}
+    """Kontrol örneği satırı: dört formül (kil_hesabi.py) ve ağ; N > 21'de ağ karara girmez."""
+    return satir_hesabi(z, n, "ince", pi, gama, ag_qa=ag)
 
 
 # sondaj: (derinlik, N, ağ, en düşük ve en yüksek formül qa'sı)
