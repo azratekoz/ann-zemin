@@ -74,7 +74,13 @@ def karar(satir, q, D, yasu=None, pga=None, Mw=None, modeller=None, kap=None):
               Es=np.where(ince, None, 500 * (n60 + 15)))
     yedek = karar4(_noktalar(r, yd), q, D, yasu, pga, Mw)
     pencere = (r.z >= D) & (r.z <= D + PENCERE)
-    disarida = [(r.z[i], kk[i][1]) for i in range(len(r)) if pencere[i] and not kk[i][0]]
+    # Aralık ve kapsam nedeni tek noktada bile karar vermeyi durdurur. Yalnız belirsizlik nedeni olan noktalar,
+    # pencere noktalarının kap["belirsiz_pay"] payından fazlaysa durdurur (varsayılan 0: tek nokta yeter).
+    pay = kap.get("belirsiz_pay", 0.0)
+    yalniz_bel = [pencere[i] and not kk[i][0] and all("belirsizliği" in n for n in kk[i][1]) for i in range(len(r))]
+    bel_fazla = sum(yalniz_bel) > pay * max(int(pencere.sum()), 1)
+    disarida = [(r.z[i], kk[i][1]) for i in range(len(r))
+                if pencere[i] and not kk[i][0] and (not yalniz_bel[i] or bel_fazla)]
     tablo = r[["z", "sinif", "N_ham"]].assign(
         cu=np.where(ince, np.exp(o["ln_cu"][0]), np.nan), phi=np.where(ince, np.nan, o["phi"][0] * 10),
         kapsam_ici=[k[0] for k in kk], neden=["; ".join(k[1]) for k in kk])
@@ -86,8 +92,9 @@ def karar(satir, q, D, yasu=None, pga=None, Mw=None, modeller=None, kap=None):
     return {"sonuc": c["sinif"], "yedek": yedek["sinif"], "ayrinti": c, "tablo": tablo, "nedenler": c["nedenler"]}
 
 
-def degerlendir(n_saha, tohum=3):
-    ms, kap = modelleri_yukle(), KP.yukle()
+def degerlendir(n_saha, tohum=3, ms=None, kap=None):
+    ms = ms or modelleri_yukle()
+    kap = kap or KP.yukle()
     d = uret(n_saha, tohum, "dogrulama")
     rows = []
     for sid, s in d.groupby("saha_id", sort=False):
