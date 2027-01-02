@@ -116,7 +116,7 @@ button,input,select{min-height:44px}button.bag{min-height:36px}.in{padding-left:
 <div id="diger"><h3>Örnekle dene</h3><div id="ornekler" class="row"></div><small>Ankara: eğitimde kullanılmayan sondajlar. Taipei: eğitim verisinden zayıf zemin örnekleri.</small>
 <h3>Elle gir</h3><div><button id="elle">Elle gir</button> <button id="yapAc" aria-expanded="false">Tablo yapıştır</button></div><div id="yapKutu" hidden><label for="yapMetin">Excel'den kopyaladığın satırları, başlıklarıyla birlikte yapıştır.</label><textarea id="yapMetin" rows="7" spellcheck="false"></textarea><div class="row"><button id="yapOku" class="ana">Sütunları eşleştir</button><small id="yapMesaj" role="status"></small></div></div></div></div></section>
 
-<section id="esle" hidden><div class="in"><h2>Sütunları eşleştir</h2><p class="s" id="esleAciklama"></p><div id="esleTablolar"></div><div id="esleAlt" class="row"><button id="esleOku" class="ana">Oku</button><button id="esleGeri">Vazgeç</button><small id="esleMesaj" role="status"></small></div></div></section>
+<section id="esle" hidden><div class="in"><h2>Sütunları eşleştir</h2><p class="s" id="esleAciklama"></p><div id="esleTablolar"></div><div id="esleAlt" class="row"><button id="esleOku" class="ana">Oku</button><button id="esleGeri">Vazgeç</button><button id="esleHepsi" hidden>Yine de bütün tabloları göster</button><small id="esleMesaj" role="status"></small></div></div></section>
 
 <section id="kontrol" hidden><div class="in">
 <div class="row" style="justify-content:space-between"><h2>Okunan değerleri kontrol et</h2><small id="kaynak"></small></div>
@@ -354,6 +354,8 @@ function rolBul(baslik){
   if(/derinli[kg]|depth/.test(b))return'z';
   if(/birim hacim|unit w(eigh)?t|gamma|γ|\bbha\b/.test(b))return'g';
   if(/plastisite (indisi|indeksi)|plasticity index|(^| )(pi|ip)( |$|\()/.test(b))return'pi';
+  if(/likit limit|liquid limit|\b(ll|wl)\b/.test(b))return'll';
+  if(/plastik limit|plastic limit|\b(pl|wp)\b/.test(b))return'pl';
   if(/uscs|zemin (sinifi|grubu)|soil (class|group)|group symbol|\bsymbol\b|\bsinif|^class\b/.test(b))return'zemin';
   if(/tanim|description|litoloji|litholog|zemin (cinsi|turu)|soil type|^zemin$/.test(b))return'tarif';
   if(/darbe sayilari|darbeler|blows|blow counts?/.test(b)&&!/\bn\b/.test(b))return'darbeler';
@@ -361,8 +363,28 @@ function rolBul(baslik){
   if(/sondaj|kuyu|bore ?hole|boring|^(bh|sk)( no)?$/.test(b))return'sondaj';
   return null}
 const yeterli=rol=>rol.includes('z')&&(rol.includes('n')||(rol.includes('d2')&&rol.includes('d3'))||rol.includes('darbeler'));
-function rolleriKoy(basliklar){
-  const rol=basliklar.map(rolBul);
+// Başlık tek başına yetmez: sütundaki değerler de o alana benzemeli. Denetim yalnız yanlış eşlemeyi eler, kendisi alan önermez.
+const DERINLIK=/^\s*(\d+(?:[.,]\d+)?)\s*(?:m)?\s*(?:[-–]\s*\d+(?:[.,]\d+)?\s*(?:m)?)?\s*$/i,REFU=/^(RF|R|REF|REFÜ|50\s*\/\s*\d+)$/i,BOSLUK=/^\s*[-–—]?\s*$/;
+const derinlikOku=s=>{const m=DERINLIK.exec(s||''),z=m?+m[1].replace(',','.'):null;return z!=null&&z<=60?z:null};
+const darbeMi=v=>REFU.test(v)||/^\d{1,3}\s*\+?$/.test(v);
+const ICERIK={z:v=>derinlikOku(v)!=null,n:darbeMi,d1:darbeMi,d2:darbeMi,d3:darbeMi,
+  darbeler:v=>v.split(/\s*[\/+–-]\s*|\s+/).length===3&&v.split(/\s*[\/+–-]\s*|\s+/).every(darbeMi),
+  g:v=>ondalik(v)!=null,pi:v=>/^NP$/i.test(v)||ondalik(v)!=null,ll:v=>/^NP$/i.test(v)||ondalik(v)!=null,pl:v=>/^NP$/i.test(v)||ondalik(v)!=null,
+  zemin:v=>{const c=zeminSinifi(v);return!!(c.t||c.dolgu||c.kod)||/^(PT|O[LH])$/i.test(v.trim())}};
+// satirlar: tablonun veri satırları; k: sütun no; sk: sondaj adı sütunu (yoksa -1)
+function icerikUyar(rol,satirlar,k,sk=-1){
+  const uy=ICERIK[rol];if(!uy)return true;
+  const v=satirlar.map(s=>String(s[k]??'').trim()).filter(x=>!BOSLUK.test(x));if(!v.length)return true;   // boş sütun başlığı çürütmez
+  const oran=v.filter(uy).length/v.length;
+  if(rol==='zemin')return oran>=.25;   // kaya tarifi gibi tanınmayan adlar da olabilir
+  if(oran<=.5)return false;
+  if(rol!=='z')return true;
+  // derinlik sondaj içinde artar; sondaj değişince baştan başlar
+  let art=0,az=0,es=0,on=null,ad='';for(const s of satirlar){const a=sk<0?'':String(s[sk]??'').trim(),z=derinlikOku(String(s[k]??'').trim());if(a&&a!==ad){ad=a;on=null}if(z==null)continue;if(on!=null)z>on?art++:z<on?az++:es++;on=z}
+  return art+az+es<2||(art>0&&art>=az)}
+function rolleriKoy(basliklar,satirlar){
+  const rol=basliklar.map(rolBul),sk=rol.indexOf('sondaj');
+  if(satirlar)rol.forEach((r,k)=>{if(r&&!icerikUyar(r,satirlar,k,sk))rol[k]=null});
   // aynı rol iki sütunda çıkarsa emin değiliz: ikisini de boş bırak (derinlik: "bitiş" sütunu atılır)
   const z=rol.map((r,i)=>r==='z'?i:-1).filter(i=>i>=0);
   if(z.length===2&&/bitis|bottom|\bto\b|\bson\b|alt/.test(duz(basliklar[z[1]])))rol[z[1]]=null;
@@ -391,13 +413,25 @@ function tablolar(sayfalar){
           if(c.x0<sut[s].x1+30&&c.x1>sut[s].x0-30)bas[s].unshift(c.s)}
       const basliklar=bas.map(b=>b.join(' '));
       const satirlar=veri.map(r=>{const o=sut.map(()=>'');for(const c of r.h){const k=yakin((c.x0+c.x1)/2);o[k]+=(o[k]?' ':'')+c.s}return o.map(s=>KISISEL.test(s)?'':s)});
-      T.push({s:p+1,ad:sonKimlik,basliklar,satirlar,mer,rol:rolleriKoy(basliklar),eski:veri.filter(r=>/^SK\s*-\s*\d+\s+SPT\s+\d+[.,]\d+\s*-/i.test(r.h.map(c=>c.s).join(' '))).length});
+      T.push({s:p+1,ad:sonKimlik,basliklar,satirlar,mer,rol:rolleriKoy(basliklar,satirlar),eski:veri.filter(r=>/^SK\s*-\s*\d+\s+SPT\s+\d+[.,]\d+\s*-/i.test(r.h.map(c=>c.s).join(' '))).length});
       i=baslangic=j}
     kimlikAra(baslangic,R.length)});
   // başlıksız devam tablosu, aynı sütun yerleşimindeki önceki tablonun eşlemesini alır
   let onceki=null;for(const t of T){if(yeterli(t.rol))onceki=t;else if(onceki&&!t.basliklar.some(Boolean)&&t.mer.length===onceki.mer.length&&t.mer.every((m,k)=>Math.abs(m-onceki.mer[k])<15)){t.rol=onceki.rol;t.basliklar=onceki.basliklar}}
   return T}
 
+// Eşleştirme ekranına çıkacak tablo: başlığında darbe/N geçen; derinliği olup N'ye benzeyen adsız sütunu olan;
+// başlıkları okunamadıysa içeriği derinlik + N'ye benzeyen tablo.
+function sptAdayi(t){
+  const nc=t.rol.length,R=t.basliklar.map(rolBul),sk=R.indexOf('sondaj'),uy=(r,k)=>icerikUyar(r,t.satirlar,k,sk),dolu=k=>t.satirlar.map(s=>String(s[k]??'').trim()).filter(x=>!BOSLUK.test(x));
+  if(R.some((r,k)=>['n','d1','d2','d3','darbeler'].includes(r)&&dolu(k).length&&uy(r,k)))return true;
+  const sirali=k=>{const v=dolu(k).map(Number);return v.length>1&&v.every((x,i)=>!i||x===v[i-1]+1)};   // 1, 2, 3 ...: sıra numarası
+  const nGibi=k=>!R[k]&&dolu(k).length>=2&&uy('n',k)&&!sirali(k),sut=[...Array(nc).keys()];
+  const z=R.findIndex((r,k)=>r==='z'&&dolu(k).length&&uy('z',k));if(z>=0)return sut.some(nGibi);
+  if(t.basliklar.filter(Boolean).length*2>=nc)return false;
+  return sut.some(a=>!t.basliklar[a]&&dolu(a).length>=3&&uy('z',a)&&!sirali(a)&&sut.some(b=>b>a&&!t.basliklar[b]&&nGibi(b)))}
+const sptGeciyor=sayfalar=>sayfalar.some(s=>s.some(l=>/\bSPT\b|standart penetrasyon|standard penetration/i.test(l)));
+const sptMesaji=sayfalar=>sptGeciyor(sayfalar)?"SPT'den söz ediliyor ama değerler okunamadı. Tabloyu yapıştırabilir ya da elle girebilirsin.":'Bu belgede SPT verisi bulunamadı.';
 const USCS=/^([GSMC])([WPMCLHI])?(?:\s*-\s*([GSMC])([WPMCLHI]))?$/;
 function zeminSinifi(s){
   const m=USCS.exec(String(s).trim().toUpperCase());
@@ -411,28 +445,30 @@ function satirlariOku(T,kaynak){
   const sondaj={},notlar=[],su={};let adsiz=false;
   for(const t of T){
     const k=r=>t.rol.indexOf(r),al=(s,r)=>k(r)<0?'':(s[k(r)]||'').trim();
-    const bg=k('g')<0?'':duz(t.basliklar[k('g')]||''),ton=/t\/m|g\/cm|gr\/cm/.test(bg);
+    const bg=k('g')<0?'':duz(t.basliklar[k('g')]||'').replace(/\s/g,''),carp=/kg\/cm/.test(bg)?9810:/kg\/m/.test(bg)?.00981:/t(on)?\/m|gr?\/cm/.test(bg)?9.81:1;
     let ad=null;
     for(const[si,s]of t.satirlar.entries()){
       if(k('sondaj')>=0&&al(s,'sondaj'))ad=kimlik(al(s,'sondaj'))||kimlik('SK-'+al(s,'sondaj'))||ad;
-      const uyari=[...(t.uy?.[si]||[])],zh=al(s,'z'),zm=/^\s*(\d+(?:[.,]\d+)?)\s*(?:m)?\s*(?:[-–]\s*\d+(?:[.,]\d+)?\s*(?:m)?)?\s*$/i.exec(zh);
-      let z=zm?+zm[1].replace(',','.'):null;if(z!=null&&z>60)z=null;
+      const uyari=[...(t.uy?.[si]||[])],zh=al(s,'z'),z=derinlikOku(zh),okunan=h=>h&&!BOSLUK.test(h)?` Okunan: "${h.slice(0,20)}".`:'';
       let d=['d1','d2','d3'].map(r=>al(s,r));
       if(al(s,'darbeler')){const p=al(s,'darbeler').split(/\s*[\/+–-]\s*|\s+/);if(p.length===3)d=p;else uyari.push('Darbe sayıları okunamadı.')}
-      const ref=v=>/^(RF|R|REF|REFÜ|50\s*\/\s*\d+)$/i.test(v),tam=v=>/^\d{1,3}$/.test(v)?+v:null,dn=d.map(tam),rn=al(s,'n').replace(/^50\s*\+$/,'50');
+      const ref=v=>REFU.test(v),tam=v=>/^\d{1,3}$/.test(v)?+v:null,dn=d.map(tam),rn=al(s,'n').replace(/^50\s*\+$/,'50');
       let n=null,not='';
       if(ref(rn)||d.some(ref)){n=50;not='refü, N = 50'}
       else if(dn[1]!=null&&dn[2]!=null){const top=dn[1]+dn[2];n=Math.min(top,50);if(top>50)not=`toplam ${top}, 50 ile sınırlandı`;
         if(k('n')>=0&&tam(rn)!=null&&tam(rn)!==top)uyari.push(`N uyumsuz: raporda ${rn}, darbe toplamı ${top}. Toplam kullanıldı${top>50?' (50 ile sınırlandı)':''}.`)}
       else if(tam(rn)!=null){n=Math.min(tam(rn),50);if(tam(rn)>50)not=`raporda ${rn}, 50 ile sınırlandı`}
-      else uyari.push('SPT N okunamadı.');
+      else uyari.push('SPT N okunamadı.'+okunan(al(s,'n')));
       const zem=al(s,'zemin'),tr=al(s,'tarif');let c=zeminSinifi(zem);if(!c.t&&!c.dolgu&&tr)c=zeminSinifi(tr);
       if(z==null&&n==null&&!zem&&!tr)continue;
-      if(z==null)uyari.push('Derinlik okunamadı.');
+      if(z==null)uyari.push('Derinlik okunamadı.'+okunan(zh));
       if(!c.t)uyari.push(c.dolgu?'Dolgu katmanı: sınıfı sen seç ya da satırı sil.':'Zemin sınıfı okunamadı.');
       let g=null,pi=null;const gh=al(s,'g'),ph=al(s,'pi');
-      if(gh&&!/^[-–—]$/.test(gh)){let v=ondalik(gh);if(v!=null&&ton)v=Math.round(v*981)/100;if(v!=null&&v>=10&&v<=26)g=v;else uyari.push('γ okunamadı veya birimi belirsiz; boş bırakıldı.')}
-      if(ph&&!/^[-–—]$/.test(ph)){const v=/^NP$/i.test(ph)?0:ondalik(ph);if(v!=null&&v<=100)pi=v;else uyari.push('PI okunamadı; boş bırakıldı.')}
+      if(gh&&!/^[-–—]$/.test(gh)){let v=ondalik(gh);if(v!=null&&carp!==1)v=Math.round(v*carp*100)/100;if(v!=null&&v>=10&&v<=26)g=v;else uyari.push((v==null?'γ okunamadı':'γ 10-26 kN/m³ aralığının dışında ya da birimi belirsiz')+'; boş bırakıldı.'+okunan(gh))}
+      if(ph&&!/^[-–—]$/.test(ph)){const v=/^NP$/i.test(ph)?0:ondalik(ph);if(v!=null&&v<=100)pi=v;else uyari.push((v==null?'PI okunamadı':'PI 0-100 aralığının dışında')+'; boş bırakıldı.'+okunan(ph))}
+      // PI = LL - PL: pay, sayıların yuvarlanması kadardır
+      {const L=[al(s,'ll'),al(s,'pl'),ph],[ll,pl,p]=L.map(ondalik);if(pi!=null&&ll!=null&&pl!=null&&p!=null){const hane=Math.min(...L.map(x=>(/[.,](\d+)/.exec(x)||['',''])[1].length)),fark=Math.round((ll-pl)*100)/100;
+        if(Math.abs(fark-p)>1.5*10**-hane+1e-9)uyari.push(`PI tutmuyor: LL ${L[0]} - PL ${L[1]} = ${String(fark).replace('.',',')}, okunan PI ${ph}. Rapora bak.`)}}
       const sad=ad||t.ad||(adsiz=true,'SK-1'),S=sondaj[sad]||(sondaj[sad]={ad:sad,satir:[],katman:[]});
       const ayni=z!=null&&S.satir.find(r=>r.z===z);
       if(ayni){ayni.kopya=(ayni.kopya||1)+1;if(ayni.n===n&&t.uy&&!t.uy[si].length)ayni.uyari=ayni.uyari.filter(u=>!ayni.gu?.includes(u));   // ikinci tablodaki net okuma kuşkuyu giderir
@@ -678,20 +714,42 @@ function katmanCumlesi(sayfalar){
 
 /* ---- sondaj logu (metin PDF, tek sondajlık form): SPT satırları konuma göre okunur ----
    parca: {s,x,y} (x sola, y aşağı, piksel); hs: sayfa resmindeki çizgi hücreleri */
+const LOG_BASLIK=[/^0\s*[-–]\s*15(\s*cm)?$/i,/^15\s*[-–]\s*30(\s*cm)?$/i,/^30\s*[-–]\s*45(\s*cm)?$/i],logBasligiVar=m=>/15\s*[-–]\s*30/.test(m)&&/30\s*[-–]\s*45/.test(m);
+// darbe sütunları: aynı hizada, soldan sağa eşit aralıklı üç başlık; N onların sağında
+function logSutun(P){
+  for(const a of P.filter(p=>LOG_BASLIK[0].test(p.s)))for(const b of P.filter(p=>LOG_BASLIK[1].test(p.s)&&p.o>a.o))for(const c of P.filter(p=>LOG_BASLIK[2].test(p.s)&&p.o>b.o)){
+    const ar=(c.o-a.o)/2;if(Math.abs(a.y-b.y)>ar*1.2||Math.abs(c.y-b.y)>ar*1.2||Math.abs((b.o-a.o)-ar)>ar*.35)continue;
+    const n=P.filter(p=>/^(SPT\s*-?\s*)?\(?N\s*(30)?\)?$/i.test(p.s)&&p.o>c.o+ar*.4&&p.o<c.o+ar*2.2&&Math.abs(p.y-c.y)<ar*2).sort((x,y)=>x.o-y.o)[0];
+    return{x:[a.o,b.o,c.o,n?n.o:c.o+ar],ar,y:Math.max(a.y,b.y,c.y)}}
+  return null}
+// sondaj adı: "Sondaj No" etiketinin sağındaki yazı; öndeki ek (ör. "EK SK-1") adın parçasıdır, atılırsa iki sondaj karışır
+function logAdi(P,metin){
+  for(const e of P.filter(p=>/^(sondaj|kuyu)\s*(no|numarasi|adi)\b|^bore\s?hole\s*(no|id)?\b/.test(duz(p.s)))){
+    const ic=/[:]\s*(\S.*)$/.exec(e.s),y=ic?ic[1]:P.filter(p=>p!==e&&p.x>e.x&&p.x-e.x<(e.w||60)*6&&Math.abs(p.y-e.y)<(e.h||12)).sort((a,b)=>a.x-b.x)[0]?.s,m=y&&/^(?:([A-ZÇĞİÖŞÜ]{1,4})\s+)?((?:SK|BH|S|B)\s*[-–]?\s*\d{1,3})$/i.exec(y.trim());
+    if(m)return(m[1]?m[1].toLocaleUpperCase('tr')+' ':'')+kimlik(m[2].toUpperCase())}
+  return kimlik((P.find(p=>/^\s*(SK|BH|S)\s*[-–]?\s*\d{1,2}\s*$/i.test(p.s))||{}).s||metin)}
 function logOku(parca,hs,s){
-  const P=parca.map(p=>({...p,s:p.s.trim()})).filter(p=>p.s),metin=P.map(p=>p.s).join(' '),spt=P.filter(p=>/^SPT$/i.test(p.s)).sort((a,b)=>a.y-b.y);if(spt.length<4)return null;
-  const ad=kimlik((P.find(p=>/^\s*(SK|BH|S)\s*[-–]?\s*\d{1,2}\s*$/i.test(p.s))||{}).s||metin);
-  const satir=[],ond=P.filter(p=>/^\d{1,2}[.,]\d{1,2}$/.test(p.s)).map(p=>({...p,v:sayiOku(p.s)})),boy=medyanFark(spt.map(p=>p.y));
-  for(const q of spt){const d=P.filter(p=>p.x>q.x+5&&Math.abs(p.y-q.y)<boy*.28&&/^(\d{1,3}|R|RF|REF)$/i.test(p.s)).sort((a,b)=>a.x-b.x);if(d.length<3)continue;
-    const uyari=[],b=d.slice(0,3).map(p=>p.s),n=d[3]?.s||'',yak=ond.filter(p=>p.x>q.x&&p.x<d[0].x&&Math.abs(p.y-q.y)<boy*.6);
-    let en=null;for(const a of yak)for(const c of yak)if(Math.abs(c.v-a.v-.45)<.02){const u=Math.abs((a.y+c.y)/2-q.y);if(!en||u<en.u)en={u,a,c}}
-    let z=en?en.a.v:yak.filter(p=>p.y<=q.y).sort((a,b)=>b.y-a.y)[0]?.v??null;if(!en)uyari.push('Derinlik aralığı (45 cm) doğrulanamadı.');
-    if(satir.length&&z!=null&&z<=satir[satir.length-1].z)uyari.push('Derinlik sırası bozuk; rapora bak.');
-    satir.push({z,d:b,n,uyari,y:q.y})}
-  if(satir.length<3)return null;
+  const P=parca.map(p=>({...p,s:p.s.trim()})).filter(p=>p.s).map(p=>({...p,o:p.dik?p.x-(p.h||0)/2:p.x+(p.w||0)/2})),metin=P.map(p=>p.s).join(' '),C=logSutun(P),
+    spt=P.filter(p=>(C?/^SPT(\s*[-–]?\s*\d{1,2})?$/i:/^SPT$/i).test(p.s)&&(!C||(p.y>C.y&&p.o<C.x[0]-C.ar*.5))).sort((a,b)=>a.y-b.y);if(spt.length<(C?1:4))return null;
+  const ad=logAdi(P,metin),satir=[],ond=P.filter(p=>/^\d{1,2}[.,]\d{1,2}$/.test(p.s)).map(p=>({...p,v:sayiOku(p.s)})),boy=medyanFark(spt.map(p=>p.y));
   // derinlik ekseni: en soldaki 1, 2, 3 ... sayıları -> y'den metreye
   const say=P.filter(p=>/^\d{1,2}$/.test(p.s)&&p.x<spt[0].x),gr=say.length?Math.min(...say.map(p=>p.x)):0,eks=say.filter(p=>p.x<gr+25).map(p=>({z:+p.s,y:p.y}));let zy=null;
-  if(eks.length>=5){const n=eks.length,my=eks.reduce((a,p)=>a+p.y,0)/n,mz=eks.reduce((a,p)=>a+p.z,0)/n,eg=eks.reduce((a,p)=>a+(p.y-my)*(p.z-mz),0)/eks.reduce((a,p)=>a+(p.y-my)**2,0);zy=y=>mz+eg*(y-my);
+  if(eks.length>=5){const n=eks.length,my=eks.reduce((a,p)=>a+p.y,0)/n,mz=eks.reduce((a,p)=>a+p.z,0)/n,eg=eks.reduce((a,p)=>a+(p.y-my)*(p.z-mz),0)/eks.reduce((a,p)=>a+(p.y-my)**2,0);zy=y=>mz+eg*(y-my)}
+  for(const q of spt){const hiza=p=>Math.abs(p.y-q.y)<(C?Math.max(5,(q.h||10)*.6):boy*.28);let b,n,ilkX;
+    if(C){const al=C.x.map(x=>P.filter(p=>hiza(p)&&p!==q&&darbeMi(p.s)&&Math.abs(p.o-x)<C.ar*.5).sort((u,v)=>Math.abs(u.o-x)-Math.abs(v.o-x))[0]?.s||'');b=al.slice(0,3);n=al[3];ilkX=C.x[0]-C.ar*.5;if(!al.some(Boolean))continue}
+    else{const d=P.filter(p=>p.x>q.x+5&&hiza(p)&&/^(\d{1,3}|R|RF|REF)$/i.test(p.s)).sort((a,b)=>a.x-b.x);if(d.length<3)continue;b=d.slice(0,3).map(p=>p.s);n=d[3]?.s||'';ilkX=d[0].x}
+    const uyari=[],yak=ond.filter(p=>p.x>q.x&&p.x<ilkX&&Math.abs(p.y-q.y)<boy*.6);
+    let en=null;for(const a of yak)for(const c of yak)if(Math.abs(c.v-a.v-.45)<.02){const u=Math.abs((a.y+c.y)/2-q.y);if(!en||u<en.u)en={u,a,c}}
+    // aynı satırda yazılı derinlik: "1.50" ya da "1.50-1.95"
+    let z=en?en.a.v:null,tamam=!!en;
+    if(!en){const ar=P.map(p=>({p,m:/^(\d{1,2}(?:[.,]\d{1,2})?)\s*[-–]\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*m?$/.exec(p.s)})).find(x=>x.m&&x.p!==q&&hiza(x.p)&&x.p.x>gr+25&&x.p.x<ilkX&&sayiOku(x.m[2])>sayiOku(x.m[1]));
+      z=ar?sayiOku(ar.m[1]):(ond.filter(p=>hiza(p)&&p.x>q.x&&p.x<ilkX).sort((a,b)=>a.x-b.x)[0]?.v??yak.filter(p=>p.y<=q.y).sort((a,b)=>b.y-a.y)[0]?.v??null);
+      tamam=!!ar&&Math.abs(sayiOku(ar.m[2])-z-.45)<.02||(z!=null&&!!zy&&Math.abs(zy(q.y)-z)<=.75)}   // ikinci sağlama: satırın derinlik eksenindeki yeri
+    if(!tamam)uyari.push('Derinlik aralığı (45 cm) doğrulanamadı.');
+    if(satir.length&&z!=null&&z<=satir[satir.length-1].z)uyari.push('Derinlik sırası bozuk; rapora bak.');
+    satir.push({z,d:b,n,uyari,y:q.y})}
+  if(satir.length<(C?1:3))return null;
+  if(zy){
     // sayı çizginin yanında da hücrenin ortasında da yazılabilir: kayma, SPT derinliklerinden bulunur
     const ka=satir.filter(r=>r.z!=null).map(r=>zy(r.y)-r.z-.225).sort((a,b)=>a-b),k=Math.round(ka[ka.length>>1]*2)/2;if(Math.abs(k)<=1){const e0=zy;zy=y=>e0(y)-k}else zy=null}
   // katman: tarif yazısını çevreleyen çizgi hücresinin üst ve alt kenarı
@@ -728,8 +786,26 @@ function docxTablolar(tablo){const T=[];let ad=null;
   for(const t of tablo){const en=Math.max(0,...t.satirlar.map(r=>r.length));if(en<3)continue;const h=t.satirlar.map(r=>Array.from({length:en},(_,k)=>KISISEL.test(r[k]||'')?'':r[k]||''));
     let i=0;while(i<Math.min(h.length,6)&&!veriSatiri(h[i].filter(Boolean).map(s=>({s}))))i++;if(i>=h.length||i===6)continue;
     for(const r of h.slice(0,i)){const k=kimlik(r.join(' '));if(k)ad=k}
-    const basliklar=Array.from({length:en},(_,k)=>h.slice(0,i).map(r=>r[k]).filter(Boolean).join(' '));T.push({s:t.s,ad,basliklar,rol:rolleriKoy(basliklar),satirlar:h.slice(i),mer:[]})}
+    const basliklar=Array.from({length:en},(_,k)=>h.slice(0,i).map(r=>r[k]).filter(Boolean).join(' '));T.push({s:t.s,ad,basliklar,rol:rolleriKoy(basliklar,h.slice(i)),satirlar:h.slice(i),mer:[]})}
   return T}
+// çizgi yüksekliği -> metre. Komşu iki katmanın ortak sınırı tek sayıdır; yarım metreye yuvarlanınca kalınlığı kalmayan katman atılır.
+function logKatman(kat,zy,s){
+  if(!zy)return[];const K=kat.map(k=>({ust:Math.max(0,zy(k.hy0)),alt:Math.max(0,zy(k.hy1)),tarif:k.tarif,t:k.t,s}));
+  if(K.length&&K[0].ust<.5)K[0].ust=0;
+  K.forEach((k,i)=>{const o=K[i-1];if(o&&Math.abs(k.ust-o.alt)<.3)k.ust=o.alt=(k.ust+o.alt)/2});
+  const y=x=>Math.round(x*2)/2;return K.map(k=>({...k,ust:y(k.ust),alt:y(k.alt)})).filter(k=>k.alt>k.ust)}
+// log sayfaları: [{s, ad, satir, katman:[{ust,alt,...}]}] sayfa sırasıyla -> sondajlar. Adı okunamayan sayfa, derinlik kaldığı yerden sürüyorsa önceki sondajın devamıdır.
+function loglariBirlestir(L){
+  const B=[];let on=null,no=0;
+  for(const l of L){const z=l.satir.map(r=>r.z).filter(x=>x!=null);let b=l.ad?B.find(x=>x.ad===l.ad):null;
+    if(b){const on_=b.sayfa.flatMap(x=>x.satir),or=l.satir.map(r=>[r,on_.find(o=>o.z!=null&&o.z===r.z)]).filter(x=>x[1]),fk=or.filter(([r,o])=>[...r.d,r.n].join()!==[...o.d,o.n].join()).length;
+      if(or.length&&fk*2>or.length){b={ad:`${l.ad} (s.${l.s})`,sayfa:[],katman:[],z:null,ayni:l.ad};B.push(b)}}
+    if(!b&&!l.ad&&on&&on.son===l.s-1&&z.length&&on.z!=null&&z[0]>on.z)b=on;
+    if(!b){b={ad:l.ad||(L.length===1?'SK-1':`Adsız ${++no}`),sayfa:[],katman:[],z:null};B.push(b)}
+    const K=l.katman.filter(k=>!b.katman.length||k.ust>=b.katman[b.katman.length-1].alt-.01);
+    if(!b.katman.length&&K.length&&K[0].ust>0&&K[0].ust<=3)K.unshift({ust:0,alt:K[0].ust,tarif:'logda tarifsiz üst katman, dolgu sayıldı',t:'dolgu',s:l.s});
+    b.katman.push(...K);b.sayfa.push(l);b.son=l.s;if(z.length)b.z=Math.max(b.z??0,...z);on=b}
+  return B}
 /*BELGE SON*/
 
 /*OCR*/
@@ -831,11 +907,12 @@ function pdften(R){
   return s}
 
 /* ---- eşleştirme ve yapıştırma ---- */
-const ROLLER=[['','Yok say'],['sondaj','Sondaj adı'],['z','Derinlik'],['n','SPT N'],['d1','Darbe 1'],['d2','Darbe 2'],['d3','Darbe 3'],['darbeler','Darbeler (2/6/8)'],['zemin','Zemin sınıfı'],['tarif','Zemin tarifi'],['g','γ'],['pi','PI'],['su','Yeraltı suyu']];
+const ROLLER=[['','Yok say'],['sondaj','Sondaj adı'],['z','Derinlik'],['n','SPT N'],['d1','Darbe 1'],['d2','Darbe 2'],['d3','Darbe 3'],['darbeler','Darbeler (2/6/8)'],['zemin','Zemin sınıfı'],['tarif','Zemin tarifi'],['g','γ'],['ll','Likit limit (LL)'],['pl','Plastik limit (PL)'],['pi','PI'],['su','Yeraltı suyu']];
 let E=null; // {tur, tablolar, meta}
-const gruplar=()=>{const m=new Map();for(const t of E.tablolar){const a=t.rol.length+'|'+t.basliklar.join('|');if(!m.has(a))m.set(a,[]);m.get(a).push(t)}return[...m.values()].sort((a,b)=>b.reduce((n,t)=>n+t.satirlar.length,0)-a.reduce((n,t)=>n+t.satirlar.length,0)).slice(0,8)};
+const gorunen=()=>E.tur!=='pdf'||E.hepsi||!E.tablolar.some(sptAdayi)?E.tablolar:E.tablolar.filter(sptAdayi);
+const gruplar=()=>{const m=new Map();for(const t of gorunen()){const a=t.rol.length+'|'+t.basliklar.join('|');if(!m.has(a))m.set(a,[]);m.get(a).push(t)}return[...m.values()].sort((a,b)=>b.reduce((n,t)=>n+t.satirlar.length,0)-a.reduce((n,t)=>n+t.satirlar.length,0)).slice(0,8)};
 function esle(){
-  $('esleMesaj').textContent='';
+  $('esleMesaj').textContent='';$('esleHepsi').hidden=gorunen().length===E.tablolar.length;
   $('esleAciklama').textContent=(E.tur==='pdf'?'Tablodaki sütunlar başlıktan tam tanınamadıysa ':'Yapıştırılan ')+(E.tur==='pdf'?'her sütunun ne olduğunu seç.':'tablonun her sütununun ne olduğunu seç.')+' Derinlik ile SPT N (ya da Darbe 2 ve 3) gerekli. Kullanmayacağın tabloda sütunları "Yok say" bırak.';
   $('esleTablolar').innerHTML=gruplar().map((g,i)=>{const t=g[0],n=g.reduce((a,x)=>a+x.satirlar.length,0);
     return`<h3>${E.tur==='pdf'?`Tablo ${i+1}, sayfa ${[...new Set(g.map(x=>x.s))].join(', ')}`:'Yapıştırılan tablo'} (${n} satır)</h3><div class="scroll"><table><thead><tr>${t.rol.map((r,k)=>`<th><select data-g="${i}" data-k="${k}" aria-label="Sütun ${k+1}">${ROLLER.map(([a,b])=>`<option value="${a}"${a===(r||'')?' selected':''}>${b}</option>`).join('')}</select><div>${esc(t.basliklar[k]||'başlık yok')}</div></th>`).join('')}</tr></thead><tbody>${t.satirlar.slice(0,8).map(s=>`<tr>${s.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${n>8?`<small>İlk 8 satır gösteriliyor.</small>`:''}`}).join('')}
@@ -879,7 +956,7 @@ function yapistirOku(){
   if(i===Math.min(h.length,6))i=0;
   if(en<2||h.length-i<1){msj.textContent='En az iki sütunlu satırlar yapıştır (Excel\'den kopyala).';return}
   const dol=r=>Array.from({length:en},(_,k)=>r[k]||''),basliklar=Array.from({length:en},(_,k)=>h.slice(0,i).map(r=>r[k]||'').filter(Boolean).join(' '));
-  E={tur:'yapistir',meta:null,tablolar:[{s:1,ad:null,basliklar,rol:rolleriKoy(basliklar),satirlar:h.slice(i).map(dol)}]};
+  E={tur:'yapistir',meta:null,tablolar:[{s:1,ad:null,basliklar,rol:rolleriKoy(basliklar,h.slice(i).map(dol)),satirlar:h.slice(i).map(dol)}]};
   msj.textContent='';S=null;git('esle')}
 
 // metinden bulunan bina bilgisi, uyarılar ve çelişkiler
@@ -961,29 +1038,28 @@ async function metinTara(pdf,sayfalar,bosMu,iptal){
     Promise.all(Array.from({length:OCR.adet()+1},is)).then(c,c)});
   await bitti;if(dur)atlandi=true;return sayfalar}
 let atlandi=false;
-function logdan(L){
-  const ad=L.ad||'SK-1',T=[{s:L.s,ad,basliklar:SPT_BAS,rol:SPT_ROL.slice(),mer:[],satirlar:L.satir.map(x=>[x.z==null?'':String(x.z),...x.d,x.n]),uy:L.satir.map(x=>x.uyari)}];return{ad,T}}
+const logTablosu=(L,ad)=>({s:L.s,ad,basliklar:SPT_BAS,rol:SPT_ROL.slice(),mer:[],satirlar:L.satir.map(x=>[x.z==null?'':String(x.z),...x.d,x.n]),uy:L.satir.map(x=>x.uyari)});
 async function docxOku(buf,iptal){
   const W=await docxAc(buf),T=docxTablolar(W.tablo).filter(t=>yeterli(t.rol)),M=W.sayfalar;
   if(T.length){const R=raporOku(M);R.sular=suBul(M);R.bilgi=metinBilgi(M);if(!R.su&&R.bilgi.su&&!R.sular.length)R.su={...R.bilgi.su,celiski:[]};const K=katmanCumlesi(M);for(const a in K)if(!R.sondaj.some(x=>x.ad===a&&x.katman.length)){R.sondaj=R.sondaj.filter(x=>x.ad!==a);R.sondaj.push({ad:a,katman:K[a]})}
     E={tur:'pdf',meta:R,tablolar:T};if(tablodan(T)){S.baslik='Word belgesinden okundu. s. = yaklaşık sayfa.';git('kontrol');return true}}
   const kay=W.resim.map((x,i)=>({s:x.s,sira:i,metin:true,al:async()=>{if(!/\.(png|jpe?g|bmp|webp)$/i.test(x.ad))return null;const b=await W.al(x.ad);if(!b)return null;return bitmapGri(new Blob([b]))}})).filter((x,i)=>/\.(png|jpe?g|bmp|webp)$/i.test(W.resim[i].ad));
-  return kay.length?gorselRapor(kay,async()=>M,'word',iptal):false}
+  return kay.length&&await gorselRapor(kay,async()=>M,'word',iptal)||M}   // okunamadıysa mesaj için belgenin metni
 async function bitmapGri(blob){let b;try{b=await createImageBitmap(blob)}catch{return null}if(b.width<300||b.height<100)return null;const o=Math.min(1,2600/Math.max(b.width,b.height)),[c,x]=tuval(Math.round(b.width*o),Math.round(b.height*o));x.drawImage(b,0,0,c.width,c.height);return gri(c)}
 
 async function pdfOku(dosya){
   const no=++okumaNo,msj=$('mesaj');
   const hata=m=>{if(no!==okumaNo)return;msj.innerHTML=`<p class="hata">${m||OKUNAMADI}</p>`};
-  msj.textContent='Okunuyor…';let gorev;
+  msj.textContent='Okunuyor…';let gorev,kesik=0;
   try{
     if(!dosya||!dosya.size||dosya.size>150e6)return hata();atlandi=false;
     const iptal=()=>no!==okumaNo,adi=(dosya.name||'').toLowerCase();
-    if(/\.docx$/.test(adi)){if(!await docxOku(await dosya.arrayBuffer(),iptal))hata();return}
+    if(/\.docx$/.test(adi)){const o=await docxOku(await dosya.arrayBuffer(),iptal);if(o!==true)hata(sptMesaji(o));return}
     if(/\.(png|jpe?g)$/.test(adi)){const r=await bitmapGri(dosya);if(!r||!await gorselRapor([{s:1,al:async()=>r}],async()=>[[]],'resim',iptal))hata();return}
     if(/\.doc$/.test(adi))return hata('Eski Word biçimi (.doc). Word\'de açıp .docx veya PDF olarak kaydet.');
     const lib=globalThis.pdfjsLib;if(!lib)return hata('Bu tarayıcı PDF okuyamıyor. Tarayıcıyı güncelle, tabloyu yapıştır ya da elle gir.');
     gorev=lib.getDocument({data:new Uint8Array(await dosya.arrayBuffer()),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0});
-    const pdf=await gorev.promise,sayfalar=[],hucreler=[],bosMu=[];let bos=0,harf=0;
+    const pdf=await gorev.promise,sayfalar=[],hucreler=[],bosMu=[];let bos=0,harf=0;if(pdf.numPages>300)kesik=pdf.numPages;
     for(let p=1;p<=Math.min(pdf.numPages,300);p++){const it=(await(await pdf.getPage(p)).getTextContent()).items,n=it.reduce((a,x)=>a+(x.str||'').trim().length,0);
       harf+=n;if(n<20)bos++;bosMu.push(n<40);sayfalar.push(satirla(it));hucreler.push(hucrele(it))}
     if(no!==okumaNo)return;
@@ -992,20 +1068,29 @@ async function pdfOku(dosya){
     E={tur:'pdf',meta:R,tablolar:T};
     if(!baslikKullan(T)&&R.sondaj.length){E=null;S=pdften(R);binaDoldur(S,R.bilgi);gec=[];msj.textContent='';git('kontrol');return}
     if(baslikKullan(T)&&tablodan(T.filter(t=>yeterli(t.rol)))){msj.textContent='';return}
-    // sondaj logu (metin PDF): SPT satırları konumdan, katmanlar çizgilerden
-    for(let p=1;p<=Math.min(pdf.numPages,12)&&harf>=50;p++){if(!/\bSPT\b/.test(sayfalar[p-1].join(' ')))continue;
-      const sy=await pdf.getPage(p),{r,v}=await sayfaResmi(sy),it=(await sy.getTextContent()).items,pr=it.filter(x=>x.str?.trim()).map(x=>{const[a,b]=v.convertToViewportPoint(x.transform[4],x.transform[5]);return{s:x.str,x:a,y:b-x.height*v.scale*.35}});
-      const L=logOku(pr,RT.hucreler(RT.cizgi(r),r.w,r.h),p);if(!L)continue;const{ad,T:TL}=logdan(L),yz=y=>Math.max(0,Math.round(L.zy(y)*2)/2),K=L.katman.map(k=>({ust:yz(k.hy0),alt:yz(k.hy1),tarif:k.tarif,t:k.t,s:p}));
-      if(K.length&&K[0].ust>0&&K[0].ust<=3)K.unshift({ust:0,alt:K[0].ust,tarif:'logda tarifsiz üst katman, dolgu sayıldı',t:'dolgu',s:p});
-      R.sondaj=[{ad,katman:K}];E={tur:'pdf',meta:R,tablolar:TL};if(no!==okumaNo)return;
-      if(tablodan(TL)){S.esleme=false;S.baslik='Sondaj logundan okundu. s. = PDF sayfası.';if(K.length)S.notlar.push('Katman sınırları logdaki çizgilerden ölçüldü (yarım metreye yuvarlandı); kontrol et.');msj.textContent='';git('kontrol');return}}
+    // sondaj logları (metin PDF): SPT satırları konumdan, katmanlar çizgilerden. SPT geçen bütün sayfalara bakılır.
+    {const LL=[],okunmadi=[];
+    for(let p=1;p<=sayfalar.length&&harf>=50;p++){const sm=sayfalar[p-1].join(' '),ba=logBasligiVar(sm);if(!/\bSPT\b/i.test(sm)||(!ba&&(sm.match(/\bSPT\b/gi)||[]).length<4))continue;
+      const sy=await pdf.getPage(p),it=(await sy.getTextContent()).items;if(!ba&&it.filter(x=>/^\s*SPT\s*$/i.test(x.str||'')).length<4)continue;
+      ilerle(`Sondaj logları okunuyor: sayfa ${p} / ${sayfalar.length}`,p/sayfalar.length);
+      const{r,v}=await sayfaResmi(sy),pr=it.filter(x=>x.str?.trim()).map(x=>{const[a,b]=v.convertToViewportPoint(x.transform[4],x.transform[5]);const dik=Math.abs(x.transform[1])>Math.abs(x.transform[0]),h=Math.hypot(x.transform[2],x.transform[3])*v.scale;return{s:x.str,x:a,y:dik?b-x.width*v.scale/2:b-h*.35,w:x.width*v.scale,h,dik}});
+      if(no!==okumaNo)return;const L=logOku(pr,RT.hucreler(RT.cizgi(r),r.w,r.h),p);if(!L){if(ba)okunmadi.push(p);continue}
+      LL.push({s:p,ad:L.ad,satir:L.satir,katman:logKatman(L.katman,L.zy,p)})}
+    if(LL.length){const B=loglariBirlestir(LL),TL=B.flatMap(b=>b.sayfa.map(l=>logTablosu(l,b.ad)));
+      R.sondaj=B.map(b=>({ad:b.ad,katman:b.katman}));E={tur:'pdf',meta:R,tablolar:TL};
+      if(tablodan(TL)){S.esleme=false;S.baslik=(LL.length>1?`${LL.length} sayfadaki sondaj loglarından`:'Sondaj logundan')+' okundu. s. = PDF sayfası.';if(B.some(b=>b.katman.length))S.notlar.push('Katman sınırları logdaki çizgilerden ölçüldü (yarım metreye yuvarlandı); kontrol et.');
+        if(okunmadi.length)S.notlar.push(`SPT geçen ama okunamayan sayfa: s.${okunmadi.join(', ')}. Eksik sondaj varsa elle ekle.`);
+        for(const b of B)if(b.ayni)S.notlar.push(`${b.ayni} adı iki farklı logda geçiyor; ikincisi "${b.ad}" olarak ayrı alındı. Kontrol et.`);
+        const adsiz=B.filter(b=>/^Adsız/.test(b.ad)).length;if(adsiz)S.notlar.push(`${adsiz} logun sondaj adı okunamadı; "Adsız" olarak eklendi. Rapordan kontrol et.`);
+        msj.textContent='';git('kontrol');return}}}
     // tablo metinde yok: taranmış sayfalar ve resim tablolar
     {const kay=sayfalar.map((_,i)=>({s:i+1,metin:!bosMu[i],al:async()=>{const sy=await pdf.getPage(i+1);return bosMu[i]?(await sayfaResmi(sy)).r:gomuluResimler(sy,300,100)}}));
       if(await gorselRapor(kay,()=>metinTara(pdf,sayfalar,bosMu,iptal),'pdf',iptal)){if(no===okumaNo){if(atlandi){S.notlar.push('Metin taraması atlandı: kat sayısı, su ve rapor uyarıları okunmadı.');ciz()}msj.textContent=''}return}}
     E={tur:'pdf',meta:R,tablolar:T.filter(t=>t.satirlar.length>=3)};
-    if(E.tablolar.length){S=null;msj.textContent='';git('esle');return}
-    E=null;hata(bos*2>pdf.numPages?`${OKUNAMADI} Taranmış sayfalarda çizgili bir SPT tablosu bulunamadı.`:'')
-  }catch(e){console.error(e);hata()}finally{gorev?.destroy()}}
+    if(E.tablolar.some(sptAdayi)){S=null;msj.textContent='';git('esle');return}
+    hata(sptMesaji(sayfalar)+(bos*2>pdf.numPages?' Taranmış sayfalarda çizgili bir SPT tablosu bulunamadı.':''));
+    if(E.tablolar.length){const dg=document.createElement('button');dg.textContent='Yine de bütün tabloları göster';dg.onclick=()=>{E.hepsi=true;S=null;git('esle')};msj.append(dg)}else E=null
+  }catch(e){console.error(e);hata()}finally{if(kesik&&no===okumaNo&&S&&ekran==='kontrol'){S.notlar.push(`Belge ${kesik} sayfa; yalnız ilk 300 sayfası okundu.`);ciz()}gorev?.destroy()}}
 
 /* ---- ekranlar ---- */
 function git(e){
@@ -1228,7 +1313,7 @@ $('elle').onclick=()=>basla(elle());
 $('yapAc').onclick=()=>{const k=$('yapKutu');k.hidden=!k.hidden;$('yapAc').setAttribute('aria-expanded',!k.hidden);if(!k.hidden)$('yapMetin').focus()};
 $('yapOku').onclick=()=>{okumaNo++;yapistirOku()};
 $('esleOku').onclick=eslemeUygula;$('esleAc').onclick=()=>git('esle');
-$('esleGeri').onclick=()=>git(S?'kontrol':'yukle');
+$('esleGeri').onclick=()=>git(S?'kontrol':'yukle');$('esleHepsi').onclick=()=>{E.hepsi=true;esle()};
 $('sec').onclick=()=>$('dosya').click();
 $('dosya').onchange=e=>{const d=e.target.files[0];if(d)pdfOku(d);e.target.value=''};
 for(const ad of['dragenter','dragover','dragleave','drop'])addEventListener(ad,e=>{if(e.target.closest?.('textarea'))return;e.preventDefault();if(ekran!=='yukle')return;
