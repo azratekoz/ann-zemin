@@ -52,11 +52,12 @@ Her betiğin başındaki açıklamada ne yaptığı ve nasıl çalıştırıldı
 
 `demo/index.html` dosyasını tarayıcıda açmak yeterlidir (çift tıklayın); kurulum veya sunucu gerekmez. Ağların ağırlıkları sayfanın içindedir.
 
-1. **Yükle:** zemin raporunun PDF'ini bırakın, hazır örneklerden birini seçin (Ankara SK-1/SK-2, Taipei), tabloyu yapıştırın veya değerleri elle girin.
-2. **Kontrol et:** okunan değerleri raporla karşılaştırıp onaylayın.
+1. **Yükle:** zemin raporunu bırakın (metinli veya taranmış PDF, Word .docx, tablo resmi), hazır örneklerden birini seçin (Ankara SK-1/SK-2, Taipei), tabloyu yapıştırın veya değerleri elle girin.
+2. **Kontrol et:** okunan değerleri, kat sayısını/bina yükünü ve temel derinliğini raporla karşılaştırıp onaylayın. Satırı açınca rapordaki kesit görünür.
 3. **Sonuç:** qa, temel tipi önerisi ve raporda yazan oturma/sıvılaşma uyarıları.
+4. **Çıktı raporu:** yazdırılabilir tek sayfa.
 
-PDF yalnız tarayıcıda okunur, hiçbir yere gönderilmez. Taranmış (metin seçilemeyen) PDF'ler okunamaz; PDF okuma sınırlı sayıda rapor düzeniyle denendi. Arayüz oturma ve sıvılaşma hesabı yapmaz.
+Dosya yalnız tarayıcıda okunur, hiçbir yere gönderilmez. Taranmış raporda sayfa sayısına göre birkaç dakika sürebilir. Okuma dört gerçek raporla denendi (`rapor/faz6_okuma.md`); el yazısı, silik veya çizgisiz tablolar okunmayabilir. Arayüz oturma ve sıvılaşma hesabı yapmaz.
 
 Sayfadaki ağırlıkları yeniden üretmek için (dosyanın üzerine yazar):
 

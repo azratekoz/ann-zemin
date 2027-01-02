@@ -1,0 +1,37 @@
+veri,yontem,alt_kume,n,r2,rmse,mdape,ort_oran,id,uscs,n60,pi,w,cu_olculen,cu_tahmin
+İngiltere,Mbarak doğrusal (yayımlanmış),tümü,135.0,0.005,46.413,31.412,1.151,,,,,,,
+İngiltere,Mbarak doğrusal (yayımlanmış),Charmouth,53.0,0.356,37.345,23.751,1.1,,,,,,,
+İngiltere,Mbarak doğrusal (yayımlanmış),Oxford Clay,70.0,-0.202,51.826,35.319,1.174,,,,,,,
+İngiltere,Mbarak doğrusal (yayımlanmış),Whitby,12.0,-0.441,49.058,36.952,1.241,,,,,,,
+İngiltere,Doğrusal (Mbarak verisiyle yeniden),tümü,135.0,-0.375,54.545,26.741,1.342,,,,,,,
+İngiltere,Doğrusal (Mbarak verisiyle yeniden),Charmouth,53.0,0.034,45.735,24.163,1.288,,,,,,,
+İngiltere,Doğrusal (Mbarak verisiyle yeniden),Oxford Clay,70.0,-0.539,58.641,27.001,1.362,,,,,,,
+İngiltere,Doğrusal (Mbarak verisiyle yeniden),Whitby,12.0,-1.498,64.593,32.492,1.465,,,,,,,
+İngiltere,"Stroud, PI bilinmiyor (f1 = 5,0)",tümü,135.0,-0.841,63.119,27.5,1.414,,,,,,,
+İngiltere,"Stroud, PI bilinmiyor (f1 = 5,0)",Charmouth,53.0,-0.398,55.011,25.333,1.363,,,,,,,
+İngiltere,"Stroud, PI bilinmiyor (f1 = 5,0)",Oxford Clay,70.0,-0.963,66.222,27.159,1.428,,,,,,,
+İngiltere,"Stroud, PI bilinmiyor (f1 = 5,0)",Whitby,12.0,-2.516,76.632,35.981,1.561,,,,,,,
+İngiltere,Ağ (yalnız N60),tümü,135.0,-0.343,53.914,33.006,1.195,,,,,,,
+İngiltere,Ağ (yalnız N60),Charmouth,53.0,0.153,42.814,25.626,1.157,,,,,,,
+İngiltere,Ağ (yalnız N60),Oxford Clay,70.0,-0.586,59.523,35.842,1.201,,,,,,,
+İngiltere,Ağ (yalnız N60),Whitby,12.0,-1.357,62.751,44.778,1.326,,,,,,,
+İngiltere,Random Forest (yalnız N60),tümü,135.0,-0.431,55.641,28.766,1.306,,,,,,,
+İngiltere,Random Forest (yalnız N60),Charmouth,53.0,-0.068,48.075,27.649,1.273,,,,,,,
+İngiltere,Random Forest (yalnız N60),Oxford Clay,70.0,-0.474,57.383,29.29,1.298,,,,,,,
+İngiltere,Random Forest (yalnız N60),Whitby,12.0,-2.241,73.573,35.676,1.498,,,,,,,
+Ankara,"Ağ (N60, PI, w; sayfadaki)",,,,,,,ankara_SK-1_02,CI,15.0,24.91,18.6,64.7,80.554
+Ankara,"Ağ (N60, PI, w; sayfadaki)",,,,,,,ankara_SK-1_04,CI,8.0,25.12,29.9,69.6,43.955
+Ankara,"Ağ (N60, PI, w; sayfadaki)",,,,,,,ankara_SK-2_03,GC,7.0,23.09,19.6,43.1,52.343
+Ankara,"Ağ (N60, PI, w; sayfadaki)",,,,,,,ankara_SK-2_07,GC,9.0,21.52,19.3,39.2,57.045
+Ankara,"Random Forest (N60, PI, w)",,,,,,,ankara_SK-1_02,CI,15.0,24.91,18.6,64.7,119.921
+Ankara,"Random Forest (N60, PI, w)",,,,,,,ankara_SK-1_04,CI,8.0,25.12,29.9,69.6,42.752
+Ankara,"Random Forest (N60, PI, w)",,,,,,,ankara_SK-2_03,GC,7.0,23.09,19.6,43.1,71.378
+Ankara,"Random Forest (N60, PI, w)",,,,,,,ankara_SK-2_07,GC,9.0,21.52,19.3,39.2,82.318
+Ankara,Stroud,,,,,,,ankara_SK-1_02,CI,15.0,24.91,18.6,64.7,78.253
+Ankara,Stroud,,,,,,,ankara_SK-1_04,CI,8.0,25.12,29.9,69.6,41.687
+Ankara,Stroud,,,,,,,ankara_SK-2_03,GC,7.0,23.09,19.6,43.1,36.882
+Ankara,Stroud,,,,,,,ankara_SK-2_07,GC,9.0,21.52,19.3,39.2,47.823
+Ankara,Mbarak doğrusal,,,,,,,ankara_SK-1_02,CI,15.0,24.91,18.6,64.7,74.204
+Ankara,Mbarak doğrusal,,,,,,,ankara_SK-1_04,CI,8.0,25.12,29.9,69.6,54.807
+Ankara,Mbarak doğrusal,,,,,,,ankara_SK-2_03,GC,7.0,23.09,19.6,43.1,52.036
+Ankara,Mbarak doğrusal,,,,,,,ankara_SK-2_07,GC,9.0,21.52,19.3,39.2,57.578
