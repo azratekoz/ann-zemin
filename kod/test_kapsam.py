@@ -33,7 +33,7 @@ def test_aralik_disi_ve_eksik():
     ok, neden = kontrol(X, [True], [10], {"ln_cu": [0.3]}, KAP)[0]
     assert not ok and any("w " in n for n in neden)
     # eksik değer aralık dışı sayılmaz (bayrakla gelir)
-    assert kontrol(ozellik(satir(w=np.nan)), [True], [10], {"ln_cu": [0.3]}, KAP)[0][0] is True or True
+    assert kontrol(ozellik(satir(w=np.nan)), [True], [10], {"ln_cu": [0.3]}, KAP)[0] == (True, [])
 
 
 def test_hucre_ve_belirsizlik():

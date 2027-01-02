@@ -21,3 +21,4 @@ veri/ham/*
 # Sentetik veri (tohumla yeniden üretilir)
 veri/sentetik/*.csv
 veri/sentetik/*.json
+veri/islenmis/ortak_ingiltere.csv
