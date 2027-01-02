@@ -1,0 +1,43 @@
+rapor,kuyu,pga,hibrit,yedek,qa_tekil,qa_radye,s_radye,fs_min,sivi_derin,neden
+014,SK-1,0.2,kazikli,radye,169.8563261677034,131.2012337108527,37.0609857370514,1.695278723012501,,"Tekil temel: yük 135 kPa, qa/2 = 85 kPa (6 m). | Radye: yük 135 kPa > qa 131 kPa (6 m)."
+014,SK-2,0.2,radye+iyilestirme,radye+iyilestirme,124.67164130085997,97.8428214284432,40.84615083341323,1.0435410476548754,7.5,"Sıvılaşma: FS < 1.1 (7.5-7.5 m), iyileştirme sınırı 15 m içinde."
+014,SK-3,0.2,radye+iyilestirme,radye+iyilestirme,117.48843736058194,92.45410464528813,52.70995661226529,1.0365312356459557,9.0,"Sıvılaşma: FS < 1.1 (9-9 m), iyileştirme sınırı 15 m içinde."
+014,SK-4,0.2,kazikli,radye,168.15727225158975,129.94687637294524,36.34386160681337,2.086792655098422,,"Tekil temel: yük 135 kPa, qa/2 = 84 kPa (6 m). | Radye: yük 135 kPa > qa 130 kPa (6 m)."
+015,SK-1,0.2,karar verilemez,kazikli,73.10159320256459,53.648769135219226,61.097057492975296,1.1587113104331186,,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+015,SK-2,0.2,karar verilemez,radye+iyilestirme,84.52330071366723,54.39335729032598,64.0389677504462,0.9782523063570859,16.5,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+015,SK-3,0.2,radye+iyilestirme,radye+iyilestirme,105.78068076606273,58.945256022069714,38.272065289490804,0.7521984577375409,16.5,"Sıvılaşma: FS < 1.1 (15-16.5 m), iyileştirme sınırı 15 m içinde."
+015,SK-4,0.2,karar verilemez,kazikli,68.51642229607567,52.37612175564622,72.17344925807716,1.4031365054088774,,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+016,SK-1,0.2,yuzeysel,yuzeysel,245.225753454978,186.84407898790178,12.35126145951616,,,
+016,SK-2,0.2,yuzeysel,yuzeysel,273.6098934687071,206.06795313961348,11.871749136606136,,,
+016,SK-3,0.2,yuzeysel,yuzeysel,212.6541499869974,162.79750257852734,12.43384088461888,,,
+017,SK-1,0.2,yuzeysel,yuzeysel,1218.4114957175937,1599.6035338489262,28.731991247026862,1.8243555751998912,,
+017,SK-2,0.2,yuzeysel,yuzeysel,1318.952058125092,1730.8996850769047,22.797081334431734,2.163794071268164,,
+017,SK-3,0.2,yuzeysel,yuzeysel,1236.5056745491304,1628.873880902772,25.35027993585269,1.8352395090695433,,
+014,SK-1,0.4,radye+iyilestirme,radye+iyilestirme,169.8563261677034,131.2012337108527,37.0609857370514,0.8476393615062505,9.0,"Sıvılaşma: FS < 1.1 (7.5-9 m), iyileştirme sınırı 15 m içinde."
+014,SK-2,0.4,radye+iyilestirme,radye+iyilestirme,124.67164130085997,97.8428214284432,40.84615083341323,0.5217705238274377,9.0,"Sıvılaşma: FS < 1.1 (7.5-9 m), iyileştirme sınırı 15 m içinde."
+014,SK-3,0.4,radye+iyilestirme,radye+iyilestirme,117.48843736058194,92.45410464528813,52.70995661226529,0.5182656178229779,9.0,"Sıvılaşma: FS < 1.1 (9-9 m), iyileştirme sınırı 15 m içinde."
+014,SK-4,0.4,radye+iyilestirme,radye+iyilestirme,168.15727225158975,129.94687637294524,36.34386160681337,1.043396327549211,7.5,"Sıvılaşma: FS < 1.1 (7.5-7.5 m), iyileştirme sınırı 15 m içinde."
+015,SK-1,0.4,karar verilemez,kazikli,73.10159320256459,53.648769135219226,61.097057492975296,0.5793556552165593,21.0,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+015,SK-2,0.4,karar verilemez,radye+iyilestirme,84.52330071366723,54.39335729032598,64.0389677504462,0.48912615317854297,16.5,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+015,SK-3,0.4,radye+iyilestirme,radye+iyilestirme,105.78068076606273,58.945256022069714,38.272065289490804,0.37609922886877045,16.5,"Sıvılaşma: FS < 1.1 (15-16.5 m), iyileştirme sınırı 15 m içinde."
+015,SK-4,0.4,karar verilemez,kazikli,68.51642229607567,52.37612175564622,72.17344925807716,0.7015682527044387,19.5,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+016,SK-1,0.4,yuzeysel,yuzeysel,245.225753454978,186.84407898790178,12.35126145951616,,,
+016,SK-2,0.4,yuzeysel,yuzeysel,273.6098934687071,206.06795313961348,11.871749136606136,,,
+016,SK-3,0.4,yuzeysel,yuzeysel,212.6541499869974,162.79750257852734,12.43384088461888,,,
+017,SK-1,0.4,radye+iyilestirme,radye+iyilestirme,1218.4114957175937,1599.6035338489262,28.731991247026862,0.9121777875999456,15.0,"Sıvılaşma: FS < 1.1 (15-15 m), iyileştirme sınırı 15 m içinde."
+017,SK-2,0.4,radye+iyilestirme,radye+iyilestirme,1318.952058125092,1730.8996850769047,22.797081334431734,1.081897035634082,15.0,"Sıvılaşma: FS < 1.1 (15-15 m), iyileştirme sınırı 15 m içinde."
+017,SK-3,0.4,kazikli,kazikli,1236.5056745491304,1628.873880902772,25.35027993585269,0.9176197545347716,21.0,"Sıvılaşma 21 m'ye iniyor, iyileştirme sınırının altında."
+014,SK-1,0.6,radye+iyilestirme,radye+iyilestirme,169.8563261677034,131.2012337108527,37.0609857370514,0.5650929076708338,15.0,"Sıvılaşma: FS < 1.1 (7.5-15 m), iyileştirme sınırı 15 m içinde."
+014,SK-2,0.6,radye+iyilestirme,radye+iyilestirme,124.67164130085997,97.8428214284432,40.84615083341323,0.3478470158849586,15.0,"Sıvılaşma: FS < 1.1 (7.5-15 m), iyileştirme sınırı 15 m içinde."
+014,SK-3,0.6,radye+iyilestirme,radye+iyilestirme,117.48843736058194,92.45410464528813,52.70995661226529,0.34551041188198534,10.5,"Sıvılaşma: FS < 1.1 (9-10.5 m), iyileştirme sınırı 15 m içinde."
+014,SK-4,0.6,radye+iyilestirme,radye+iyilestirme,168.15727225158975,129.94687637294524,36.34386160681337,0.6955975516994742,15.0,"Sıvılaşma: FS < 1.1 (7.5-15 m), iyileştirme sınırı 15 m içinde."
+015,SK-1,0.6,karar verilemez,kazikli,73.10159320256459,53.648769135219226,61.097057492975296,0.3862371034777061,21.0,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+015,SK-2,0.6,karar verilemez,kazikli,84.52330071366723,54.39335729032598,64.0389677504462,0.32608410211902866,18.0,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+015,SK-3,0.6,kazikli,kazikli,105.78068076606273,58.945256022069714,38.272065289490804,0.250732819245847,18.0,"Sıvılaşma 18 m'ye iniyor, iyileştirme sınırının altında."
+015,SK-4,0.6,karar verilemez,kazikli,68.51642229607567,52.37612175564622,72.17344925807716,0.4677121684696259,21.0,6 m: FC eğitim aralığının dışında | Karar verilemez: mühendis değerlendirmesi gerekli. Yedek hesap yalnız bilgi içindir.
+016,SK-1,0.6,yuzeysel,yuzeysel,245.225753454978,186.84407898790178,12.35126145951616,,,
+016,SK-2,0.6,yuzeysel,yuzeysel,273.6098934687071,206.06795313961348,11.871749136606136,,,
+016,SK-3,0.6,yuzeysel,yuzeysel,212.6541499869974,162.79750257852734,12.43384088461888,,,
+017,SK-1,0.6,radye+iyilestirme,radye+iyilestirme,1218.4114957175937,1599.6035338489262,28.731991247026862,0.6081185250666304,18.0,"Sıvılaşma: FS < 1.1 (15-18 m), iyileştirme sınırı 15 m içinde."
+017,SK-2,0.6,kazikli,kazikli,1318.952058125092,1730.8996850769047,22.797081334431734,0.7212646904227213,19.5,"Sıvılaşma 19.5 m'ye iniyor, iyileştirme sınırının altında."
+017,SK-3,0.6,kazikli,kazikli,1236.5056745491304,1628.873880902772,25.35027993585269,0.611746503023181,21.0,"Sıvılaşma 21 m'ye iniyor, iyileştirme sınırının altında."

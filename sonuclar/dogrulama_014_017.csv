@@ -1,0 +1,13 @@
+rapor,pga,hibrit,yedek
+014,0.2,kazikli,radye+iyilestirme
+014,0.4,radye+iyilestirme,radye+iyilestirme
+014,0.6,radye+iyilestirme,radye+iyilestirme
+015,0.2,karar verilemez,kazikli
+015,0.4,karar verilemez,kazikli
+015,0.6,karar verilemez,kazikli
+016,0.2,yuzeysel,yuzeysel
+016,0.4,yuzeysel,yuzeysel
+016,0.6,yuzeysel,yuzeysel
+017,0.2,yuzeysel,yuzeysel
+017,0.4,kazikli,kazikli
+017,0.6,kazikli,kazikli
