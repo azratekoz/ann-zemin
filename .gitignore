@@ -17,3 +17,7 @@ veri/ham/*
 
 # macOS
 .DS_Store
+
+# Sentetik veri (tohumla yeniden üretilir)
+veri/sentetik/*.csv
+veri/sentetik/*.json

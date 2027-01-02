@@ -9,7 +9,8 @@ Sıra (Azra'nın görev belgesi, 2027-01-02):
     ve tekil temel oturması ≤ sınır.
  3. Radye: q ≤ qa_radye ve radye oturması ≤ sınır.
  4. Hiçbiri olmazsa kazıklı.
-Taşıma gücü: tabandan aşağı ETKI_B × B derinliğe kadar (en az 2 m) en zayıf noktanın parametresiyle (mekanik.qa).
+Taşıma gücü: tabandan aşağı ETKI_B × B derinliğe kadar (en az 2 m, en çok PENCERE = 6 m; Karar 3'teki aralık)
+en zayıf noktanın parametresiyle (mekanik.qa). Daha derindeki zayıf katmanlar oturmayla ele alınır.
 Oturma: 2:1 yayılım, noktaların orta derinliklerinden katmanlar (mekanik.oturma_mm); q_net = q − γ D.
 Oturma sınırı: Skempton ve MacDonald (1956); tabanın altındaki ilk 2B'de kil ağırlıklıysa kil sınırı.
 Varsayılanlar (ekip değiştirebilir): tekil temel B = 2 m, radye boyutu verilmezse 15 × 20 m,
@@ -26,6 +27,7 @@ FS_SINIR = 1.10
 SIVI_DERINLIK = 20.0
 IYILESTIRME_SINIR = 15.0
 ETKI_B = 1.5
+PENCERE = 6.0
 B_TEKIL = 2.0
 RADYE = (15.0, 20.0)
 
@@ -36,8 +38,8 @@ def _katman_alt(noktalar):
 
 
 def _qa_min(noktalar, B, L, D, yasu):
-    """Tabandan ETKI_B × B (en az 2 m) içindeki noktaların en küçük qa'sı ve o noktanın derinliği."""
-    alt = D + max(2.0, ETKI_B * B)
+    """Tabandan ETKI_B × B (2-6 m) içindeki noktaların en küçük qa'sı ve o noktanın derinliği."""
+    alt = D + min(PENCERE, max(2.0, ETKI_B * B))
     aday = [p for p in noktalar if D <= p["z"] <= alt] or [p for p in noktalar if p["z"] >= D][:1]
     if not aday:
         return None, None
